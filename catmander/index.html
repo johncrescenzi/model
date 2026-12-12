@@ -25,7 +25,7 @@
 </script>
 </head>
 <body>
-<nav id="nav"><a href="../">Oxdillo</a><a href="../squirreldeer/">Squirrel deer</a><a href="../catmander/" aria-current="page">Catmander</a><a href="../turtledove/">Turtle dove</a></nav>
+<nav id="nav"><a href="../">Oxdillo</a><a href="../squirreldeer/">Squirrel deer</a><a href="../catmander/" aria-current="page">Catmander</a><a href="../turtledove/">Turtle dove</a><a href="../tigerbeetle/">Tiger beetle</a></nav>
 <div id="status">Loading model…</div>
 <div id="ui">
   <span id="clips"></span>
@@ -75,7 +75,7 @@ let mixer, current, helper, model;
 const actions = {};
 
 const LOOPS = ['idle','walk','run','victory','rest'];
-const ORDER = ['idle','walk','run','melee_claw_swipe','melee_pounce','melee_tail_slap','special_fire_breath','special_flame_roll','guard_hiss','hit','faint','victory','rest'];
+const ORDER = ['idle','walk','run','melee_claw_swipe','melee_pounce','melee_tail_slap','special_fire_breath','special_flame_roll','guard_hiss','boost_roar','hit','faint','victory','rest'];
 function start(next){
   next.reset().play();
   if (current) current.crossFadeTo(next, 0.15, false);

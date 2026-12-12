@@ -25,7 +25,7 @@
 </script>
 </head>
 <body>
-<nav id="nav"><a href="../">Oxdillo</a><a href="../squirreldeer/" aria-current="page">Squirrel deer</a><a href="../catmander/">Catmander</a><a href="../turtledove/">Turtle dove</a></nav>
+<nav id="nav"><a href="../">Oxdillo</a><a href="../squirreldeer/" aria-current="page">Squirrel deer</a><a href="../catmander/">Catmander</a><a href="../turtledove/">Turtle dove</a><a href="../tigerbeetle/">Tiger beetle</a></nav>
 <div id="status">Loading model…</div>
 <div id="ui">
   <span id="clips"></span>
@@ -75,7 +75,7 @@ let mixer, current, helper, model;
 const actions = {};
 
 const LOOPS = ['idle','walk','run','victory'];
-const ORDER = [...LOOPS.slice(0,3),'melee_headbutt','melee_backkick','special_quake_stomp','special_spin_dash','special_charge_blast','guard','hit','faint','victory'];
+const ORDER = [...LOOPS.slice(0,3),'melee_headbutt','melee_backkick','special_quake_stomp','special_spin_dash','special_charge_blast','guard','boost_roar','hit','faint','victory'];
 function start(next){
   next.reset().play();
   if (current) current.crossFadeTo(next, 0.15, false);
