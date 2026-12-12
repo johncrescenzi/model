@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Pet Arena</title>
 <style>
-  *{box-sizing:border-box}
+  *{box-sizing:border-box;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
   body{margin:0;overflow:hidden;background:#10121c;color:#fff;font:15px/1.35 ui-monospace,Menlo,monospace;user-select:none;-webkit-user-select:none}
   canvas{display:block;touch-action:none}
   button{font:inherit;color:#fff;background:#262936;border:2px solid transparent;border-radius:10px;padding:8px 10px;cursor:pointer}
@@ -26,15 +26,22 @@
   .hp i{position:absolute;inset:0 auto 0 0;background:#46d25a;transition:width .2s}
   .hp b{position:absolute;inset:0;text-align:center;font-size:13px;line-height:18px;text-shadow:0 0 3px #000}
   #top{position:fixed;top:10px;left:0;right:0;display:flex;justify-content:center;gap:8px}
-  #moves{position:fixed;left:12px;right:12px;bottom:12px;display:flex;gap:8px;justify-content:center}
-  #moves button{flex:1 1 0;max-width:190px;min-height:78px;background:var(--c);white-space:pre-line}
-  #moves button.off{background:#262936;color:#999}
+  #stick{position:fixed;left:calc(18px + env(safe-area-inset-left));bottom:calc(22px + env(safe-area-inset-bottom));width:140px;height:140px;border-radius:50%;background:rgba(24,26,36,.55);border:3px solid rgba(255,255,255,.35);touch-action:none;transform-origin:bottom left}
+  #stick i{position:absolute;left:39px;top:39px;width:56px;height:56px;border-radius:50%;background:rgba(255,255,255,.75);pointer-events:none}
+  #pad{position:fixed;right:calc(14px + env(safe-area-inset-right));bottom:calc(16px + env(safe-area-inset-bottom));width:222px;height:222px;pointer-events:none;transform-origin:bottom right}
+  #pad button{position:absolute;width:66px;height:66px;border-radius:50%;padding:2px;font-size:11px;line-height:1.15;white-space:pre-line;touch-action:none;pointer-events:auto;border:3px solid rgba(255,255,255,.55);overflow:hidden;
+    background:conic-gradient(rgba(0,0,0,.68) calc(var(--cool,0)*1turn),transparent 0) ,var(--c);text-shadow:0 1px 3px #000}
+  #pad button:active{transform:scale(.93)}
+  #pad button.off{color:#bbb;border-color:rgba(255,255,255,.2)}
+  #pad button.main{width:108px;height:108px;right:0;bottom:0;font-size:16px;font-weight:bold}
+  #pad button.guard{--c:#a83838}
   #log{position:fixed;left:12px;top:126px;width:min(300px,42%);font-size:12px;white-space:pre-line;pointer-events:none}
   #banner{position:fixed;top:30%;left:0;right:0;text-align:center}
   #banner div{font-size:44px;text-shadow:0 3px 8px #000;margin-bottom:10px}
   #banner button{background:#3c8c50;font-size:20px;padding:10px 30px}
   .float{position:fixed;transform:translate(-50%,-50%);font-weight:bold;text-shadow:0 0 4px #000,0 0 4px #000;pointer-events:none;white-space:nowrap}
-  @media (max-width:640px){#log{display:none}#moves{gap:4px;left:4px;right:4px}#moves button{font-size:11px;padding:4px}.row button{min-width:100px;font-size:12px}}
+  @media (max-width:430px){#stick{transform:scale(.84);left:10px}#pad{transform:scale(.86);right:8px}}
+  @media (max-width:640px){#log{display:none}.row button{min-width:100px;font-size:12px}}
 </style>
 </head>
 <body>
@@ -44,7 +51,8 @@
 </div>
 <div id="top" hidden><button id="back">Menu</button><button id="pause">Pause</button></div>
 <div id="log" class="panel" hidden></div>
-<div id="moves" hidden></div>
+<div id="stick" hidden><i></i></div>
+<div id="pad" hidden></div>
 <div id="banner" hidden><div></div><button>Rematch</button></div>
 <div id="menu">
   <h1>PET ARENA</h1>
@@ -53,7 +61,7 @@
   <h2>Mode</h2><div class="row" id="pickMode"></div>
   <button id="start" disabled>Loading pets...</button>
   <div id="error"></div>
-  <div>WASD or click the grass to move · 1–4 attack · Space guard · P pause</div>
+  <div>Joystick or WASD to move · big button or 1 to attack · 2–4 specials · Space guard · P pause</div>
 </div>
 <script type="importmap">
 {"imports":{
@@ -70,6 +78,7 @@ import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
 const $ = s => document.querySelector(s);
 const HALF_X = 42, HALF_Z = 52, SCALE = 3;
 const rand = (a, b) => a + Math.random() * (b - a);
+const GUARD_COOLDOWN = 15;
 
 // ---------------------------------------------------------------- roster
 // each type beats two and loses to two
@@ -303,7 +312,7 @@ function useMove(f, i) {
   if (f.pp[i] <= 0 || now() < f.cd[i]) return false;
   const t = other(f);
   face(f, t);
-  if (!(mode === 'Practice' && f === me)) f.pp[i]--;
+  if (i > 0 && !(mode === 'Practice' && f === me)) f.pp[i]--; // the main attack never runs out
   f.cd[i] = now() + move.cd;
   const len = animLength(f, move.anim);
   play(f, move.anim, len);
@@ -322,7 +331,7 @@ function useGuard(f) {
   const len = animLength(f, f.def.guard);
   play(f, f.def.guard, len);
   f.guardUntil = f.busyUntil = now() + len * .85;
-  f.guardCd = now() + 5;
+  f.guardCd = now() + GUARD_COOLDOWN;
 }
 
 function newFighter(id, z, dz) {
@@ -345,7 +354,7 @@ function clearBattle() {
   for (const e of effects) scene.remove(e.m);
   for (const t of floats) t.el.remove();
   fighters = []; shots = []; effects.length = floats.length = timers.length = 0;
-  me = foe = null; over = true; clickTarget = null;
+  me = foe = null; over = true; clickTarget = null; holding = false; releaseStick();
 }
 
 function startBattle(mine, theirs) {
@@ -355,25 +364,51 @@ function startBattle(mine, theirs) {
   over = false; setPaused(false);
   logLines = []; log(`${mode} battle: ${me.def.name} vs ${foe.def.name}`);
   [me, foe].forEach((f, i) => $('#bars').children[i].querySelector('span').textContent = `${i ? 'Rival ' : ''}${f.def.name} [${f.def.type}]`);
-  const bar = $('#moves');
-  bar.replaceChildren();
-  bar.style.setProperty('--c', `color-mix(in srgb, ${me.def.color} 55%, black)`);
-  me.def.moves.forEach((m, i) => { const b = document.createElement('button'); b.onclick = () => useMove(me, i); bar.append(b); });
-  const g = document.createElement('button'); g.onclick = () => useGuard(me); bar.append(g);
+  const pad = $('#pad');
+  pad.replaceChildren();
+  pad.style.setProperty('--c', `color-mix(in srgb, ${me.def.color} 60%, black)`);
+  const button = (cls, press) => {
+    const b = document.createElement('button');
+    b.className = cls;
+    b.addEventListener('pointerdown', e => { e.preventDefault(); b.setPointerCapture(e.pointerId); press(); });
+    for (const type of ['pointerup','pointercancel','lostpointercapture']) b.addEventListener(type, () => { if (cls === 'main') holding = false; });
+    pad.append(b);
+    return b;
+  };
+  button('main', () => { holding = true; useMove(me, 0); });
+  [1,2,3].forEach(i => button('skill', () => useMove(me, i)));
+  button('guard', () => useGuard(me));
+  // the four small buttons sit on an arc from the left of the main button to above it
+  [...pad.children].slice(1).forEach((b, k) => {
+    const a = k * Math.PI / 6, R = 134;
+    b.style.right = `${54 - 33 + Math.cos(a) * R}px`;
+    b.style.bottom = `${54 - 33 + Math.sin(a) * R}px`;
+  });
   $('#menu').hidden = true; $('#banner').hidden = true;
-  for (const id of ['#bars','#top','#log','#moves']) $(id).hidden = false;
+  for (const id of ['#bars','#top','#log','#stick','#pad']) $(id).hidden = false;
   snapCamera(); hud();
 }
 function openMenu() {
   clearBattle();
   $('#menu').hidden = false;
-  for (const id of ['#bars','#top','#log','#moves','#banner']) $(id).hidden = true;
+  for (const id of ['#bars','#top','#log','#stick','#pad','#banner']) $(id).hidden = true;
 }
 function setPaused(v) { paused = v; $('#pause').textContent = v ? 'Resume' : 'Pause'; }
 
 // ---------------------------------------------------------------- input
 const down = new Set();
-let clickTarget = null;
+let clickTarget = null, holding = false, stickId = null;
+const stick = $('#stick'), knob = stick.firstElementChild, tilt = new THREE.Vector2();
+function moveStick(e) {
+  const r = stick.getBoundingClientRect(), max = r.width * .34;
+  tilt.set(e.clientX - r.left - r.width/2, e.clientY - r.top - r.height/2).divideScalar(max);
+  if (tilt.length() > 1) tilt.normalize();
+  knob.style.transform = `translate(${tilt.x * 48}px,${tilt.y * 48}px)`;
+}
+function releaseStick() { stickId = null; tilt.set(0, 0); knob.style.transform = ''; }
+stick.addEventListener('pointerdown', e => { e.preventDefault(); stickId = e.pointerId; stick.setPointerCapture(e.pointerId); clickTarget = null; moveStick(e); });
+stick.addEventListener('pointermove', e => { if (e.pointerId === stickId) moveStick(e); });
+for (const type of ['pointerup','pointercancel','lostpointercapture']) stick.addEventListener(type, e => { if (e.pointerId === stickId) releaseStick(); });
 addEventListener('keydown', e => {
   if (e.metaKey || e.ctrlKey || e.altKey) return;
   down.add(e.code);
@@ -385,10 +420,11 @@ addEventListener('keydown', e => {
   else if (e.code.startsWith('Arrow')) e.preventDefault();
 });
 addEventListener('keyup', e => down.delete(e.code));
-addEventListener('blur', () => down.clear());
+addEventListener('blur', () => { down.clear(); holding = false; releaseStick(); });
+addEventListener('contextmenu', e => e.preventDefault());
 const ray = new THREE.Raycaster(), ground = new THREE.Plane(new THREE.Vector3(0,1,0), 0);
 renderer.domElement.addEventListener('pointerdown', e => {
-  if (!me || paused) return;
+  if (!me || paused || e.pointerType !== 'mouse') return; // touch screens use the joystick
   ray.setFromCamera(new THREE.Vector2(e.clientX / innerWidth * 2 - 1, 1 - e.clientY / innerHeight * 2), camera);
   const hit = ray.ray.intersectPlane(ground, new THREE.Vector3());
   if (hit) clickTarget = clampField(hit);
@@ -403,6 +439,7 @@ function inputDirection() {
   if (is('KeyD','ArrowRight')) d.add(right);
   if (is('KeyA','ArrowLeft')) d.sub(right);
   if (d.lengthSq() > 0) { clickTarget = null; return d.normalize(); }
+  if (tilt.length() > .18) return d.addScaledVector(right, tilt.x).addScaledVector(look, -tilt.y); // a small tilt walks slowly
   if (clickTarget) {
     const to = clickTarget.clone().sub(me.pos);
     if (to.length() < 1) clickTarget = null; else return to.normalize();
@@ -445,6 +482,7 @@ function think(f) {
 // ---------------------------------------------------------------- loop
 function step(dt) {
   clock += dt;
+  if (holding && me) useMove(me, 0); // holding the big button keeps attacking
   for (let i = timers.length - 1; i >= 0; i--) if (timers[i] && timers[i].at <= clock) timers.splice(i, 1)[0].fn();
 
   for (const f of fighters) {
@@ -521,14 +559,19 @@ function hud() {
     bar.querySelector('i').style.width = `${f.hp / f.def.hp * 100}%`;
     bar.querySelector('b').textContent = `${f.hp} / ${f.def.hp}${now() < f.atkUntil ? '  ATK+' : ''}${now() < f.defUntil ? '  DEF+' : ''}`;
   });
-  const buttons = $('#moves').children;
-  const set = (b, text, off) => { if (b.textContent !== text) b.textContent = text; b.classList.toggle('off', off); };
+  const buttons = $('#pad').children;
+  const set = (b, text, wait, total, empty) => {
+    if (b.textContent !== text) b.textContent = text;
+    b.style.setProperty('--cool', empty ? 1 : Math.max(0, wait / total).toFixed(3));
+    b.classList.toggle('off', empty || wait > 0);
+  };
   me.def.moves.forEach((m, i) => {
     const wait = me.cd[i] - now();
-    set(buttons[i], `${i+1}. ${m.name}\n${mode === 'Practice' ? 'PP ∞' : `PP ${me.pp[i]}/${m.pp}`}${wait > 0 ? `\n${wait.toFixed(1)}s` : ''}`, wait > 0 || me.pp[i] <= 0);
+    const pp = i === 0 ? '' : mode === 'Practice' ? '\n∞' : `\n${me.pp[i]}/${m.pp}`;
+    set(buttons[i], `${m.name.replace(' ', '\n')}${i > 0 && wait > 0 ? `\n${Math.ceil(wait)}s` : pp}`, wait, m.cd, me.pp[i] <= 0);
   });
   const g = me.guardCd - now();
-  set(buttons[4], `Guard\n[Space]${g > 0 ? `\n${g.toFixed(1)}s` : ''}`, g > 0);
+  set(buttons[4], `Guard${g > 0 ? `\n${Math.ceil(g)}s` : ''}`, g, GUARD_COOLDOWN, false);
 }
 
 function draw(dt) {
