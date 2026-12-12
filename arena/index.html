@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Pet Arena</title>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;overflow:hidden;background:#10121c;color:#fff;font:15px/1.35 ui-monospace,Menlo,monospace;user-select:none;-webkit-user-select:none}
+  canvas{display:block;touch-action:none}
+  button{font:inherit;color:#fff;background:#262936;border:2px solid transparent;border-radius:10px;padding:8px 10px;cursor:pointer}
+  button:hover{filter:brightness(1.25)}
+  .panel{background:rgba(24,26,36,.85);border-radius:10px;padding:8px 10px}
+  [hidden]{display:none!important}
+  #menu{position:fixed;inset:0;overflow:auto;display:flex;flex-direction:column;align-items:center;gap:10px;padding:18px 12px;background:rgba(10,12,22,.45)}
+  h1{margin:0;font-size:38px;letter-spacing:4px}
+  h2{margin:6px 0 0;font-size:16px}
+  .row{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;max-width:900px}
+  .row button{min-width:128px}
+  .row button.on{border-color:#fff;background:var(--c)}
+  #start{background:#3ca050;font-size:22px;padding:12px 60px;margin-top:8px}
+  #error{color:#ff9a9a}
+  #bars{position:fixed;top:54px;left:12px;right:12px;display:flex;justify-content:space-between;gap:12px;pointer-events:none}
+  .bar{width:min(380px,48%)}
+  .hp{position:relative;height:18px;background:#4a1c1c;border-radius:5px;overflow:hidden;margin-top:4px}
+  .hp i{position:absolute;inset:0 auto 0 0;background:#46d25a;transition:width .2s}
+  .hp b{position:absolute;inset:0;text-align:center;font-size:13px;line-height:18px;text-shadow:0 0 3px #000}
+  #top{position:fixed;top:10px;left:0;right:0;display:flex;justify-content:center;gap:8px}
+  #moves{position:fixed;left:12px;right:12px;bottom:12px;display:flex;gap:8px;justify-content:center}
+  #moves button{flex:1 1 0;max-width:190px;min-height:78px;background:var(--c);white-space:pre-line}
+  #moves button.off{background:#262936;color:#999}
+  #log{position:fixed;left:12px;top:126px;width:min(300px,42%);font-size:12px;white-space:pre-line;pointer-events:none}
+  #banner{position:fixed;top:30%;left:0;right:0;text-align:center}
+  #banner div{font-size:44px;text-shadow:0 3px 8px #000;margin-bottom:10px}
+  #banner button{background:#3c8c50;font-size:20px;padding:10px 30px}
+  .float{position:fixed;transform:translate(-50%,-50%);font-weight:bold;text-shadow:0 0 4px #000,0 0 4px #000;pointer-events:none;white-space:nowrap}
+  @media (max-width:640px){#log{display:none}#moves{gap:4px;left:4px;right:4px}#moves button{font-size:11px;padding:4px}.row button{min-width:100px;font-size:12px}}
+</style>
+</head>
+<body>
+<div id="bars" hidden>
+  <div class="bar panel"><span></span><div class="hp"><i></i><b></b></div></div>
+  <div class="bar panel"><span></span><div class="hp"><i></i><b></b></div></div>
+</div>
+<div id="top" hidden><button id="back">Menu</button><button id="pause">Pause</button></div>
+<div id="log" class="panel" hidden></div>
+<div id="moves" hidden></div>
+<div id="banner" hidden><div></div><button>Rematch</button></div>
+<div id="menu">
+  <h1>PET ARENA</h1>
+  <h2>Your pet</h2><div class="row" id="pickMine"></div>
+  <h2>Opponent</h2><div class="row" id="pickFoe"></div>
+  <h2>Mode</h2><div class="row" id="pickMode"></div>
+  <button id="start" disabled>Loading pets...</button>
+  <div id="error"></div>
+  <div>WASD or click the grass to move · 1–4 attack · Space guard · P pause</div>
+</div>
+<script type="importmap">
+{"imports":{
+  "three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+  "three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+}}
+</script>
+<script type="module">
+import * as THREE from 'three';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+import {clone} from 'three/addons/utils/SkeletonUtils.js';
+import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
+
+const $ = s => document.querySelector(s);
+const HALF_X = 42, HALF_Z = 52, SCALE = 3;
+const rand = (a, b) => a + Math.random() * (b - a);
+
+// ---------------------------------------------------------------- roster
+// each type beats two and loses to two
+const BEATS = {Fire:['Nature','Metal'], Nature:['Earth','Wind'], Earth:['Fire','Metal'], Metal:['Nature','Wind'], Wind:['Fire','Earth']};
+const M = (name, anim, kind, o) => ({name, anim, kind, ...o});
+const PETS = [
+  {id:'oxdillo', url:'../oxdillo.glb', name:'Oxdillo', type:'Earth', hp:900, speed:15, color:'#be8246', guard:'guard', moves:[
+    M('Headbutt','melee_headbutt','melee',{power:38,range:10,pp:25,cd:1.2,hit:.5}),
+    M('Roll Stun','special_roll_stun','dash',{power:45,range:28,pp:8,cd:7,hit:.54,stun:1.8}),
+    M('Quake Stomp','special_quake_stomp','aoe',{power:60,range:15,pp:10,cd:6,hit:.68}),
+    M('Iron Hide','boost_roar','defbuff',{pp:5,cd:10,hit:.5})]},
+  {id:'squirreldeer', name:'Squirrel Deer', type:'Nature', hp:780, speed:21, color:'#78be50', guard:'guard', moves:[
+    M('Antler Jab','melee_headbutt','melee',{power:34,range:10,pp:25,cd:1.1,hit:.5}),
+    M('Back Kick','melee_backkick','melee',{power:48,range:11,pp:15,cd:3.5,hit:.55,knock:14}),
+    M('Seed Shot','special_charge_blast','shot',{power:55,range:60,pp:10,cd:5,hit:.66}),
+    M('Forest Cry','boost_roar','atkbuff',{pp:5,cd:10,hit:.5})]},
+  {id:'catmander', name:'Catmander', type:'Fire', hp:760, speed:20, color:'#f06e28', guard:'guard_hiss', moves:[
+    M('Claw Swipe','melee_claw_swipe','melee',{power:34,range:10,pp:25,cd:1,hit:.42}),
+    M('Pounce','melee_pounce','dash',{power:46,range:24,pp:12,cd:5,hit:.68}),
+    M('Fire Breath','special_fire_breath','cone',{power:62,range:24,pp:10,cd:6,hit:.6}),
+    M('Blaze Roar','boost_roar','atkbuff',{pp:5,cd:10,hit:.5})]},
+  {id:'turtledove', name:'Turtle Dove', type:'Wind', hp:840, speed:17, color:'#6ec8dc', guard:'guard_shell_tuck', moves:[
+    M('Peck','melee_peck','melee',{power:32,range:9,pp:30,cd:.9,hit:.45}),
+    M('Dive Bomb','special_dive_bomb','dash',{power:60,range:30,pp:8,cd:7,hit:.7}),
+    M('Gust','special_gust','shot',{power:44,range:55,pp:12,cd:4.5,hit:.4,knock:18}),
+    M('Shell Song','boost_roar','defbuff',{pp:5,cd:10,hit:.5})]},
+  {id:'tigerbeetle', name:'Tiger Beetle', type:'Metal', hp:860, speed:18, color:'#aab0c8', guard:'guard_shell_brace', moves:[
+    M('Claw Swipe','melee_claw_swipe','melee',{power:36,range:10,pp:25,cd:1.1,hit:.42}),
+    M('Horn Charge','special_horn_charge','dash',{power:55,range:30,pp:10,cd:6,hit:.62,knock:10}),
+    M('Shell Slam','special_shell_slam','aoe',{power:62,range:14,pp:8,cd:7,hit:.66,stun:.8}),
+    M('War Roar','boost_roar','atkbuff',{pp:5,cd:10,hit:.5})]},
+];
+const BY_ID = Object.fromEntries(PETS.map(p => [p.id, p]));
+
+// ---------------------------------------------------------------- scene
+const renderer = new THREE.WebGLRenderer({antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.setSize(innerWidth, innerHeight);
+document.body.prepend(renderer.domElement);
+const scene = new THREE.Scene();
+scene.background = new THREE.Color('#141728');
+scene.fog = new THREE.Fog('#141728', 110, 220);
+scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), .04).texture;
+scene.environmentIntensity = .75;
+const sun = new THREE.DirectionalLight(0xffffff, 1.6);
+sun.position.set(20, 40, 30);
+scene.add(sun);
+const camera = new THREE.PerspectiveCamera(55, innerWidth / innerHeight, .5, 500);
+addEventListener('resize', () => { camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); });
+
+function box(w, h, d, x, y, z, color, glow) {
+  const mat = glow ? new THREE.MeshBasicMaterial({color}) : new THREE.MeshLambertMaterial({color});
+  const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
+  m.position.set(x, y, z);
+  scene.add(m);
+  return m;
+}
+for (let i = -6; i < 6; i++) box(96, 1, 10, 0, -.5, i * 10 + 5, i % 2 === 0 ? '#3f8f36' : '#4ca640');
+const line = (w, d, x, z) => box(w, .05, d, x, .03, z, '#e8efe8', true);
+line(2*HALF_X, .5, 0, HALF_Z); line(2*HALF_X, .5, 0, -HALF_Z); line(.5, 2*HALF_Z, HALF_X, 0); line(.5, 2*HALF_Z, -HALF_X, 0); line(2*HALF_X, .5, 0, 0);
+for (const r of [8, 16]) {
+  const m = new THREE.Mesh(new THREE.RingGeometry(r - .25, r + .25, 72), new THREE.MeshBasicMaterial({color:'#e8efe8'}));
+  m.rotation.x = -Math.PI / 2; m.position.y = .06; scene.add(m);
+}
+{ // stands and crowd
+  const seats = [];
+  for (let side = 0; side < 4; side++) {
+    const stand = new THREE.Group();
+    stand.rotation.y = side * Math.PI / 2;
+    scene.add(stand);
+    const dist = side % 2 === 0 ? 70 : 56, width = side % 2 === 0 ? 112 : 140;
+    stand.add(box(width, 4, 2, 0, 2, -dist, side % 2 === 0 ? '#c8467a' : '#2f7fd0', true));
+    for (let row = 1; row <= 4; row++) {
+      stand.add(box(width, 2, 6, 0, 3 + row*3, -dist - row*5, '#1c1e2c'));
+      for (let x = -width/2 + 3; x <= width/2 - 3; x += 4) seats.push([stand, x + rand(-1, 1), 5 + row*3, -dist - row*5]);
+    }
+  }
+  const crowd = new THREE.InstancedMesh(new THREE.BoxGeometry(1.6, 2, 1.6), new THREE.MeshLambertMaterial(), seats.length);
+  const o = new THREE.Object3D(), c = new THREE.Color();
+  scene.updateMatrixWorld();
+  seats.forEach(([stand, x, y, z], i) => {
+    o.position.set(x, y, z).applyMatrix4(stand.matrixWorld); o.updateMatrix();
+    crowd.setMatrixAt(i, o.matrix);
+    crowd.setColorAt(i, c.setHSL(Math.random(), .45, rand(.4, .65)));
+  });
+  scene.add(crowd);
+}
+
+// ---------------------------------------------------------------- effects
+let clock = 0, paused = false;
+const timers = [], effects = [], floats = [];
+const later = (s, fn) => timers.push({at: clock + s, fn});
+const ball = new THREE.SphereGeometry(.5, 12, 8);
+function puff(pos, color, size, goal, life, to) {
+  const m = new THREE.Mesh(ball, new THREE.MeshBasicMaterial({color, transparent:true, depthWrite:false}));
+  m.position.copy(pos); m.scale.setScalar(size); scene.add(m);
+  effects.push({m, age:0, life, size, goal, from:pos.clone(), to});
+}
+function ring(pos, color, radius) {
+  const m = new THREE.Mesh(new THREE.RingGeometry(.75, 1, 64), new THREE.MeshBasicMaterial({color, transparent:true, side:THREE.DoubleSide, depthWrite:false}));
+  m.rotation.x = -Math.PI / 2; m.position.set(pos.x, .4, pos.z); scene.add(m);
+  effects.push({m, age:0, life:.5, size:1, goal:radius});
+}
+function floating(pos, height, text, color, big) {
+  const el = document.createElement('div');
+  el.className = 'float'; el.textContent = text; el.style.color = color; el.style.fontSize = big ? '30px' : '18px';
+  document.body.append(el);
+  floats.push({el, pos: pos.clone().setY(height), age:0});
+}
+
+// ---------------------------------------------------------------- pets
+const models = {};
+async function loadPets() {
+  const loader = new GLTFLoader();
+  await Promise.all(PETS.map(async p => {
+    const g = await loader.loadAsync(p.url || `../${p.id}/${p.id}.glb`);
+    g.scene.updateMatrixWorld(true);
+    const bounds = new THREE.Box3().setFromObject(g.scene);
+    g.scene.traverse(o => { if (o.isMesh) o.frustumCulled = false; });
+    models[p.id] = {scene: g.scene, clips: Object.fromEntries(g.animations.map(c => [c.name, c])), floor: bounds.min.y};
+    for (const need of ['idle','walk','run','hit','faint','victory', p.guard, ...p.moves.map(m => m.anim)])
+      if (!models[p.id].clips[need]) throw new Error(`${p.name} has no "${need}" animation`);
+  }));
+}
+
+let fighters = [], me = null, foe = null, mode = 'Easy', over = true, shots = [], logLines = [];
+const now = () => clock;
+const other = f => f === me ? foe : me;
+const busy = f => f.hp <= 0 || now() < f.busyUntil || now() < f.stunUntil;
+const clampField = v => v.set(THREE.MathUtils.clamp(v.x, -HALF_X+2, HALF_X-2), 0, THREE.MathUtils.clamp(v.z, -HALF_Z+2, HALF_Z-2));
+const gapVec = (a, b) => b.pos.clone().sub(a.pos);
+function face(f, t) { const d = gapVec(f, t); if (d.length() > .1) f.dir.copy(d.normalize()); }
+function log(text) { logLines.push(text); if (logLines.length > 6) logLines.shift(); $('#log').textContent = logLines.join('\n'); }
+
+function play(f, anim, duration) {
+  const next = f.mixer.clipAction(f.model.clips[anim]);
+  next.reset();
+  next.setLoop(duration == null ? THREE.LoopRepeat : THREE.LoopOnce);
+  next.clampWhenFinished = true;
+  next.play();
+  if (f.action && f.action !== next) f.action.crossFadeTo(next, .12, false);
+  f.action = next; f.anim = anim; f.animStart = now(); f.oneShot = duration;
+}
+const animLength = (f, anim) => f.model.clips[anim].duration;
+
+function damage(att, def, move) {
+  if (def.hp <= 0 || over) return;
+  if (now() < def.guardUntil) {
+    floating(def.pos, 7, 'Blocked!', '#96d2ff');
+    puff(def.pos.clone().setY(3), '#96d2ff', 5, 10, .3);
+    log(`${def.def.name} blocked ${move.name}`);
+    return;
+  }
+  let mult = 1;
+  if (BEATS[att.def.type].includes(def.def.type)) mult = 1.5;
+  else if (BEATS[def.def.type].includes(att.def.type)) mult = .67;
+  let n = move.power * mult * rand(.9, 1.1);
+  if (now() < att.atkUntil) n *= 1.4;
+  if (now() < def.defUntil) n *= .6;
+  n = Math.floor(n);
+  def.hp = Math.max(0, def.hp - n);
+  if (mode === 'Practice' && def === foe && def.hp < def.def.hp * .25) { def.hp = def.def.hp; log('The practice dummy recovered'); }
+  floating(def.pos, 6, String(n), '#ffbe3c', true);
+  if (mult > 1) floating(def.pos, 9, 'Super effective!', '#fff05a');
+  else if (mult < 1) floating(def.pos, 9, 'Not very effective', '#c8c8d2');
+  log(`${att.def.name} hit with ${move.name} (${n})`);
+  puff(def.pos.clone().setY(3), att.def.color, 2, 7, .25);
+  if (move.knock) def.push = gapVec(att, def).normalize().multiplyScalar(move.knock * 4);
+  if (def.hp <= 0) {
+    over = true;
+    def.pending = att.pending = def.dash = att.dash = null;
+    play(def, 'faint', 1e9);
+    play(att, 'victory', 1e9);
+    $('#banner div').textContent = att === me ? 'You win!' : 'You lose';
+    later(1, () => $('#banner').hidden = false);
+    return;
+  }
+  if (move.stun) {
+    def.stunUntil = now() + move.stun;
+    def.busyUntil = 0; def.pending = def.dash = null;
+    floating(def.pos, 11, 'Stunned!', '#ffff78');
+    play(def, 'hit', move.stun);
+  } else if (now() >= def.busyUntil) {
+    play(def, 'hit', animLength(def, 'hit'));
+    def.busyUntil = now() + .35;
+  }
+}
+
+function resolve(f, move) {
+  const t = other(f), to = gapVec(f, t), gap = to.length(), color = f.def.color;
+  to.normalize();
+  if (move.kind === 'melee') {
+    if (gap <= move.range && f.dir.dot(to) > .2) damage(f, t, move);
+    else floating(f.pos, 7, 'Missed', '#ffffff');
+  } else if (move.kind === 'dash') {
+    ring(f.pos, color, 7);
+    if (gap <= 11) damage(f, t, move); else floating(f.pos, 7, 'Missed', '#ffffff');
+  } else if (move.kind === 'aoe') {
+    ring(f.pos, color, move.range);
+    for (let i = 0; i < 14; i++) {
+      const a = rand(0, 6.28), r = rand(2, move.range);
+      puff(new THREE.Vector3(f.pos.x + Math.cos(a)*r, 1, f.pos.z + Math.sin(a)*r), '#967850', 1.5, 3, .5);
+    }
+    if (gap <= move.range) damage(f, t, move); else floating(f.pos, 7, 'Out of range', '#ffffff');
+  } else if (move.kind === 'shot') {
+    const mesh = new THREE.Mesh(ball, new THREE.MeshBasicMaterial({color}));
+    mesh.scale.setScalar(2.4);
+    mesh.position.copy(f.pos).addScaledVector(f.dir, 4).setY(3.5);
+    scene.add(mesh);
+    shots.push({mesh, from:f, move, vel: to.clone().multiplyScalar(55), left: move.range});
+  } else if (move.kind === 'cone') {
+    const dir = f.dir.clone(), from = f.pos.clone();
+    for (let i = 0; i < 28; i++) later(i * .012, () => {
+      const d = dir.clone().applyAxisAngle(THREE.Object3D.DEFAULT_UP, rand(-.4, .4));
+      puff(from.clone().addScaledVector(dir, 3).setY(3), new THREE.Color().setHSL(rand(.02,.12), 1, .55), 1.2, 4, .45,
+        from.clone().addScaledVector(d, move.range).setY(rand(1, 4)));
+    });
+    if (gap <= move.range && f.dir.dot(to) > .82) damage(f, t, move); else floating(f.pos, 7, 'Missed', '#ffffff');
+  } else {
+    const atk = move.kind === 'atkbuff', c = atk ? '#ff503c' : '#50a0ff';
+    if (atk) f.atkUntil = now() + 8; else f.defUntil = now() + 8;
+    floating(f.pos, 9, atk ? 'Attack up!' : 'Defense up!', c, true);
+    ring(f.pos, c, 9); later(.25, () => ring(f.pos, c, 9));
+    log(`${f.def.name} used ${move.name}`);
+  }
+}
+
+function useMove(f, i) {
+  if (over || paused || busy(f)) return false;
+  const move = f.def.moves[i];
+  if (f.pp[i] <= 0 || now() < f.cd[i]) return false;
+  const t = other(f);
+  face(f, t);
+  if (!(mode === 'Practice' && f === me)) f.pp[i]--;
+  f.cd[i] = now() + move.cd;
+  const len = animLength(f, move.anim);
+  play(f, move.anim, len);
+  f.busyUntil = now() + len; f.guardUntil = 0;
+  const token = f.pending = {};
+  if (move.kind === 'dash') {
+    const travel = THREE.MathUtils.clamp(gapVec(f, t).length() - 7, 0, move.range);
+    f.dash = {from: f.pos.clone(), to: clampField(f.pos.clone().addScaledVector(f.dir, travel)), start: now() + len*move.hit*.35, stop: now() + len*move.hit};
+  }
+  later(len * move.hit, () => { if (f.pending === token && !over) resolve(f, move); });
+  return true;
+}
+
+function useGuard(f) {
+  if (over || paused || busy(f) || now() < f.guardCd) return;
+  const len = animLength(f, f.def.guard);
+  play(f, f.def.guard, len);
+  f.guardUntil = f.busyUntil = now() + len * .85;
+  f.guardCd = now() + 5;
+}
+
+function newFighter(id, z, dz) {
+  const def = BY_ID[id], model = models[id];
+  const root = new THREE.Group(), body = clone(model.scene);
+  body.scale.multiplyScalar(SCALE);
+  body.position.y -= model.floor * SCALE;
+  root.add(body); scene.add(root);
+  const f = {def, model, root, mixer: new THREE.AnimationMixer(body), pos: new THREE.Vector3(0,0,z), dir: new THREE.Vector3(0,0,dz),
+    hp: def.hp, pp: def.moves.map(m => m.pp), cd: [0,0,0,0], busyUntil:0, stunUntil:0, guardUntil:0, guardCd:0, atkUntil:0, defUntil:0,
+    nextThink: now() + 1.5, strafe: 0};
+  play(f, 'idle', null);
+  fighters.push(f);
+  return f;
+}
+
+function clearBattle() {
+  for (const f of fighters) scene.remove(f.root);
+  for (const s of shots) scene.remove(s.mesh);
+  for (const e of effects) scene.remove(e.m);
+  for (const t of floats) t.el.remove();
+  fighters = []; shots = []; effects.length = floats.length = timers.length = 0;
+  me = foe = null; over = true; clickTarget = null;
+}
+
+function startBattle(mine, theirs) {
+  clearBattle();
+  me = newFighter(mine, 22, -1);
+  foe = newFighter(theirs, -22, 1);
+  over = false; setPaused(false);
+  logLines = []; log(`${mode} battle: ${me.def.name} vs ${foe.def.name}`);
+  [me, foe].forEach((f, i) => $('#bars').children[i].querySelector('span').textContent = `${i ? 'Rival ' : ''}${f.def.name} [${f.def.type}]`);
+  const bar = $('#moves');
+  bar.replaceChildren();
+  bar.style.setProperty('--c', `color-mix(in srgb, ${me.def.color} 55%, black)`);
+  me.def.moves.forEach((m, i) => { const b = document.createElement('button'); b.onclick = () => useMove(me, i); bar.append(b); });
+  const g = document.createElement('button'); g.onclick = () => useGuard(me); bar.append(g);
+  $('#menu').hidden = true; $('#banner').hidden = true;
+  for (const id of ['#bars','#top','#log','#moves']) $(id).hidden = false;
+  snapCamera(); hud();
+}
+function openMenu() {
+  clearBattle();
+  $('#menu').hidden = false;
+  for (const id of ['#bars','#top','#log','#moves','#banner']) $(id).hidden = true;
+}
+function setPaused(v) { paused = v; $('#pause').textContent = v ? 'Resume' : 'Pause'; }
+
+// ---------------------------------------------------------------- input
+const down = new Set();
+let clickTarget = null;
+addEventListener('keydown', e => {
+  if (e.metaKey || e.ctrlKey || e.altKey) return;
+  down.add(e.code);
+  if (!me) return;
+  const n = ['Digit1','Digit2','Digit3','Digit4'].indexOf(e.code);
+  if (n >= 0) useMove(me, n);
+  else if (e.code === 'Space') { e.preventDefault(); useGuard(me); }
+  else if (e.code === 'KeyP') setPaused(!paused);
+  else if (e.code.startsWith('Arrow')) e.preventDefault();
+});
+addEventListener('keyup', e => down.delete(e.code));
+addEventListener('blur', () => down.clear());
+const ray = new THREE.Raycaster(), ground = new THREE.Plane(new THREE.Vector3(0,1,0), 0);
+renderer.domElement.addEventListener('pointerdown', e => {
+  if (!me || paused) return;
+  ray.setFromCamera(new THREE.Vector2(e.clientX / innerWidth * 2 - 1, 1 - e.clientY / innerHeight * 2), camera);
+  const hit = ray.ray.intersectPlane(ground, new THREE.Vector3());
+  if (hit) clickTarget = clampField(hit);
+});
+function inputDirection() {
+  const look = camera.getWorldDirection(new THREE.Vector3()).setY(0).normalize();
+  const right = new THREE.Vector3(-look.z, 0, look.x);
+  const d = new THREE.Vector3();
+  const is = (a, b) => down.has(a) || down.has(b);
+  if (is('KeyW','ArrowUp')) d.add(look);
+  if (is('KeyS','ArrowDown')) d.sub(look);
+  if (is('KeyD','ArrowRight')) d.add(right);
+  if (is('KeyA','ArrowLeft')) d.sub(right);
+  if (d.lengthSq() > 0) { clickTarget = null; return d.normalize(); }
+  if (clickTarget) {
+    const to = clickTarget.clone().sub(me.pos);
+    if (to.length() < 1) clickTarget = null; else return to.normalize();
+  }
+  return d;
+}
+
+// ---------------------------------------------------------------- AI
+function think(f) {
+  const still = new THREE.Vector3();
+  if (mode === 'Practice') return still;
+  const t = other(f), to = gapVec(f, t), gap = to.length(), hard = mode === 'Hard';
+  if (t.pending && t.pending !== f.seen && now() < t.busyUntil) { // react to an attack
+    f.seen = t.pending;
+    if (gap < 32 && Math.random() < (hard ? .45 : .12)) useGuard(f);
+  }
+  if (now() >= f.nextThink && !busy(f)) {
+    f.nextThink = now() + (hard ? rand(.35, .8) : rand(1.1, 2.2));
+    const options = [];
+    f.def.moves.forEach((m, i) => {
+      if (f.pp[i] <= 0 || now() < f.cd[i]) return;
+      let w = 0;
+      if (m.kind === 'atkbuff' || m.kind === 'defbuff') w = gap > 20 ? 2 : .2;
+      else if (m.kind === 'melee') w = gap <= m.range ? 4 : 0;
+      else if (m.kind === 'aoe') w = gap <= m.range - 2 ? 4 : 0;
+      else if (m.kind === 'cone') w = gap <= m.range - 3 ? 4 : 0;
+      else if (m.kind === 'dash') w = gap <= m.range && gap > 6 ? 3 : 0;
+      else if (m.kind === 'shot') w = gap > 10 && gap < m.range - 8 ? 3 : 0;
+      if (w > 0) options.push({i, w});
+    });
+    let pick = Math.random() * options.reduce((s, o) => s + o.w, 0);
+    for (const o of options) { pick -= o.w; if (pick <= 0) { useMove(f, o.i); break; } }
+    f.strafe = Math.floor(rand(-1, 2));
+  }
+  // close in; this also keeps the game going once ranged moves run out
+  if (gap > 8.5) return to.normalize().add(new THREE.Vector3(-to.z, 0, to.x).multiplyScalar(f.strafe * .5)).normalize();
+  return still;
+}
+
+// ---------------------------------------------------------------- loop
+function step(dt) {
+  clock += dt;
+  for (let i = timers.length - 1; i >= 0; i--) if (timers[i] && timers[i].at <= clock) timers.splice(i, 1)[0].fn();
+
+  for (const f of fighters) {
+    if (f.hp > 0 && !over) {
+      let move = f === me ? inputDirection() : think(f);
+      if (busy(f)) move.set(0,0,0);
+      if (f.dash && now() >= f.dash.start) {
+        const k = THREE.MathUtils.clamp((now() - f.dash.start) / Math.max(.05, f.dash.stop - f.dash.start), 0, 1);
+        f.pos.lerpVectors(f.dash.from, f.dash.to, k);
+        if (k >= 1) f.dash = null;
+      }
+      if (f.push) {
+        clampField(f.pos.addScaledVector(f.push, dt));
+        f.push.multiplyScalar(Math.max(0, 1 - 5*dt));
+        if (f.push.length() < 1) f.push = null;
+      }
+      if (move.lengthSq() > 0) {
+        clampField(f.pos.addScaledVector(move, f.def.speed * dt));
+        f.dir.copy(move);
+        const gait = f.def.speed >= 20 ? 'run' : 'walk';
+        if (f.anim !== gait) play(f, gait, null);
+      } else {
+        const finished = f.oneShot != null && now() - f.animStart >= f.oneShot;
+        if (finished || (f.oneShot == null && f.anim !== 'idle')) play(f, 'idle', null);
+        if (!busy(f)) face(f, other(f));
+      }
+    }
+    if (now() < f.stunUntil && Math.random() < dt * 20)
+      puff(f.pos.clone().add(new THREE.Vector3(Math.cos(clock*7)*2.5, 8, Math.sin(clock*7)*2.5)), '#fff05a', .8, .3, .35);
+    f.mixer.update(dt);
+  }
+  if (me && !over) { // keep the two pets from overlapping
+    const apart = me.pos.clone().sub(foe.pos), d = apart.length();
+    if (d < 6 && d > .01) {
+      apart.multiplyScalar((6 - d) / 2 / d);
+      clampField(me.pos.add(apart)); clampField(foe.pos.sub(apart));
+    }
+  }
+  for (const f of fighters) { f.root.position.copy(f.pos); f.root.rotation.y = Math.atan2(f.dir.x, f.dir.z); }
+
+  for (let i = shots.length - 1; i >= 0; i--) {
+    const s = shots[i];
+    s.mesh.position.addScaledVector(s.vel, dt);
+    s.left -= s.vel.length() * dt;
+    const t = other(s.from);
+    if (Math.hypot(t.pos.x - s.mesh.position.x, t.pos.z - s.mesh.position.z) < 4.5) { damage(s.from, t, s.move); s.left = -1; }
+    if (s.left <= 0) { scene.remove(s.mesh); shots.splice(i, 1); }
+  }
+  for (let i = effects.length - 1; i >= 0; i--) {
+    const e = effects[i];
+    e.age += dt;
+    const k = Math.min(1, e.age / e.life);
+    e.m.scale.setScalar(e.size + (e.goal - e.size) * k);
+    if (e.to) e.m.position.lerpVectors(e.from, e.to, k);
+    e.m.material.opacity = 1 - k;
+    if (k >= 1) { scene.remove(e.m); e.m.material.dispose(); effects.splice(i, 1); }
+  }
+}
+
+function cameraGoal() {
+  const back = me.pos.clone().sub(foe.pos);
+  if (back.length() > 1) back.normalize(); else back.set(0,0,1);
+  const narrow = camera.aspect < 1 ? 1.45 : 1;
+  const side = new THREE.Vector3(back.z, 0, -back.x); // off to one side, so your pet never hides the rival
+  return {eye: me.pos.clone().addScaledVector(back, 19 * narrow).addScaledVector(side, 11 * narrow).setY(14 * narrow), look: me.pos.clone().lerp(foe.pos, .5).setY(1)};
+}
+const lookAt = new THREE.Vector3(0, 3, 0);
+function snapCamera() { const g = cameraGoal(); camera.position.copy(g.eye); lookAt.copy(g.look); camera.lookAt(lookAt); }
+
+function hud() {
+  if (!me) return;
+  [me, foe].forEach((f, i) => {
+    const bar = $('#bars').children[i];
+    bar.querySelector('i').style.width = `${f.hp / f.def.hp * 100}%`;
+    bar.querySelector('b').textContent = `${f.hp} / ${f.def.hp}${now() < f.atkUntil ? '  ATK+' : ''}${now() < f.defUntil ? '  DEF+' : ''}`;
+  });
+  const buttons = $('#moves').children;
+  const set = (b, text, off) => { if (b.textContent !== text) b.textContent = text; b.classList.toggle('off', off); };
+  me.def.moves.forEach((m, i) => {
+    const wait = me.cd[i] - now();
+    set(buttons[i], `${i+1}. ${m.name}\n${mode === 'Practice' ? 'PP ∞' : `PP ${me.pp[i]}/${m.pp}`}${wait > 0 ? `\n${wait.toFixed(1)}s` : ''}`, wait > 0 || me.pp[i] <= 0);
+  });
+  const g = me.guardCd - now();
+  set(buttons[4], `Guard\n[Space]${g > 0 ? `\n${g.toFixed(1)}s` : ''}`, g > 0);
+}
+
+function draw(dt) {
+  if (me) {
+    const g = cameraGoal(), k = 1 - Math.exp(-4 * dt);
+    camera.position.lerp(g.eye, k); lookAt.lerp(g.look, k);
+  } else {
+    const a = performance.now() / 12000;
+    camera.position.set(Math.cos(a)*60, 30, Math.sin(a)*60); lookAt.set(0,3,0);
+  }
+  camera.lookAt(lookAt);
+  for (let i = floats.length - 1; i >= 0; i--) {
+    const t = floats[i];
+    if (!paused) t.age += dt;
+    const p = t.pos.clone().setY(t.pos.y + t.age * 4).project(camera);
+    t.el.hidden = p.z > 1;
+    t.el.style.left = `${(p.x + 1) / 2 * innerWidth}px`;
+    t.el.style.top = `${(1 - p.y) / 2 * innerHeight}px`;
+    t.el.style.opacity = Math.min(1, (1 - t.age) * 3);
+    if (t.age >= 1) { t.el.remove(); floats.splice(i, 1); }
+  }
+  hud();
+  renderer.render(scene, camera);
+}
+
+let last = performance.now();
+renderer.setAnimationLoop(() => {
+  const t = performance.now(), dt = Math.min(.05, (t - last) / 1000);
+  last = t;
+  if (!paused) step(dt);
+  draw(dt);
+});
+
+// ---------------------------------------------------------------- menu
+let chosen = 'oxdillo', chosenFoe = 'random';
+function row(el, options, current, set) {
+  for (const o of options) {
+    const b = document.createElement('button');
+    b.innerHTML = `${o.text}<br><small>${o.sub}</small>`;
+    b.style.setProperty('--c', `color-mix(in srgb, ${o.color} 60%, black)`);
+    b.classList.toggle('on', o.value === current);
+    b.onclick = () => { set(o.value); for (const x of el.children) x.classList.toggle('on', x === b); };
+    el.append(b);
+  }
+}
+const petOptions = PETS.map(p => ({text:p.name, sub:p.type, value:p.id, color:p.color}));
+row($('#pickMine'), petOptions, chosen, v => chosen = v);
+row($('#pickFoe'), [{text:'Random', sub:'any pet', value:'random', color:'#8a6ac0'}, ...petOptions], chosenFoe, v => chosenFoe = v);
+row($('#pickMode'), [
+  {text:'Practice', sub:'still target, endless PP', value:'Practice', color:'#3c6eaa'},
+  {text:'Easy AI', sub:'slow to react', value:'Easy', color:'#3c8c50'},
+  {text:'Hard AI', sub:'quick, guards often', value:'Hard', color:'#aa3c3c'}], mode, v => mode = v);
+const rivalId = () => chosenFoe === 'random' ? PETS[Math.floor(Math.random() * PETS.length)].id : chosenFoe;
+$('#start').onclick = () => startBattle(chosen, rivalId());
+$('#back').onclick = openMenu;
+$('#pause').onclick = () => setPaused(!paused);
+$('#banner button').onclick = () => startBattle(me.def.id, foe.def.id);
+
+loadPets().then(() => { $('#start').disabled = false; $('#start').textContent = 'START'; })
+  .catch(e => { $('#start').textContent = 'Could not load'; $('#error').textContent = e.message; console.error(e); });
+
+// used for automated play-testing
+window.arena = {PETS, startBattle, step, useMove, useGuard, setMode: m => mode = m, state: () => ({me, foe, over, clock}), setPaused, draw};
+</script>
+</body>
+</html>
