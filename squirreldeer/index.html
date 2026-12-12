@@ -71,7 +71,7 @@ let mixer, current, helper, model;
 const actions = {};
 
 const LOOPS = ['idle','walk','run','victory'];
-const ORDER = [...LOOPS.slice(0,3),'melee_headbutt','melee_backkick','special_quake_stomp','special_leaf_whirl','special_charge_blast','guard','hit','faint','victory'];
+const ORDER = [...LOOPS.slice(0,3),'melee_headbutt','melee_backkick','special_quake_stomp','special_flip_slam','special_charge_blast','guard','hit','faint','victory'];
 function start(next){
   next.reset().play();
   if (current) current.crossFadeTo(next, 0.15, false);
