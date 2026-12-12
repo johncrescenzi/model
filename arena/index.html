@@ -28,8 +28,6 @@
   .hp{position:relative;height:18px;background:#4a1c1c;border-radius:5px;overflow:hidden;margin-top:4px}
   .hp i{position:absolute;inset:0 auto 0 0;background:#46d25a;transition:width .2s}
   .hp b{position:absolute;inset:0;text-align:center;font-size:13px;line-height:18px;text-shadow:0 0 3px #000}
-  .meter{height:5px;background:#333;border-radius:3px;overflow:hidden;margin-top:3px}
-  .meter i{display:block;height:100%;width:0;background:#ffc928}
   .team{display:flex;gap:5px;margin-top:5px}
   .team button{flex:1;min-width:0;padding:2px 0 6px;font-size:11px;line-height:1.2;position:relative;background:var(--c);pointer-events:auto;touch-action:none;overflow:hidden;white-space:nowrap}
   .team button.on{border-color:#fff}
@@ -39,42 +37,31 @@
   #top{position:fixed;top:8px;left:0;right:0;display:flex;justify-content:center;gap:8px}
   #stick{position:fixed;left:calc(18px + env(safe-area-inset-left));bottom:calc(22px + env(safe-area-inset-bottom));width:140px;height:140px;border-radius:50%;background:rgba(24,26,36,.55);border:3px solid rgba(255,255,255,.35);touch-action:none;transform-origin:bottom left}
   #stick i{position:absolute;left:39px;top:39px;width:56px;height:56px;border-radius:50%;background:rgba(255,255,255,.75);pointer-events:none}
-  #pad{position:fixed;right:calc(14px + env(safe-area-inset-right));bottom:calc(16px + env(safe-area-inset-bottom));width:236px;height:280px;pointer-events:none;transform-origin:bottom right}
-  #pad button{position:absolute;width:66px;height:66px;border-radius:50%;padding:2px;font-size:11px;line-height:1.15;white-space:pre-line;touch-action:none;pointer-events:auto;border:3px solid rgba(255,255,255,.55);overflow:hidden;
+  #pad{position:fixed;right:calc(12px + env(safe-area-inset-right));bottom:calc(16px + env(safe-area-inset-bottom));width:228px;height:152px;pointer-events:none;transform-origin:bottom right}
+  #pad button{position:absolute;width:72px;height:72px;border-radius:50%;padding:2px;font-size:11px;line-height:1.15;white-space:pre-line;touch-action:none;pointer-events:auto;border:3px solid rgba(255,255,255,.55);overflow:hidden;
     background:conic-gradient(rgba(0,0,0,.68) calc(var(--cool,0)*1turn),transparent 0) ,var(--c);text-shadow:0 1px 3px #000}
   #pad button:active{transform:scale(.93)}
   #pad button.off{color:#bbb;border-color:rgba(255,255,255,.2)}
-  #pad button.main{width:108px;height:108px;right:0;bottom:0;font-size:16px;font-weight:bold}
-  #pad button.guard{--c:#a83838}
-  #pad button.dodge{width:58px;height:58px;--c:#2f7f8f}
-  #pad button.ult{width:72px;height:72px;--c:#b98710;font-weight:bold}
-  #pad button.ready{border-color:#ffe36a;animation:glow .7s infinite alternate}
-  @keyframes glow{from{box-shadow:0 0 4px #ffd633}to{box-shadow:0 0 22px 6px #ffd633}}
+  #pad button.swap{width:60px;height:60px;font-size:12px;border-radius:14px}
   #log{position:fixed;left:12px;top:180px;width:min(300px,42%);font-size:12px;white-space:pre-line;pointer-events:none}
   #banner{position:fixed;top:32%;left:0;right:0;text-align:center}
   #banner div{font-size:44px;text-shadow:0 3px 8px #000;margin-bottom:10px}
   #banner button{background:#3c8c50;font-size:20px;padding:10px 30px}
-  body.cine :is(#bars,#top,#log,#stick,#pad){visibility:hidden}
-  #cine{position:fixed;inset:0;pointer-events:none}
-  #cine::before,#cine::after{content:'';position:absolute;left:0;right:0;height:11%;background:#000}
-  #cine::before{top:0}#cine::after{bottom:0}
-  #cine div{position:absolute;left:0;right:0;bottom:17%;text-align:center;font-size:clamp(28px,7vw,56px);font-weight:bold;color:var(--c);text-shadow:0 0 6px #000,0 0 18px #000}
   .float{position:fixed;transform:translate(-50%,-50%);font-weight:bold;text-shadow:0 0 4px #000,0 0 4px #000;pointer-events:none;white-space:nowrap}
-  @media (max-width:430px){#stick{transform:scale(.84);left:10px}#pad{transform:scale(.84);right:8px}}
-  @media (max-height:450px){#log{display:none}#bars{top:46px}#pad{transform:scale(.74)}#stick{transform:scale(.85)}.team button{font-size:10px}.bar{font-size:13px;padding:5px 8px}}
+  @media (max-width:430px){#stick{transform:scale(.84);left:10px}#pad{transform:scale(.9);right:8px}}
+  @media (max-height:450px){#log{display:none}#bars{top:46px}#pad{transform:scale(.88)}#stick{transform:scale(.85)}.team button{font-size:10px}.bar{font-size:13px;padding:5px 8px}}
   @media (max-width:640px){#log{display:none}.team{gap:3px}.team button{font-size:10px}.bar.panel{padding:8px 6px}.row button{min-width:100px;font-size:12px}}
 </style>
 </head>
 <body>
 <div id="bars" hidden>
-  <div class="bar panel"><span></span><div class="hp"><i></i><b></b></div><div class="meter"><i></i></div><div class="team"></div></div>
-  <div class="bar panel"><span></span><div class="hp"><i></i><b></b></div><div class="meter"><i></i></div><div class="team"></div></div>
+  <div class="bar panel"><span></span><div class="hp"><i></i><b></b></div><div class="team"></div></div>
+  <div class="bar panel"><span></span><div class="hp"><i></i><b></b></div><div class="team"></div></div>
 </div>
 <div id="top" hidden><button id="back">Menu</button><button id="pause">Pause</button><button id="mute">Sound on</button></div>
 <div id="log" class="panel" hidden></div>
 <div id="stick" hidden><i></i></div>
 <div id="pad" hidden></div>
-<div id="cine" hidden><div></div></div>
 <div id="banner" hidden><div></div><button>Rematch</button></div>
 <div id="menu">
   <h1>PET ARENA</h1>
@@ -84,8 +71,9 @@
   <div>木 Wood beats 土 Earth beats 水 Water beats 火 Fire beats 金 Metal beats 木 Wood</div>
   <button id="start" disabled>Loading pets...</button>
   <div id="error"></div>
-  <div>Joystick or WASD move · big button or 1 attack · 2–4 specials</div>
-  <div>Space guard · Shift dash · R ultimate · Z X C switch pet · P pause</div>
+  <div>Joystick or WASD move · your pet attacks by itself when close</div>
+  <div>Tap an attack to auto-aim, or drag it to aim · keys 1–4 aim at the mouse</div>
+  <div>Z X C switch pet (10s cooldown, 1s invulnerable) · P pause</div>
 </div>
 <script type="importmap">
 {"imports":{
@@ -102,7 +90,7 @@ import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
 const $ = s => document.querySelector(s);
 const HALF_X = 42, HALF_Z = 52, SCALE = 3;
 const rand = (a, b) => a + Math.random() * (b - a);
-const GUARD_COOLDOWN = 15, DODGE_COOLDOWN = 3.5, SWITCH_COOLDOWN = 6, ULT_RADIUS = 12, ULT_POWER = 170;
+const SWITCH_COOLDOWN = 10, SWITCH_SHIELD = 1;
 
 // ---------------------------------------------------------------- roster
 // the five elements (wu xing), overcoming cycle: Wood > Earth > Water > Fire > Metal > Wood
@@ -110,35 +98,35 @@ const BEATS = {Wood:'Earth', Earth:'Water', Water:'Fire', Fire:'Metal', Metal:'W
 const HANZI = {Wood:'木', Fire:'火', Earth:'土', Metal:'金', Water:'水'};
 const M = (name, anim, kind, o) => ({name, anim, kind, ...o});
 const PETS = [
-  {id:'oxdillo', url:'../oxdillo.glb', name:'Oxdillo', short:'Ox', type:'Earth', hp:900, speed:15, color:'#be8246', guard:'guard',
-    ult:{name:'Mountain Breaker', anim:'special_quake_stomp', hit:.68}, moves:[
+  {id:'oxdillo', url:'../oxdillo.glb', name:'Oxdillo', short:'Ox', type:'Earth', hp:900, speed:15, color:'#be8246', moves:[
     M('Headbutt','melee_headbutt','melee',{power:38,range:10,pp:25,cd:1.2,hit:.5}),
     M('Roll Stun','special_roll_stun','dash',{power:45,range:28,pp:8,cd:7,hit:.54,stun:1.8}),
     M('Quake Stomp','special_quake_stomp','aoe',{power:60,range:15,pp:10,cd:6,hit:.68}),
+    M('Rock Kick','melee_backkick','shot',{power:52,range:40,pp:12,cd:4,hit:.55,knock:14}),
     M('Iron Hide','boost_roar','defbuff',{pp:5,cd:10,hit:.5})]},
-  {id:'squirreldeer', name:'Squirrel Deer', short:'Deer', type:'Wood', hp:780, speed:21, color:'#78be50', guard:'guard',
-    ult:{name:'Ancient Grove', anim:'special_charge_blast', hit:.66}, moves:[
+  {id:'squirreldeer', name:'Squirrel Deer', short:'Deer', type:'Wood', hp:780, speed:21, color:'#78be50', moves:[
     M('Antler Jab','melee_headbutt','melee',{power:34,range:10,pp:25,cd:1.1,hit:.5}),
     M('Back Kick','melee_backkick','melee',{power:48,range:11,pp:15,cd:3.5,hit:.55,knock:14}),
     M('Seed Shot','special_charge_blast','shot',{power:55,range:60,pp:10,cd:5,hit:.66}),
+    M('Spin Dash','special_spin_dash','dash',{power:50,range:28,pp:10,cd:6,hit:.6}),
     M('Forest Cry','boost_roar','atkbuff',{pp:5,cd:10,hit:.5})]},
-  {id:'catmander', name:'Catmander', short:'Cat', type:'Fire', hp:760, speed:20, color:'#f06e28', guard:'guard_hiss',
-    ult:{name:'Phoenix Flare', anim:'special_fire_breath', hit:.6}, moves:[
+  {id:'catmander', name:'Catmander', short:'Cat', type:'Fire', hp:760, speed:20, color:'#f06e28', moves:[
     M('Claw Swipe','melee_claw_swipe','melee',{power:34,range:10,pp:25,cd:1,hit:.42}),
     M('Pounce','melee_pounce','dash',{power:46,range:24,pp:12,cd:5,hit:.68}),
     M('Fire Breath','special_fire_breath','cone',{power:62,range:24,pp:10,cd:6,hit:.6}),
+    M('Fireball','melee_tail_slap','shot',{power:48,range:42,pp:12,cd:4.5,hit:.55,knock:10}),
     M('Blaze Roar','boost_roar','atkbuff',{pp:5,cd:10,hit:.5})]},
-  {id:'turtledove', name:'Turtle Dove', short:'Dove', type:'Water', hp:840, speed:17, color:'#6ec8dc', guard:'guard_shell_tuck',
-    ult:{name:'Great Tide', anim:'special_gust', hit:.4}, moves:[
+  {id:'turtledove', name:'Turtle Dove', short:'Dove', type:'Water', hp:840, speed:17, color:'#6ec8dc', moves:[
     M('Peck','melee_peck','melee',{power:32,range:9,pp:30,cd:.9,hit:.45}),
     M('Dive Bomb','special_dive_bomb','dash',{power:60,range:30,pp:8,cd:7,hit:.7}),
     M('Tide Gust','special_gust','shot',{power:44,range:55,pp:12,cd:4.5,hit:.4,knock:18}),
+    M('Shell Spin','special_shell_spin','aoe',{power:52,range:12,pp:10,cd:6,hit:.6}),
     M('Shell Song','boost_roar','defbuff',{pp:5,cd:10,hit:.5})]},
-  {id:'tigerbeetle', name:'Tiger Beetle', short:'Tiger', type:'Metal', hp:860, speed:18, color:'#aab0c8', guard:'guard_shell_brace',
-    ult:{name:'Iron Meteor', anim:'special_shell_slam', hit:.66}, moves:[
+  {id:'tigerbeetle', name:'Tiger Beetle', short:'Tiger', type:'Metal', hp:860, speed:18, color:'#aab0c8', moves:[
     M('Claw Swipe','melee_claw_swipe','melee',{power:36,range:10,pp:25,cd:1.1,hit:.42}),
     M('Horn Charge','special_horn_charge','dash',{power:55,range:30,pp:10,cd:6,hit:.62,knock:10}),
     M('Shell Slam','special_shell_slam','aoe',{power:62,range:14,pp:8,cd:7,hit:.66,stun:.8}),
+    M('Horn Blade','melee_horn_toss','shot',{power:54,range:38,pp:12,cd:4.5,hit:.5,knock:12}),
     M('War Roar','boost_roar','atkbuff',{pp:5,cd:10,hit:.5})]},
 ];
 const BY_ID = Object.fromEntries(PETS.map(p => [p.id, p]));
@@ -181,15 +169,11 @@ const sfx = {
   swing: () => noise(.14, 600, 2400, .18, 'bandpass'),
   hit: () => { noise(.12, 2400, 300, .45); tone(170, 60, .14, 'square', .22); },
   heavy: () => { noise(.35, 1800, 80, .7); tone(120, 35, .4, 'sine', .7); tone(300, 60, .2, 'sawtooth', .2); },
-  block: () => { tone(900, 850, .18, 'triangle', .35); tone(1350, 1300, .25, 'sine', .2); },
-  dodge: () => noise(.22, 3000, 500, .3, 'bandpass'),
   roar: () => { tone(190, 80, .9, 'sawtooth', .28); tone(140, 62, .9, 'square', .14); noise(.9, 900, 250, .3); },
   fire: () => noise(.8, 1400, 300, .45),
   shot: () => tone(700, 180, .3, 'triangle', .3),
   stomp: () => { tone(90, 30, .5, 'sine', .8); noise(.4, 500, 60, .5); },
   swap: () => { tone(350, 700, .12, 'square', .15); tone(520, 1040, .14, 'square', .15, .09); },
-  ready: () => [660, 880, 1320].forEach((f, i) => tone(f, f, .16, 'triangle', .22, i * .08)),
-  ult: () => { tone(80, 900, 1.2, 'sawtooth', .25); noise(1.2, 200, 4000, .25, 'bandpass'); },
   ko: () => [440, 330, 220].forEach((f, i) => tone(f, f * .9, .25, 'square', .18, i * .16)),
   win: () => [523, 659, 784, 1046].forEach((f, i) => tone(f, f, .28, 'square', .16, i * .13)),
   lose: () => [392, 330, 262, 196].forEach((f, i) => tone(f, f, .34, 'triangle', .25, i * .18)),
@@ -250,7 +234,7 @@ for (const r of [8, 16]) {
 }
 
 // ---------------------------------------------------------------- effects
-let clock = 0, paused = false, freeze = 0, shake = 0, cine = null;
+let clock = 0, paused = false, freeze = 0, shake = 0;
 const timers = [], effects = [], floats = [], markers = [];
 const later = (s, fn) => timers.push({at: clock + s, fn});
 const ball = new THREE.SphereGeometry(.5, 12, 8);
@@ -277,24 +261,35 @@ function floating(pos, height, text, color, big) {
   floats.push({el, pos: pos.clone().setY(height), age:0});
 }
 
-// ground warnings: they fill up and land when full
-function warn(f, shape, duration, token) {
-  const color = f.side ? '#ff2a20' : '#ffe680';
+// a flat ground shape, used for warnings and for the aim guide
+function flat(shape, color, opacity, y) {
   const geometry = () => shape.type === 'circle' ? new THREE.CircleGeometry(shape.r, 48)
     : shape.type === 'sector' ? new THREE.CircleGeometry(shape.r, 32, -shape.half, shape.half * 2)
     : new THREE.PlaneGeometry(shape.r, shape.width).translate(shape.r / 2, 0, 0);
-  const layer = (opacity, y) => {
-    const m = new THREE.Mesh(geometry(), new THREE.MeshBasicMaterial({color, transparent:true, opacity, depthWrite:false, side:THREE.DoubleSide}));
-    m.rotation.x = -Math.PI / 2;
-    if (shape.dir) m.rotation.z = Math.atan2(-shape.dir.z, shape.dir.x);
-    m.position.set(shape.at.x, y, shape.at.z);
-    scene.add(m);
-    return m;
-  };
-  markers.push({f, shape, token, color, age:0, duration, base: layer(.22, .12), fill: layer(.42, .16), seen:false});
+  const m = new THREE.Mesh(geometry(), new THREE.MeshBasicMaterial({color, transparent:true, opacity, depthWrite:false, side:THREE.DoubleSide}));
+  m.rotation.x = -Math.PI / 2;
+  if (shape.dir) m.rotation.z = Math.atan2(-shape.dir.z, shape.dir.x);
+  m.position.set(shape.at.x, y, shape.at.z);
+  scene.add(m);
+  return m;
+}
+// ground warnings: they fill up and land when full
+function warn(f, shape, duration, token) {
+  const color = f.side ? '#ff2a20' : '#ffe680';
+  markers.push({f, shape, token, age:0, duration, base: flat(shape, color, .22, .12), fill: flat(shape, color, .42, .16), seen:false});
+}
+const drop = m => { scene.remove(m); m.geometry.dispose(); m.material.dispose(); };
+// where an attack will land
+function shapeFor(move, at, dir, travel) {
+  if (move.kind === 'aoe') return {type:'circle', at, r:move.range};
+  if (move.kind === 'cone') return {type:'sector', at, dir, r:move.range, half:Math.acos(.82)};
+  if (move.kind === 'melee') return {type:'sector', at, dir, r:move.range, half:Math.acos(.2)};
+  if (move.kind === 'shot') return {type:'lane', at, dir, r:move.range, width:9};
+  if (move.kind === 'dash') return {type:'lane', at, dir, r:travel + 4, width:12};
+  return null; // a roar needs no aim
 }
 function removeMarker(i) {
-  for (const m of [markers[i].base, markers[i].fill]) { scene.remove(m); m.geometry.dispose(); m.material.dispose(); }
+  drop(markers[i].base); drop(markers[i].fill);
   markers.splice(i, 1);
 }
 function inDanger(s, pos) {
@@ -315,7 +310,7 @@ async function loadPets() {
     const bounds = new THREE.Box3().setFromObject(g.scene);
     g.scene.traverse(o => { if (o.isMesh) o.frustumCulled = false; });
     models[p.id] = {scene: g.scene, clips: Object.fromEntries(g.animations.map(c => [c.name, c])), floor: bounds.min.y};
-    for (const need of ['idle','walk','run','hit','faint','victory','boost_roar', p.guard, p.ult.anim, ...p.moves.map(m => m.anim)])
+    for (const need of ['idle','walk','run','hit','faint','victory', ...p.moves.map(m => m.anim)])
       if (!models[p.id].clips[need]) throw new Error(`${p.name} has no "${need}" animation`);
   }));
 }
@@ -341,59 +336,41 @@ function play(f, anim, duration) {
   f.action = next; f.anim = anim; f.animStart = now(); f.oneShot = duration;
 }
 const animLength = (f, anim) => f.model.clips[anim].duration;
-const cancel = f => { f.pending = f.dash = f.dodge = null; };
-
-function gain(f, amount) {
-  const s = sides[f.side], was = s.meter;
-  s.meter = Math.min(100, s.meter + amount);
-  if (was < 100 && s.meter >= 100 && f.side === 0) { sfx.ready(); floating(f.pos, 10, 'Ultimate ready!', '#ffd633', true); }
-}
+const cancel = f => { f.pending = f.dash = null; };
 
 function damage(att, def, move) {
   if (def.hp <= 0 || over) return;
-  if (now() < def.invulnUntil) { floating(def.pos, 7, 'Dodged!', '#8ff0ff'); return; }
-  const guarded = now() < def.guardUntil;
-  if (guarded && !move.ult) {
-    sfx.block();
-    floating(def.pos, 7, 'Blocked!', '#96d2ff');
-    puff(def.pos.clone().setY(3), '#96d2ff', 5, 10, .3);
-    log(`${def.def.name} blocked ${move.name}`);
-    return;
-  }
+  if (now() < def.invulnUntil) { floating(def.pos, 7, 'Invulnerable!', '#8ff0ff'); return; }
   const adv = advantage(att, def);
   let n = move.power * (adv > 0 ? 1.5 : adv < 0 ? .67 : 1) * rand(.9, 1.1);
   if (now() < att.atkUntil) n *= 1.4;
   if (now() < def.defUntil) n *= .6;
-  if (guarded) n *= .4; // an ultimate breaks through a guard, weakened
   n = Math.floor(n);
   def.hp = Math.max(0, def.hp - n);
   if (mode === 'Practice' && def.side === 1 && def.hp < def.def.hp * .25) { def.hp = def.def.hp; log('The practice dummy recovered'); }
-  if (!move.ult) gain(att, n / 12); // about three ultimates a match
-  gain(def, n / 12);
   floating(def.pos, 6, String(n), '#ffbe3c', true);
   if (adv > 0) floating(def.pos, 9, 'Super effective!', '#fff05a');
   else if (adv < 0) floating(def.pos, 9, 'Not very effective', '#c8c8d2');
   log(`${att.def.name} hit with ${move.name} (${n})`);
 
-  const heavy = move.ult || n >= 55;
+  const heavy = n >= 55;
   def.flash = 1;
-  freeze = move.ult ? .2 : heavy ? .1 : .05;
-  shake = Math.max(shake, move.ult ? 1.8 : heavy ? 1 : .4);
+  freeze = heavy ? .1 : .05;
+  shake = Math.max(shake, heavy ? 1 : .4);
   (heavy ? sfx.heavy : sfx.hit)();
   burst(def.pos.clone().setY(3.5), att.def.color, heavy ? 14 : 6, heavy ? 7 : 4);
   puff(def.pos.clone().setY(3), '#ffffff', 2, heavy ? 8 : 5, .18);
   def.push = gapVec(att, def).normalize().multiplyScalar((move.knock || (heavy ? 7 : 2.5)) * 4);
 
   if (def.hp <= 0) return knockOut(att, def);
-  if (now() < def.armorUntil) return; // nothing interrupts an ultimate
   if (move.stun) {
     def.stunUntil = now() + move.stun;
-    def.busyUntil = 0; def.acting = 0; cancel(def);
+    def.busyUntil = 0; def.swinging = false; cancel(def);
     floating(def.pos, 11, 'Stunned!', '#ffff78');
     play(def, 'hit', move.stun);
   } else if (now() >= def.busyUntil) {
     play(def, 'hit', animLength(def, 'hit'));
-    def.busyUntil = now() + .35; def.acting = 0;
+    def.busyUntil = now() + .35; def.swinging = false;
   }
 }
 
@@ -418,7 +395,7 @@ function bringIn(side, k) {
   cancel(out); out.root.visible = false;
   s.i = k; s.nextAt = 0;
   f.pos.copy(out.pos); f.dir.copy(out.dir); f.root.visible = true;
-  f.busyUntil = now() + .35; f.invulnUntil = now() + .9; f.stunUntil = f.guardUntil = 0; f.push = null; f.acting = 1;
+  f.swinging = false; f.busyUntil = now() + .25; f.invulnUntil = now() + SWITCH_SHIELD; f.stunUntil = 0; f.push = null;
   f.nextThink = now() + .8;
   play(f, 'idle', null);
   if (side) foe = f; else me = f;
@@ -426,14 +403,16 @@ function bringIn(side, k) {
   burst(f.pos.clone().setY(3), f.def.color, 10, 5);
   floating(f.pos, 8, `Go, ${f.def.name}!`, '#ffffff');
   sfx.swap();
-  if (!side) buildPad();
+  f.flee = null;
+  if (!side) { endAim(); buildPad(); }
   labels();
 }
+const dashLength = (f, move, aim) => aim ? move.range * THREE.MathUtils.clamp(aim.length(), .4, 1) : THREE.MathUtils.clamp(gapVec(f, other(f)).length() - 4, 0, move.range);
 function useSwitch(side, k) {
   const s = sides[side];
-  if (!s || over || paused || cine) return false;
+  if (!s || over || paused) return false;
   const f = s.team[s.i], next = s.team[k];
-  if (!next || k === s.i || next.hp <= 0 || f.hp <= 0 || busy(f) || now() < s.switchAt) return false;
+  if (!next || k === s.i || next.hp <= 0 || f.hp <= 0 || now() < f.stunUntil || now() < s.switchAt) return false; // switching may cut an attack short
   s.switchAt = now() + SWITCH_COOLDOWN;
   bringIn(side, k);
   return true;
@@ -450,7 +429,7 @@ function bestBench(side) {
 }
 
 // ---------------------------------------------------------------- moves
-function resolve(f, move) {
+function resolve(f, move, from) {
   const t = other(f), to = gapVec(f, t), gap = to.length(), color = f.def.color;
   to.normalize();
   if (move.kind === 'melee') {
@@ -458,7 +437,8 @@ function resolve(f, move) {
     else floating(f.pos, 7, 'Missed', '#ffffff');
   } else if (move.kind === 'dash') {
     ring(f.pos, color, 7); sfx.stomp();
-    if (gap <= 11) damage(f, t, move); else floating(f.pos, 7, 'Missed', '#ffffff');
+    const path = f.pos.clone().sub(from), along = THREE.MathUtils.clamp(t.pos.clone().sub(from).dot(path) / (path.lengthSq() || 1), 0, 1);
+    if (from.clone().addScaledVector(path, along).distanceTo(t.pos) <= 7) damage(f, t, move); else floating(f.pos, 7, 'Missed', '#ffffff'); // hits anything along the way
   } else if (move.kind === 'aoe') {
     ring(f.pos, color, move.range); sfx.stomp(); shake = Math.max(shake, .6);
     for (let i = 0; i < 14; i++) {
@@ -491,96 +471,32 @@ function resolve(f, move) {
   }
 }
 
-function useMove(f, i) {
-  if (!f || over || paused || cine || busy(f)) return false;
+// aim is a direction on the ground; its length (0 to 1) sets how far a dash goes. Without it the attack aims itself.
+function useMove(f, i, aim) {
+  // attacks can cut an auto attack short
+  if (!f || over || paused || f.hp <= 0 || now() < f.stunUntil || (now() < f.busyUntil && !(i > 0 && f.swinging))) return false;
   const move = f.def.moves[i];
   if (f.pp[i] <= 0 || now() < f.cd[i]) return false;
   const t = other(f);
-  face(f, t);
+  if (aim && aim.lengthSq() > .001) f.dir.copy(aim).setY(0).normalize(); else face(f, t);
   if (i > 0 && !(mode === 'Practice' && f.side === 0)) f.pp[i]--; // the main attack never runs out
   f.cd[i] = now() + move.cd;
   const len = animLength(f, move.anim);
   play(f, move.anim, len);
-  f.busyUntil = now() + len; f.guardUntil = 0; f.acting = i; f.dodge = null;
+  f.busyUntil = now() + len; f.swinging = i === 0;
   const token = f.pending = {};
   if (move.kind === 'dash') {
-    const travel = THREE.MathUtils.clamp(gapVec(f, t).length() - 7, 0, move.range);
+    const travel = dashLength(f, move, aim);
     f.dash = {from: f.pos.clone(), to: clampField(f.pos.clone().addScaledVector(f.dir, travel)), start: now() + len*move.hit*.35, stop: now() + len*move.hit};
   }
   const delay = len * move.hit, at = f.pos.clone(), dir = f.dir.clone();
-  if (i > 0) { // specials warn before they land
-    if (move.kind === 'aoe') warn(f, {type:'circle', at, r:move.range}, delay, token);
-    else if (move.kind === 'cone') warn(f, {type:'sector', at, dir, r:move.range, half:Math.acos(.82)}, delay, token);
-    else if (move.kind === 'melee') warn(f, {type:'sector', at, dir, r:move.range, half:Math.acos(.2)}, delay, token);
-    else if (move.kind === 'shot') warn(f, {type:'lane', at, dir, r:move.range, width:9}, delay, token);
-    else if (move.kind === 'dash') warn(f, {type:'circle', at:f.dash.to.clone(), r:11}, delay, token);
+  if (i > 0) { // abilities warn before they land
+    const shape = shapeFor(move, at, dir, move.kind === 'dash' ? f.dash.to.distanceTo(at) : 0);
+    if (shape) warn(f, shape, delay, token);
   }
   if (move.kind === 'atkbuff' || move.kind === 'defbuff') sfx.roar(); else sfx.swing();
-  later(delay, () => { if (f.pending === token && !over) resolve(f, move); });
+  later(delay, () => { if (f.pending === token && !over) resolve(f, move, at); });
   return true;
-}
-
-function useGuard(f) {
-  if (!f || over || paused || cine || busy(f) || now() < f.guardCd) return false;
-  const len = animLength(f, f.def.guard);
-  play(f, f.def.guard, len);
-  f.guardUntil = f.busyUntil = now() + len * .85; f.acting = 0;
-  f.guardCd = now() + GUARD_COOLDOWN;
-  return true;
-}
-
-// a quick dash that cannot be hit; it can cut a basic attack short but not a special
-function useDodge(f, dir) {
-  if (!f || over || paused || cine || f.hp <= 0 || now() < f.stunUntil || now() < f.dodgeCd) return false;
-  if (now() < f.busyUntil && f.acting > 0) return false;
-  const d = dir && dir.lengthSq() > .01 ? dir.clone().setY(0).normalize() : gapVec(other(f), f).normalize();
-  cancel(f);
-  f.dodge = {dir: d, until: now() + .22};
-  f.dir.copy(d);
-  play(f, 'run', null); f.action.timeScale = 2.2; f.anim = 'dodge';
-  f.busyUntil = now() + .22; f.invulnUntil = now() + .32; f.guardUntil = 0; f.acting = 0;
-  f.dodgeCd = now() + DODGE_COOLDOWN;
-  sfx.dodge();
-  return true;
-}
-
-// ultimate: a camera close-up, then a huge strike on the spot where the rival stands
-function useUlt(f) {
-  if (!f || over || paused || cine || busy(f) || sides[f.side].meter < 100 || other(f).hp <= 0) return false;
-  sides[f.side].meter = 0;
-  face(f, other(f));
-  cancel(f);
-  play(f, 'boost_roar', animLength(f, 'boost_roar'));
-  f.action.timeScale = animLength(f, 'boost_roar') / 1.3;
-  cine = {f, t:0, dur:1.3};
-  const el = $('#cine');
-  el.hidden = false; el.style.setProperty('--c', f.def.color);
-  document.body.classList.add('cine');
-  el.firstElementChild.textContent = f.def.ult.name;
-  sfx.ult();
-  return true;
-}
-function launchUlt(f) {
-  const t = other(f), u = f.def.ult, len = animLength(f, u.anim), delay = Math.max(1.1, len * u.hit);
-  play(f, u.anim, len);
-  f.action.timeScale = len * u.hit / delay;
-  f.busyUntil = now() + delay + len * (1 - u.hit); f.armorUntil = now() + delay; f.acting = 4;
-  const token = f.pending = {}, at = t.pos.clone();
-  face(f, t);
-  warn(f, {type:'circle', at, r:ULT_RADIUS}, delay, token);
-  later(delay, () => {
-    if (f.pending !== token || over) return;
-    const rival = other(f);
-    ring(at, f.def.color, ULT_RADIUS); later(.12, () => ring(at, '#ffffff', ULT_RADIUS * 1.4));
-    burst(at.clone().setY(2), f.def.color, 40, ULT_RADIUS);
-    for (let i = 0; i < 9; i++) {
-      const p = at.clone().add(new THREE.Vector3(rand(-8, 8), 0, rand(-8, 8)));
-      puff(p.clone().setY(rand(18, 26)), f.def.color, 3, 7, .4, p.setY(1));
-    }
-    shake = 1.8; sfx.heavy(); sfx.stomp();
-    if (Math.hypot(rival.pos.x - at.x, rival.pos.z - at.z) <= ULT_RADIUS + 1) damage(f, rival, {name:u.name, power:ULT_POWER, ult:true, knock:16});
-    else floating(at, 7, 'Missed', '#ffffff');
-  });
 }
 
 // ---------------------------------------------------------------- battle setup
@@ -593,8 +509,8 @@ function newFighter(id, side) {
   root.add(body); scene.add(root);
   root.visible = false;
   const f = {def, model, root, skins, side, mixer: new THREE.AnimationMixer(body), pos: new THREE.Vector3(0, 0, side ? -22 : 22), dir: new THREE.Vector3(0, 0, side ? 1 : -1),
-    hp: def.hp, pp: def.moves.map(m => m.pp), cd: [0,0,0,0], busyUntil:0, stunUntil:0, guardUntil:0, guardCd:0, atkUntil:0, defUntil:0,
-    invulnUntil:0, armorUntil:0, dodgeCd:0, acting:0, flash:0, nextThink: now() + 1.5, strafe: 0};
+    hp: def.hp, pp: def.moves.map(m => m.pp), cd: def.moves.map(() => 0), busyUntil:0, stunUntil:0, atkUntil:0, defUntil:0,
+    invulnUntil:0, flee:null, flash:0, nextThink: now() + 1.5, strafe: 0};
   play(f, 'idle', null);
   return f;
 }
@@ -606,15 +522,14 @@ function clearBattle() {
   for (const t of floats) t.el.remove();
   while (markers.length) removeMarker(0);
   sides = []; shots = []; effects.length = floats.length = timers.length = 0;
-  me = foe = null; over = true; cine = null; freeze = shake = 0; clickTarget = null; holding = false; releaseStick();
-  $('#cine').hidden = true;
-  document.body.classList.remove('cine');
+  me = foe = null; over = true; freeze = shake = 0; clickTarget = null; releaseStick(); endAim();
+  for (const b of bubbles) b.visible = false;
 }
 
 function startBattle(mine, theirs) {
   clearBattle();
   lineup = [mine, theirs];
-  sides = [mine, theirs].map((ids, side) => ({team: ids.map(id => newFighter(id, side)), i:0, meter:0, switchAt:0, nextAt:0}));
+  sides = [mine, theirs].map((ids, side) => ({team: ids.map(id => newFighter(id, side)), i:0, switchAt:0, nextAt:0}));
   me = sides[0].team[0]; foe = sides[1].team[0];
   me.root.visible = foe.root.visible = true;
   over = false; setPaused(false);
@@ -651,36 +566,81 @@ function teamButtons() {
 function labels() {
   [me, foe].forEach((f, i) => $('#bars').children[i].querySelector('span').textContent = `${HANZI[f.def.type]} ${f.def.name}`);
 }
+// auto attack, three abilities, and the two benched pets
 function buildPad() {
   const pad = $('#pad');
   pad.style.setProperty('--c', `color-mix(in srgb, ${me.def.color} 60%, black)`);
-  if (pad.children.length) return; // the buttons stay put when the pet changes
-  const button = (cls, press, release) => {
-    const b = document.createElement('button');
-    b.className = cls;
-    pressable(b, press, release);
-    pad.append(b);
-    return b;
-  };
-  button('main', () => { holding = true; useMove(me, 0); }, () => holding = false);
-  [1,2,3].forEach(i => button('skill', () => useMove(me, i)));
-  button('guard', () => useGuard(me));
-  button('dodge', () => useDodge(me, inputDirection()));
-  button('ult', () => useUlt(me));
-  // skills and guard on an arc around the main button, dash and ultimate on a wider one
-  const place = (b, size, angle, radius) => {
-    const a = angle * Math.PI / 180;
-    b.style.right = `${54 - size/2 + Math.cos(a) * radius}px`;
-    b.style.bottom = `${54 - size/2 + Math.sin(a) * radius}px`;
-  };
-  [0, 30, 60, 90].forEach((a, k) => place(pad.children[k + 1], 66, a, 134));
-  place(pad.children[5], 58, 40, 200);
-  place(pad.children[6], 72, 72, 200);
+  if (!pad.children.length) { // the buttons stay put when the pet changes
+    const button = (cls, press, release) => {
+      const b = document.createElement('button');
+      b.className = cls;
+      pressable(b, press, release);
+      pad.append(b);
+      return b;
+    };
+    [1,2,3,4].forEach(i => {
+      const b = document.createElement('button');
+      b.className = 'skill';
+      pad.append(b);
+      b.addEventListener('pointerdown', e => {
+        e.preventDefault(); b.setPointerCapture?.(e.pointerId);
+        aiming = {i, id:e.pointerId, x:e.clientX, y:e.clientY, vec:null, dragged:false};
+      });
+      b.addEventListener('pointermove', e => {
+        if (!aiming || e.pointerId !== aiming.id) return;
+        const x = e.clientX - aiming.x, y = e.clientY - aiming.y, d = Math.hypot(x, y);
+        aiming.vec = d > 18 ? screenToGround(x, y).multiplyScalar(Math.min(1, d / 80) / d) : null;
+        aiming.dragged ||= d > 18;
+      });
+      b.addEventListener('pointerup', e => {
+        if (!aiming || e.pointerId !== aiming.id) return;
+        const {vec, dragged} = aiming;
+        endAim();
+        if (vec || !dragged) useMove(me, i, vec); // dragging back onto the button cancels
+      });
+      b.addEventListener('pointercancel', endAim);
+    });
+    [0,1].forEach(n => button('swap', () => useSwitch(0, +pad.children[4 + n].dataset.k)));
+    [[80, 80], [0, 80], [80, 0], [0, 0]].forEach(([right, bottom], k) => { pad.children[k].style.right = `${right}px`; pad.children[k].style.bottom = `${bottom}px`; });
+    [86, 6].forEach((bottom, n) => { pad.children[4 + n].style.right = '166px'; pad.children[4 + n].style.bottom = `${bottom}px`; });
+  }
+  const s = sides[0];
+  s.team.map((f, k) => k).filter(k => k !== s.i).forEach((k, n) => {
+    const b = pad.children[4 + n];
+    b.dataset.k = k;
+    b.style.setProperty('--c', `color-mix(in srgb, ${s.team[k].def.color} 60%, black)`);
+  });
 }
 
 // ---------------------------------------------------------------- input
+let aiming = null, guide = null, mouse = null;
+function screenToGround(x, y) { // a drag on the screen as a direction on the pitch
+  const look = camera.getWorldDirection(new THREE.Vector3()).setY(0).normalize();
+  return new THREE.Vector3(-look.z, 0, look.x).multiplyScalar(x).addScaledVector(look, -y);
+}
+function mouseAim(move) {
+  if (!mouse || !me) return null;
+  ray.setFromCamera(mouse, camera);
+  const hit = ray.ray.intersectPlane(ground, new THREE.Vector3());
+  if (!hit) return null;
+  const v = hit.sub(me.pos).setY(0), d = v.length();
+  return d > .5 ? v.multiplyScalar(Math.min(1, d / (move.range || d)) / d) : null;
+}
+function endAim() { aiming = null; if (guide) { drop(guide); guide = null; } }
+function drawGuide() {
+  if (guide) { drop(guide); guide = null; }
+  if (!aiming || !me || over) return;
+  const move = me.def.moves[aiming.i];
+  if (aiming.key) aiming.vec = mouseAim(move);
+  if (!aiming.vec && !aiming.key) return;
+  if (me.pp[aiming.i] <= 0 || now() < me.cd[aiming.i]) return;
+  const dir = aiming.vec ? aiming.vec.clone().normalize() : gapVec(me, foe).setY(0).normalize();
+  const shape = shapeFor(move, me.pos.clone(), dir, move.kind === 'dash' ? dashLength(me, move, aiming.vec) : 0);
+  if (shape) guide = flat(shape, '#ffffff', .3, .2);
+}
+addEventListener('pointermove', e => { if (e.pointerType === 'mouse') mouse = new THREE.Vector2(e.clientX / innerWidth * 2 - 1, 1 - e.clientY / innerHeight * 2); });
 const down = new Set();
-let clickTarget = null, holding = false, stickId = null;
+let clickTarget = null, stickId = null;
 const stick = $('#stick'), knob = stick.firstElementChild, tilt = new THREE.Vector2();
 function moveStick(e) {
   const r = stick.getBoundingClientRect(), max = r.width * .34;
@@ -696,18 +656,21 @@ addEventListener('keydown', e => {
   if (e.metaKey || e.ctrlKey || e.altKey) return;
   down.add(e.code);
   if (!me) return;
-  const n = ['Digit1','Digit2','Digit3','Digit4'].indexOf(e.code);
+  const n = ['Digit1','Digit2','Digit3','Digit4'].indexOf(e.code) + 1;
   const k = ['KeyZ','KeyX','KeyC'].indexOf(e.code);
-  if (n >= 0) useMove(me, n);
+  if (n > 0) { if (!e.repeat) aiming = {i:n, key:e.code, vec:null}; }
   else if (k >= 0) useSwitch(0, k);
-  else if (e.code === 'Space') { e.preventDefault(); useGuard(me); }
-  else if (e.code.startsWith('Shift') && !e.repeat) useDodge(me, inputDirection());
-  else if (e.code === 'KeyR') useUlt(me);
   else if (e.code === 'KeyP') setPaused(!paused);
   else if (e.code.startsWith('Arrow')) e.preventDefault();
 });
-addEventListener('keyup', e => down.delete(e.code));
-addEventListener('blur', () => { down.clear(); holding = false; releaseStick(); });
+addEventListener('keyup', e => {
+  down.delete(e.code);
+  if (!aiming || aiming.key !== e.code) return;
+  const i = aiming.i, vec = me && mouseAim(me.def.moves[i]);
+  endAim();
+  useMove(me, i, vec);
+});
+addEventListener('blur', () => { down.clear(); releaseStick(); endAim(); });
 addEventListener('contextmenu', e => e.preventDefault());
 const ray = new THREE.Raycaster(), ground = new THREE.Plane(new THREE.Vector3(0,1,0), 0);
 renderer.domElement.addEventListener('pointerdown', e => {
@@ -745,16 +708,15 @@ function think(f) {
     if (!inDanger(mk.shape, f.pos) || Math.random() > (hard ? .65 : .25)) continue;
     const s = mk.shape;
     const away = s.type === 'circle' ? f.pos.clone().sub(s.at) : new THREE.Vector3(-s.dir.z, 0, s.dir.x).multiplyScalar(Math.random() < .5 ? 1 : -1);
-    later(Math.min(mk.duration * .7, hard ? .25 : .45), () => { if (f === foe) useDodge(f, away); });
+    f.flee = {dir: away.setY(0).normalize(), from: now() + (hard ? .2 : .4), until: now() + mk.duration};
   }
-  if (t.pending && t.pending !== f.seen && now() < t.busyUntil) { // react to an attack
-    f.seen = t.pending;
-    if (gap < 32 && Math.random() < (hard ? .25 : .08)) useGuard(f);
+  if (f.flee) {
+    if (now() > f.flee.until) f.flee = null;
+    else if (now() >= f.flee.from && !busy(f)) return f.flee.dir.clone();
   }
-  if (now() >= f.nextThink && !busy(f) && t.hp > 0) {
+  if (now() >= f.nextThink && (!busy(f) || f.swinging) && t.hp > 0) {
     f.nextThink = now() + (hard ? rand(.35, .8) : rand(1.1, 2.2));
     const s = sides[f.side];
-    if (s.meter >= 100 && gap < 45 && Math.random() < (hard ? .8 : .35) && useUlt(f)) return still;
     const k = bestBench(f.side);
     if (k >= 0 && Math.random() < (hard ? .25 : .08)) {
       const bench = s.team[k];
@@ -764,7 +726,7 @@ function think(f) {
     }
     const options = [];
     f.def.moves.forEach((m, i) => {
-      if (f.pp[i] <= 0 || now() < f.cd[i]) return;
+      if (i === 0 || f.pp[i] <= 0 || now() < f.cd[i]) return;
       let w = 0;
       if (m.kind === 'atkbuff' || m.kind === 'defbuff') w = gap > 20 ? 2 : .2;
       else if (m.kind === 'melee') w = gap <= m.range ? 4 : 0;
@@ -785,15 +747,8 @@ function think(f) {
 
 // ---------------------------------------------------------------- loop
 function step(dt) {
-  if (cine) { // the world waits during the close-up
-    cine.t += dt;
-    cine.f.mixer.update(dt);
-    if (cine.t >= cine.dur) { const f = cine.f; cine = null; $('#cine').hidden = true; document.body.classList.remove('cine'); launchUlt(f); }
-    return;
-  }
   if (freeze > 0) { freeze -= dt; return; } // a beat of stillness on impact
   clock += dt;
-  if (holding && me) useMove(me, 0); // holding the big button keeps attacking
   for (let i = timers.length - 1; i >= 0; i--) if (timers[i] && timers[i].at <= clock) timers.splice(i, 1)[0].fn();
 
   sides.forEach((s, side) => {
@@ -805,12 +760,8 @@ function step(dt) {
     if (f.hp > 0 && !over) {
       let move = f === me ? inputDirection() : think(f);
       if (f !== me && f !== foe) continue; // it just switched out
+      if (f === me && move.lengthSq() > 0 && f.swinging && busy(f)) { cancel(f); f.busyUntil = 0; f.swinging = false; } // walking off stops the auto attack
       if (busy(f)) move.set(0,0,0);
-      if (f.dodge) {
-        clampField(f.pos.addScaledVector(f.dodge.dir, 62 * dt));
-        if (Math.random() < .6) puff(f.pos.clone().setY(2.5), f.def.color, 2.5, .5, .25);
-        if (now() >= f.dodge.until) f.dodge = null;
-      }
       if (f.dash && now() >= f.dash.start) {
         const k = THREE.MathUtils.clamp((now() - f.dash.start) / Math.max(.05, f.dash.stop - f.dash.start), 0, 1);
         f.pos.lerpVectors(f.dash.from, f.dash.to, k);
@@ -826,10 +777,14 @@ function step(dt) {
         f.dir.copy(move);
         const gait = f.def.speed >= 20 ? 'run' : 'walk';
         if (f.anim !== gait) play(f, gait, null);
-      } else if (!f.dodge) {
+      } else {
         const finished = f.oneShot != null && now() - f.animStart >= f.oneShot;
         if (finished || (f.oneShot == null && f.anim !== 'idle')) play(f, 'idle', null);
-        if (!busy(f) && other(f).hp > 0) face(f, other(f));
+        if (!busy(f) && other(f).hp > 0) {
+          face(f, other(f));
+          const close = gapVec(f, other(f)).length() <= f.def.moves[0].range;
+          if (close && (f === me || mode !== 'Practice') && useMove(f, 0) && f !== me && mode === 'Easy') f.cd[0] += 1.2; // auto attack
+        }
       }
     }
     if (now() < f.stunUntil && Math.random() < dt * 20)
@@ -871,11 +826,6 @@ function step(dt) {
 }
 
 function cameraGoal() {
-  if (cine) { // close-up from the front
-    const f = cine.f, side = new THREE.Vector3(f.dir.z, 0, -f.dir.x);
-    const reach = camera.aspect < 1 ? 1.35 : 1;
-    return {eye: f.pos.clone().addScaledVector(f.dir, 12 * reach).addScaledVector(side, (4 - cine.t * 3) * reach).setY(6), look: f.pos.clone().setY(3)};
-  }
   const back = me.pos.clone().sub(foe.pos);
   if (back.length() > 1) back.normalize(); else back.set(0,0,1);
   const narrow = camera.aspect < 1 ? 1.45 : 1;
@@ -891,7 +841,6 @@ function hud() {
     const f = s.team[s.i], bar = $('#bars').children[side];
     bar.querySelector('.hp i').style.width = `${f.hp / f.def.hp * 100}%`;
     bar.querySelector('.hp b').textContent = `${f.hp} / ${f.def.hp}${now() < f.atkUntil ? '  ATK+' : ''}${now() < f.defUntil ? '  DEF+' : ''}`;
-    bar.querySelector('.meter i').style.width = `${s.meter}%`;
     [...bar.querySelector('.team').children].forEach((b, k) => {
       const p = s.team[k];
       b.classList.toggle('on', k === s.i);
@@ -906,21 +855,21 @@ function hud() {
     b.style.setProperty('--cool', Math.max(0, Math.min(1, cool)).toFixed(3));
     b.classList.toggle('off', off);
   };
-  me.def.moves.forEach((m, i) => {
-    const wait = me.cd[i] - now(), empty = me.pp[i] <= 0;
-    const pp = i === 0 ? '' : mode === 'Practice' ? '\n∞' : `\n${me.pp[i]}/${m.pp}`;
-    set(buttons[i], `${m.name.replace(' ', '\n')}${i > 0 && wait > 0 ? `\n${Math.ceil(wait)}s` : pp}`, empty ? 1 : wait / m.cd, empty || wait > 0);
+  me.def.moves.slice(1).forEach((m, k) => {
+    const i = k + 1, wait = me.cd[i] - now(), empty = me.pp[i] <= 0;
+    const pp = mode === 'Practice' ? '∞' : `${me.pp[i]}/${m.pp}`;
+    set(buttons[k], `${m.name.replace(' ', '\n')}\n${wait > 0 ? `${Math.ceil(wait)}s` : pp}`, empty ? 1 : wait / m.cd, empty || wait > 0);
   });
-  const g = me.guardCd - now(), d = me.dodgeCd - now(), meter = sides[0].meter;
-  set(buttons[4], `Guard${g > 0 ? `\n${Math.ceil(g)}s` : ''}`, g / GUARD_COOLDOWN, g > 0);
-  set(buttons[5], `Dash${d > 0 ? `\n${Math.ceil(d)}s` : ''}`, d / DODGE_COOLDOWN, d > 0);
-  set(buttons[6], meter >= 100 ? 'ULT\nREADY' : `ULT\n${Math.floor(meter)}%`, 1 - meter / 100, meter < 100);
-  buttons[6].classList.toggle('ready', meter >= 100);
+  const s = sides[0], wait = s.switchAt - now();
+  for (const b of [buttons[4], buttons[5]]) {
+    const p = s.team[+b.dataset.k], dead = p.hp <= 0;
+    set(b, `${HANZI[p.def.type]} ${p.def.short}\n${dead ? 'KO' : wait > 0 ? `${Math.ceil(wait)}s` : `${Math.ceil(p.hp / p.def.hp * 100)}%`}`, dead ? 1 : wait / SWITCH_COOLDOWN, dead || wait > 0);
+  }
 }
 
 function draw(dt) {
   if (me) {
-    const g = cameraGoal(), k = 1 - Math.exp(-(cine ? 9 : 4) * dt);
+    const g = cameraGoal(), k = 1 - Math.exp(-4 * dt);
     eye.lerp(g.eye, k); lookAt.lerp(g.look, k);
   } else {
     const a = performance.now() / 12000;
@@ -941,16 +890,26 @@ function draw(dt) {
     const t = floats[i];
     if (!paused) t.age += dt;
     const p = t.pos.clone().setY(t.pos.y + t.age * 4).project(camera);
-    t.el.hidden = p.z > 1 || !!cine;
+    t.el.hidden = p.z > 1;
     t.el.style.left = `${(p.x + 1) / 2 * innerWidth}px`;
     t.el.style.top = `${(1 - p.y) / 2 * innerHeight}px`;
     t.el.style.opacity = Math.min(1, (1 - t.age) * 3);
     if (t.age >= 1) { t.el.remove(); floats.splice(i, 1); }
   }
+  [me, foe].forEach((f, i) => { // a bubble shows the moment a new pet cannot be hurt
+    bubbles[i].visible = !!f && f.hp > 0 && now() < f.invulnUntil;
+    if (f) bubbles[i].position.copy(f.pos).setY(3);
+  });
+  drawGuide();
   hud();
   renderer.render(scene, camera);
 }
 const WHITE = new THREE.Color(1, 1, 1);
+const bubbles = [0, 1].map(() => {
+  const m = new THREE.Mesh(new THREE.SphereGeometry(4.6, 24, 16), new THREE.MeshBasicMaterial({color:'#9fe8ff', transparent:true, opacity:.28, depthWrite:false}));
+  m.visible = false; scene.add(m);
+  return m;
+});
 
 let last = performance.now();
 renderer.setAnimationLoop(() => {
@@ -996,7 +955,7 @@ teamRow($('#pickFoe'), chosenFoe);
 for (const o of [
   {text:'Practice', sub:'still target, endless PP', value:'Practice', color:'#3c6eaa'},
   {text:'Easy AI', sub:'slow to react', value:'Easy', color:'#3c8c50'},
-  {text:'Hard AI', sub:'quick, dashes away', value:'Hard', color:'#aa3c3c'}]) {
+  {text:'Hard AI', sub:'quick, moves out of danger', value:'Hard', color:'#aa3c3c'}]) {
   const b = document.createElement('button');
   b.innerHTML = `${o.text}<br><small>${o.sub}</small>`;
   b.style.setProperty('--c', `color-mix(in srgb, ${o.color} 60%, black)`);
@@ -1019,8 +978,8 @@ loadPets().then(() => { loaded = true; startState(); })
   .catch(e => { $('#start').textContent = 'Could not load'; $('#error').textContent = e.message; console.error(e); });
 
 // used for automated play-testing
-window.arena = {PETS, startBattle, step, useMove, useGuard, useDodge, useSwitch, useUlt, setMode: m => mode = m,
-  state: () => ({me, foe, over, clock, sides, cine, markers, mode}), setPaused, draw};
+window.arena = {PETS, startBattle, step, useMove, useSwitch, setMode: m => mode = m,
+  state: () => ({me, foe, over, clock, sides, markers, mode}), setPaused, draw};
 </script>
 </body>
 </html>
