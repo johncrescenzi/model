@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Squirrel deer model viewer</title>
+<style>
+  html,body{margin:0;height:100%;overflow:hidden;background:#20242c;color:#eee;font:14px system-ui,sans-serif}
+  canvas{display:block;touch-action:none}
+  #ui{position:fixed;left:12px;right:12px;bottom:12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center}
+  button,label{background:#333a47;color:inherit;border:1px solid #4a5366;border-radius:8px;padding:8px 14px;font:inherit;cursor:pointer}
+  button[aria-pressed="true"]{background:#c98a2b;border-color:#e6ab4f;color:#111}
+  input[type=range]{vertical-align:middle;width:110px}
+  #status{position:fixed;top:12px;left:12px}
+</style>
+<script type="importmap">
+{"imports":{
+  "three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+  "three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+}}
+</script>
+</head>
+<body>
+<div id="status">Loading model…</div>
+<div id="ui">
+  <span id="clips"></span>
+  <button id="pause" aria-pressed="false">Pause</button>
+  <label>Speed <input id="speed" type="range" min="0.1" max="2" step="0.1" value="1"> <span id="speedOut">1.0×</span></label>
+  <button id="bones" aria-pressed="false">Bones</button>
+  <button id="wire" aria-pressed="false">Wireframe</button>
+  <button id="spin" aria-pressed="false">Turntable</button>
+</div>
+<script type="module">
+import * as THREE from 'three';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
+
+const $ = id => document.getElementById(id);
+const renderer = new THREE.WebGLRenderer({antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+document.body.prepend(renderer.domElement);
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x20242c);
+scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.04).texture;
+const sun = new THREE.DirectionalLight(0xffffff, 1.5);
+sun.position.set(2, 4, 3);
+scene.add(sun);
+const grid = new THREE.GridHelper(6, 24, 0x555e70, 0x333a47);
+grid.position.y = -1.0;
+scene.add(grid);
+
+const camera = new THREE.PerspectiveCamera(35, 1, 0.1, 50);
+camera.position.set(3.2, 1.0, 3.9);
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.target.set(0, -0.05, 0);
+controls.enableDamping = true;
+
+function resize(){
+  renderer.setSize(innerWidth, innerHeight);
+  camera.aspect = innerWidth / innerHeight;
+  camera.fov = camera.aspect < 1 ? 55 : 35;
+  camera.updateProjectionMatrix();
+}
+addEventListener('resize', resize);
+resize();
+
+let mixer, current, helper, model;
+const actions = {};
+
+const LOOPS = ['idle','walk','run','victory'];
+const ORDER = [...LOOPS.slice(0,3),'melee_headbutt','melee_backkick','special_quake_stomp','special_leaf_whirl','special_charge_blast','guard','hit','faint','victory'];
+function start(next){
+  next.reset().play();
+  if (current) current.crossFadeTo(next, 0.15, false);
+  current = next;
+}
+function play(name){
+  const next = actions[name];
+  if (next !== current){
+    start(next);
+  } else if (!LOOPS.includes(name)) next.reset().play();
+  for (const b of $('clips').querySelectorAll('button')) b.setAttribute('aria-pressed', b.dataset.clip === name);
+}
+
+new GLTFLoader().load('./squirreldeer.glb', gltf => {
+  model = gltf.scene;
+  model.traverse(o => { if (o.isMesh) o.frustumCulled = false; });
+  scene.add(model);
+  helper = new THREE.SkeletonHelper(model);
+  helper.visible = false;
+  scene.add(helper);
+  mixer = new THREE.AnimationMixer(model);
+  for (const clip of gltf.animations.sort((a,b) => ORDER.indexOf(a.name) - ORDER.indexOf(b.name))){
+    const action = actions[clip.name] = mixer.clipAction(clip);
+    if (!LOOPS.includes(clip.name)){ action.setLoop(THREE.LoopOnce); action.clampWhenFinished = true; }
+    const b = document.createElement('button');
+    b.textContent = (clip.name[0].toUpperCase() + clip.name.slice(1)).replace(/_/g, ' ');
+    b.dataset.clip = clip.name;
+    b.onclick = () => play(clip.name);
+    $('clips').append(b, ' ');
+  }
+  // one-shot moves return to idle; a fainted pet stays down
+  mixer.addEventListener('finished', e => { if (e.action === current && current !== actions.faint) play('idle'); });
+  play(actions.idle ? 'idle' : gltf.animations[0].name);
+  $('status').textContent = 'Drag to rotate, scroll or pinch to zoom';
+}, undefined, err => {
+  console.error(err);
+  $('status').textContent = 'The model failed to load.';
+});
+
+const toggle = (id, apply) => $(id).onclick = () => {
+  const on = $(id).getAttribute('aria-pressed') !== 'true';
+  $(id).setAttribute('aria-pressed', on);
+  apply(on);
+};
+let paused = false;
+toggle('pause', on => paused = on);
+toggle('bones', on => { if (helper) helper.visible = on; });
+toggle('wire', on => model?.traverse(o => { if (o.isMesh) o.material.wireframe = on; }));
+toggle('spin', on => controls.autoRotate = on);
+$('speed').oninput = e => $('speedOut').textContent = Number(e.target.value).toFixed(1) + '×';
+
+const clock = new THREE.Clock();
+renderer.setAnimationLoop(() => {
+  const dt = clock.getDelta();
+  if (mixer && !paused) mixer.update(dt * $('speed').value);
+  controls.update();
+  renderer.render(scene, camera);
+});
+</script>
+</body>
+</html>
