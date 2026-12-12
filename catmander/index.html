@@ -13,7 +13,7 @@
   button[aria-pressed="true"]{background:#c98a2b;border-color:#e6ab4f;color:#111}
   input[type=range]{vertical-align:middle;width:110px}
   #status{position:fixed;top:60px;left:12px}
-  #nav{position:fixed;top:12px;left:0;right:0;display:flex;gap:8px;justify-content:center}
+  #nav{flex-wrap:wrap;position:fixed;top:12px;left:0;right:0;display:flex;gap:8px;justify-content:center}
   #nav a{background:#333a47;color:inherit;border:1px solid #4a5366;border-radius:8px;padding:8px 18px;text-decoration:none}
   #nav a[aria-current="page"]{background:#c98a2b;border-color:#e6ab4f;color:#111}
 </style>
@@ -25,7 +25,7 @@
 </script>
 </head>
 <body>
-<nav id="nav"><a href="../">Oxdillo</a><a href="../squirreldeer/">Squirrel deer</a><a href="../catmander/" aria-current="page">Catmander</a></nav>
+<nav id="nav"><a href="../">Oxdillo</a><a href="../squirreldeer/">Squirrel deer</a><a href="../catmander/" aria-current="page">Catmander</a><a href="../turtledove/">Turtle dove</a></nav>
 <div id="status">Loading model…</div>
 <div id="ui">
   <span id="clips"></span>
