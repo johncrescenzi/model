@@ -12,7 +12,10 @@
   button,label{background:#333a47;color:inherit;border:1px solid #4a5366;border-radius:8px;padding:8px 14px;font:inherit;cursor:pointer}
   button[aria-pressed="true"]{background:#c98a2b;border-color:#e6ab4f;color:#111}
   input[type=range]{vertical-align:middle;width:110px}
-  #status{position:fixed;top:12px;left:12px}
+  #status{position:fixed;top:60px;left:12px}
+  #nav{position:fixed;top:12px;left:0;right:0;display:flex;gap:8px;justify-content:center}
+  #nav a{background:#333a47;color:inherit;border:1px solid #4a5366;border-radius:8px;padding:8px 18px;text-decoration:none}
+  #nav a[aria-current="page"]{background:#c98a2b;border-color:#e6ab4f;color:#111}
 </style>
 <script type="importmap">
 {"imports":{
@@ -22,6 +25,7 @@
 </script>
 </head>
 <body>
+<nav id="nav"><a href="../">Oxdillo</a><a href="./" aria-current="page">Squirrel deer</a></nav>
 <div id="status">Loading model…</div>
 <div id="ui">
   <span id="clips"></span>
@@ -71,7 +75,7 @@ let mixer, current, helper, model;
 const actions = {};
 
 const LOOPS = ['idle','walk','run','victory'];
-const ORDER = [...LOOPS.slice(0,3),'melee_headbutt','melee_backkick','special_quake_stomp','special_flip_slam','special_charge_blast','guard','hit','faint','victory'];
+const ORDER = [...LOOPS.slice(0,3),'melee_headbutt','melee_backkick','special_quake_stomp','special_spin_dash','special_charge_blast','guard','hit','faint','victory'];
 function start(next){
   next.reset().play();
   if (current) current.crossFadeTo(next, 0.15, false);
