@@ -920,9 +920,12 @@ const blocked = (x, z) => Math.hypot(x, z) > FLOOR_R - .5;
 let clock = 0, paused = false, freeze = 0, shake = 0;
 const timers = [], effects = [], floats = [], markers = [];
 const later = (s, fn) => timers.push({at: clock + s, fn});
-const ball = new THREE.SphereGeometry(.5, 12, 8);
+const ball = new THREE.SphereGeometry(.5, 16, 12);
+const FX_RAMP = (() => { const t = new THREE.DataTexture(new Uint8Array([175, 175, 175, 255, 255, 255, 255, 255]), 2, 1); t.minFilter = t.magFilter = THREE.NearestFilter; t.needsUpdate = true; return t; })();
+const celFx = (color, glow = .35) => new THREE.MeshToonMaterial({color, gradientMap: FX_RAMP, emissive: new THREE.Color(color).multiplyScalar(glow), transparent: true, depthWrite: false});
+const outlined = (mesh, color, grow = 1.18) => { const o = new THREE.Mesh(mesh.geometry, new THREE.MeshBasicMaterial({color, side: THREE.BackSide})); o.scale.setScalar(grow); mesh.add(o); return mesh; };
 function puff(pos, color, size, goal, life, to) {
-  const m = new THREE.Mesh(ball, new THREE.MeshBasicMaterial({color, transparent:true, depthWrite:false}));
+  const m = new THREE.Mesh(ball, celFx(color, .25));
   m.position.copy(pos); m.scale.setScalar(size); scene.add(m);
   effects.push({m, age:0, life, size, goal, from:pos.clone(), to});
 }
@@ -933,7 +936,7 @@ function burst(pos, color, count, reach) {
   }
 }
 function ring(pos, color, radius) {
-  const m = new THREE.Mesh(new THREE.RingGeometry(.75, 1, 64), new THREE.MeshBasicMaterial({color, transparent:true, side:THREE.DoubleSide, depthWrite:false}));
+  const m = new THREE.Mesh(new THREE.RingGeometry(.82, 1, 64), new THREE.MeshBasicMaterial({color: '#ffffff', transparent:true, side:THREE.DoubleSide, depthWrite:false}));
   m.rotation.x = -Math.PI / 2; m.position.set(pos.x, 1.6, pos.z); scene.add(m);
   effects.push({m, age:0, life:.5, size:1, goal:radius});
 }
@@ -960,60 +963,54 @@ float cracks(vec2 q) { vec2 i = floor(q), f = fract(q); float a = 8.0, b = 8.0;
   for (int y = -1; y <= 1; y++) for (int x = -1; x <= 1; x++) { vec2 g = vec2(x, y); float d = length(g + hash2(i + g) - f);
     if (d < a) { b = a; a = d; } else if (d < b) b = d; }
   return b - a; }
+// flat cartoon decals: solid colours with crisp edges, a bold outline, and the attack flooding out in a solid tone
+float aa(float d) { float w = max(fwidth(d), 1e-4); return smoothstep(-w, w, d); }   // 1 inside (d > 0), crisp edge
 void main() {
   float dist = length(p), angle = atan(p.y, p.x), t = time;
   bool lane = shape > 1.5;
-  float u = lane ? p.x : dist;                        // distance from the attacker
-  float s = lane ? p.y : angle / 6.28318 * 48.0;      // distance across (48 units around a circle, so patterns meet up)
+  float u = lane ? p.x : dist;
+  float s = lane ? p.y : angle / 6.28318 * 48.0;
   float edge = lane ? min(min(p.x, reach - p.x), width * .5 - abs(p.y))
              : shape > .5 ? min(reach - dist, (halfAngle - abs(angle)) * dist) : reach - dist;
-  vec2 around = lane ? vec2(0.0, p.y * .4) : p / max(dist, .01) * 6.0;
-  vec3 col, key; float a;
-  if (element < .5) {          // wood: creeping vines and blown leaves
-    float vine = abs(mod(s + sin(u * .45 - t * 2.5) * 1.5 + 48.0, 4.0) - 2.0);
-    float line = smoothstep(.6, .2, vine);
-    vec2 cell = vec2((u - t * 7.0) / 3.2, s / 4.0), id = floor(cell), f = fract(cell) - .5;
-    float spin = hash(id) * 6.28 + t * 2.0; f = mat2(cos(spin), -sin(spin), sin(spin), cos(spin)) * f;
-    float leaf = smoothstep(.36, .28, length(f * vec2(1.0, 2.3))) * step(.35, hash(id + 3.1));
-    col = mix(vec3(.08, .36, .1), vec3(.45, .85, .22), line); col = mix(col, vec3(.75, 1.0, .35), leaf);
-    a = .24 + line * .6 + leaf * .75; key = vec3(.55, 1.0, .4);
-  } else if (element < 1.5) {  // fire: licking flames
-    vec2 q = around + vec2(u * .3 - t * 3.4, (u * .3 - t * 3.4) * (lane ? 0.0 : .7));
-    q *= 1.7;
-    float n = fbm(q + vec2(0.0, noise(q * 1.7 + t * 2.0) * 1.6));
-    float flame = smoothstep(.42, .62, n);
-    col = mix(vec3(.2, .02, .0), vec3(1.0, .3, .0), flame); col = mix(col, vec3(1.0, .95, .5), smoothstep(.58, .74, n));
-    a = .5 + flame * .45; key = vec3(1.0, .6, .15);
-  } else if (element < 2.5) {  // earth: the ground splits and glows
-    float c = cracks(p * .27 + 11.0);
-    float crack = smoothstep(.2, .05, c);
-    col = mix(vec3(.2, .11, .05) + noise(p * 1.4) * .18, vec3(1.0, .74, .26) * (.85 + .25 * sin(t * 8.0 - u * .6)), crack);
-    a = .68 + crack * .3; key = vec3(.9, .7, .4);
-  } else if (element < 3.5) {  // metal: steel wedges and speed lines rushing forward
+  vec3 base, hi, line; float pat;
+  if (element < .5) {          // wood: green with drifting leaf shapes and a curling vine
+    vec2 cell = vec2((u - t * 5.0) / 3.4, s / 3.6), id = floor(cell), f = fract(cell) - .5;
+    float spin = hash(id) * 6.28 + t * 1.5; f = mat2(cos(spin), -sin(spin), sin(spin), cos(spin)) * f;
+    float leaf = aa(.3 - length(f * vec2(1.0, 2.2))) * step(.4, hash(id + 3.1));
+    float vine = aa(.35 - abs(mod(s + sin(u * .4 - t * 2.0) * 1.6 + 48.0, 6.0) - 3.0));
+    pat = max(leaf, vine); base = vec3(.86,.93,.42); hi = vec3(.2,.55,.16); line = vec3(.1,.32,.08);   // pale lime with dark leaves, so it stands out on grass
+  } else if (element < 1.5) {  // fire: solid tongues of flame licking outward
+    float n = fbm(vec2(u * .32 - t * 3.0, s * .35) + vec2(0.0, sin(u * .5 - t * 4.0) * .4));
+    pat = aa(n - .5) + aa(n - .62);
+    base = vec3(.93,.29,.08); hi = pat > 1.5 ? vec3(1.0,.93,.45) : vec3(1.0,.6,.12); pat = min(pat, 1.0); line = vec3(.5,.08,.02);
+  } else if (element < 2.5) {  // earth: sandy ground split by dark cracks
+    float c = cracks(p * .24 + 11.0);
+    pat = aa(.09 - c); base = vec3(.83,.66,.4); hi = vec3(.42,.27,.13); line = vec3(.38,.24,.1);
+  } else if (element < 3.5) {  // metal: steel with white chevrons rushing forward
     float wing = lane ? abs(p.y) : abs(mod(s + 48.0, 8.0) - 4.0);
-    float c = mod(u + wing * 1.1 - t * 20.0, 6.0);
-    float chevron = smoothstep(0.0, .25, c) * smoothstep(2.1, 1.6, c);
-    float streak = smoothstep(.7, .85, noise(vec2((u - t * 42.0) * .11, s * 1.6)));
-    float glint = pow(max(0.0, sin(u * .45 + s * .35 - t * 10.0)), 22.0);
-    col = mix(vec3(.16, .2, .3), vec3(.72, .8, .92), chevron); col = mix(col, vec3(1.0), max(streak, glint));
-    a = .3 + chevron * .55 + streak * .5 + glint * .6; key = vec3(.85, .92, 1.0);
-  } else {                     // water: rolling waves and ripples of light
-    float wave = sin(u * 1.25 - t * 9.0 + noise(around + u * .2) * 4.0);
-    float crest = smoothstep(.55, 1.0, wave);
-    float glimmer = smoothstep(.12, .01, cracks(p * .33 + vec2(sin(t), cos(t * .8)) * .7 + 5.0));
-    col = mix(vec3(.02, .3, .66), vec3(.2, .65, .92), .5 + .5 * wave); col = mix(col, vec3(.85, .98, 1.0), max(crest * .8, glimmer));
-    a = .34 + crest * .4 + glimmer * .35; key = vec3(.45, .85, 1.0);
+    float c = mod(u + wing * 1.1 - t * 16.0, 6.0);
+    pat = aa(c) * aa(1.8 - c); base = vec3(.55,.62,.75); hi = vec3(.97,.98,1.0); line = vec3(.2,.24,.35);
+  } else {                     // water: blue with white wave crests rolling out
+    float w = sin(u * 1.1 - t * 7.0 + noise(vec2(s * .25, u * .1)) * 3.0);
+    pat = aa(w - .55); base = vec3(.18,.55,.93); hi = vec3(.93,.98,1.0); line = vec3(.05,.25,.6);
   }
   float front = k * reach;
-  a *= aim > .5 ? .6 : mix(.3, 1.0, smoothstep(front + 1.5, front - .5, u));   // the element floods out to where it will hit
-  float band = aim > .5 ? 0.0 : smoothstep(1.8, 0.0, abs(u - front));
-  col = mix(col, mix(key, vec3(1.0), .5), band); a = max(a, band * .85);
-  float rimWidth = hostile > .5 ? .8 : .4;                                      // the rival's edge is bright and beats
-  float rim = smoothstep(rimWidth, rimWidth * .45, edge);
-  col = mix(col, hostile > .5 ? mix(key, vec3(1.0), .65) : key, rim);
-  a = max(a, rim * (hostile > .5 ? .7 + .3 * sin(t * 15.0) : .75));
-  a *= smoothstep(0.0, .12, edge);
-  gl_FragColor = vec4(col, clamp(a, 0.0, .94));
+  float flooded = aim > .5 ? 0.0 : aa(front - u);                                   // the part the attack has already reached
+  vec3 col = mix(base, hi, pat);
+  float a = mix(.62, .93, flooded);
+  col = mix(col * .82 + .1, col, flooded);                                           // still to come: a paler tone
+  float frontLine = aim > .5 ? 0.0 : aa(.6 - abs(u - front));
+  col = mix(col, vec3(1.0), frontLine); a = max(a, frontLine * .95);
+  // a bold dark outline in the element's own colour, with a thin white line inside (the rival's is a little thicker)
+  float ow = hostile > .5 ? 1.1 : .75;
+  float outline = aa(ow - edge);
+  float dash = 1.0;
+  float inner = aa(.25 - abs(edge - ow - .25));
+  col = mix(col, vec3(1.0), inner); a = max(a, inner * .9);
+  col = mix(col, line, outline * dash);
+  a = mix(a, .95, outline * dash);
+  a *= aa(edge);
+  gl_FragColor = vec4(col, a);
 }`;
 const zonePool = []; // materials are reused, so the shader is built only once
 function zone(shape, element, y, {hostile = false, aim = false} = {}) {
@@ -1037,16 +1034,16 @@ const dropZone = m => { scene.remove(m); m.geometry.dispose(); zonePool.push(m.m
 
 // the bits each element throws around
 const BITS = {
-  Wood:  {geo: new THREE.SphereGeometry(.55, 8, 6).scale(1, .16, .5), colors:['#7ed957', '#b6f26a', '#3f9e3a']},
-  Fire:  {geo: new THREE.ConeGeometry(.45, 1.4, 6), colors:['#ff5a1f', '#ff9d2e', '#ffe066'], glow:true},
-  Earth: {geo: new THREE.DodecahedronGeometry(.6), colors:['#8a6238', '#b98a4e', '#5f4226']},
+  Wood:  {geo: new THREE.SphereGeometry(.55, 10, 6).scale(1, .16, .5), colors:['#6cc94a', '#a8e85a', '#3f9e3a']},
+  Fire:  {geo: new THREE.LatheGeometry(Array.from({length: 12}, (_, i) => { const t = i / 11; return new THREE.Vector2(Math.sin(Math.PI * Math.pow(t, .7)) * .55 * (1 - t * .55), t * 1.7 - .5); }), 14), colors:['#ff5a1f', '#ff9d2e', '#ffd84a'], glow:true},   // teardrop flames
+  Earth: {geo: new THREE.DodecahedronGeometry(.6, 1), colors:['#a5783f', '#d2a463', '#7a5530']},
   Metal: {geo: new THREE.OctahedronGeometry(.5).scale(.3, .3, 2.2), colors:['#f4f7ff', '#b9c4da', '#8794b0'], point:true},
-  Water: {geo: new THREE.SphereGeometry(.4, 8, 6).scale(1, 1.35, 1), colors:['#52c8ff', '#a8e8ff', '#2a86e0']},
+  Water: {geo: new THREE.SphereGeometry(.4, 12, 8).scale(1, 1.35, 1), colors:['#4ab8f5', '#ffffff', '#2a86e0']},
 };
 const pick = list => list[Math.random() * list.length | 0];
 function mote(element, pos, vel, {life = .5, size = 1, grav = 0} = {}) {
   const b = BITS[element];
-  const m = new THREE.Mesh(b.geo, new THREE.MeshBasicMaterial({color: pick(b.colors), transparent:true, depthWrite:false, blending: b.glow ? THREE.AdditiveBlending : THREE.NormalBlending}));
+  const m = new THREE.Mesh(b.geo, celFx(pick(b.colors), b.glow ? .6 : .3));
   m.position.copy(pos); m.scale.setScalar(size); scene.add(m);
   if (b.point) m.lookAt(pos.clone().add(vel));
   else if (!b.glow) m.rotation.set(rand(0, 6.28), rand(0, 6.28), rand(0, 6.28));
@@ -1074,14 +1071,14 @@ function fling(element, {pos, dir}, power = 1) {
 const erupt = (element, shape) => { const n = Math.min(60, Math.round(shape.r * (shape.type === 'lane' ? 1 : 2.4))); for (let i = 0; i < n; i++) fling(element, spot(shape, 1), 1.35); };
 // what a shot looks like in flight
 function projectile(element) {
-  const look = (geo, color, size, opacity = 1) => { const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({color, transparent: opacity < 1, opacity, depthWrite: opacity === 1})); m.scale.setScalar(size); return m; };
+  const look = (geo, color, size, edge, glow = .35) => { const m = new THREE.Mesh(geo, celFx(color, glow)); m.material.transparent = false; m.material.depthWrite = true; m.scale.setScalar(size); if (edge) outlined(m, edge); return m; };
   const g = new THREE.Group();
-  if (element === 'Fire') g.add(look(ball, '#fff1a8', 1.7), look(ball, '#ff8a1f', 2.7, .65), look(ball, '#e8340c', 3.6, .3));
-  else if (element === 'Water') g.add(look(ball, '#eafaff', 1.5), look(ball, '#52c8ff', 3, .55), look(new THREE.TorusGeometry(1.8, .22, 8, 24), '#a8e8ff', 1));
-  else if (element === 'Earth') g.add(look(BITS.Earth.geo, '#8a6238', 2.6), look(BITS.Earth.geo, '#b98a4e', 1.5));
-  else if (element === 'Metal') { // a spinning steel crescent
-    const blade = look(new THREE.TorusGeometry(1.7, .38, 4, 24, Math.PI * 1.25), '#eef2ff', 1); blade.rotation.x = -Math.PI / 2; g.add(blade, look(ball, '#8794b0', 1.1)); }
-  else for (let i = 0; i < 3; i++) { const leaf = look(BITS.Wood.geo, BITS.Wood.colors[i], 2.4); leaf.rotation.y = i * 2.1; leaf.position.set(Math.cos(i * 2.1) * .9, 0, -Math.sin(i * 2.1) * .9); g.add(leaf); }
+  if (element === 'Fire') { const core = look(ball, '#ffe45c', 1.6, null, .8), body = look(ball, '#ff7a1a', 2.8, '#7a1a05', .55);
+    const tail = look(new THREE.ConeGeometry(.5, 1.6, 12), '#ff7a1a', 2.2, '#7a1a05', .55); tail.rotation.x = -Math.PI / 2; tail.position.z = -2; g.add(body, core, tail); }
+  else if (element === 'Water') { const swirl = look(new THREE.TorusGeometry(1.7, .28, 8, 28), '#ffffff', 1, '#1b4f9a', .3); swirl.rotation.x = Math.PI / 2.4; g.add(look(ball, '#3fa9f5', 2.8, '#1b4f9a', .3), swirl); }
+  else if (element === 'Earth') g.add(look(BITS.Earth.geo, '#b07d42', 2.6, '#4a2f14', .2));
+  else if (element === 'Metal') { const blade = look(new THREE.TorusGeometry(1.7, .38, 6, 28, Math.PI * 1.25), '#eef2ff', 1, '#2b3550', .3); blade.rotation.x = -Math.PI / 2; g.add(blade); }
+  else for (let i = 0; i < 3; i++) { const leaf = look(BITS.Wood.geo, BITS.Wood.colors[i], 2.4, '#1f5a1c', .3); leaf.rotation.y = i * 2.1; leaf.position.set(Math.cos(i * 2.1) * .9, 0, -Math.sin(i * 2.1) * .9); g.add(leaf); }
   return g;
 }
 
