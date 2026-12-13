@@ -151,15 +151,23 @@
     .mine .hp{height:12px}.num{font-size:11px}.mine .num{margin-top:-4px}.num u{display:none}
     .mine .team{margin-top:8px}.mine .team::before,.mine .team::after{display:none}
     .mine .team button{width:40px;height:42px}
-    #log{top:118px;width:min(300px,86vw)}
+    #log{top:76px;width:min(300px,86vw)}
     #log .msg:nth-last-child(n+2){display:none}
     .msg{height:28px;font-size:12px}.msg img{width:28px;height:28px}
     .msg.mine{background:linear-gradient(90deg,#2486ad 28px,rgba(24,96,130,.82) 29px,rgba(20,40,58,.6) 75%,rgba(20,40,58,0))}
     .msg.theirs{background:linear-gradient(90deg,#bd3458 28px,rgba(140,34,62,.82) 29px,rgba(52,26,40,.6) 75%,rgba(52,26,40,0))}
-    #stick{left:6px;bottom:14px;transform:scale(.82)}
+    #stick{left:10px;bottom:16px;transform:scale(.9)}
+    /* teammates are switched with hexagons beside the top move, so the small portraits go */
+    .mine .team{display:none}
+    #pad{transform:scale(.8);right:4px}
+    #pad button.swap{display:flex;top:0;justify-content:flex-end;padding-bottom:13px;
+      background:conic-gradient(rgba(6,8,14,.7) calc(var(--cool,0)*1turn),transparent 0),var(--img) center 30%/66% no-repeat,linear-gradient(170deg,color-mix(in srgb,var(--c) 75%,#56607a),color-mix(in srgb,var(--c) 28%,#161d2e))}
+    #pad button.swap.s5{left:1px}#pad button.swap.s6{left:169px}
+    #pad button.swap.combo{animation:none;color:#ffe36a;filter:brightness(1.3)}
+    #pad button.swap.combo::after{background:#ffe36a}
     #pickMine button,#pickFoe button{width:104px}
   }
-  @media (max-height:450px){#pad{transform:scale(.8)}#stick{transform:scale(.75)}.bar.mine{top:8px;bottom:auto}#log{top:8px}.mine .team{margin-top:4px}}
+  @media (max-height:450px){#pad{transform:scale(.68)}#stick{transform:scale(.75)}.bar.mine{top:8px;bottom:auto}#log{top:8px}.mine .team{margin-top:4px}}
 </style>
 </head>
 <body>
@@ -1028,7 +1036,7 @@ function buildPad() {
       });
       b.addEventListener('pointercancel', endAim);
     });
-    [0,1].forEach(n => button('swap', () => useSwitch(0, +pad.children[4 + n].dataset.k)).dataset.key = ['ZL', 'ZR'][n]);
+    [0,1].forEach(n => button(`swap s${5 + n}`, () => useSwitch(0, +pad.children[4 + n].dataset.k)).dataset.key = ['ZL', 'ZR'][n]);
     [-1, 1].forEach((side, n) => Object.assign(button(n ? 'dodge right' : 'dodge', () => sidestep(side)).dataset, {key:'LR'[n], kbd:'QE'[n]}));
   }
   const s = sides[0];
@@ -1388,7 +1396,9 @@ function hud() {
   for (const b of [buttons[4], buttons[5]]) {
     const p = s.team[+b.dataset.k], dead = p.hp <= 0;
     const combo = !dead && GENERATES[me.def.type] === p.def.type;
-    set(b, `${HANZI[p.def.type]} ${p.def.short}\n${dead ? 'KO' : wait > 0 ? `${Math.ceil(wait)}s` : combo ? 'COMBO' : `${Math.ceil(p.hp / p.def.hp * 100)}%`}`, dead ? 1 : wait / SWITCH_COOLDOWN, dead || wait > 0);
+    set(b, dead ? 'KO' : wait > 0 ? `${Math.ceil(wait)}s` : combo ? 'COMBO' : p.def.short, dead ? 1 : wait / SWITCH_COOLDOWN, dead || wait > 0);
+    if (b.dataset.pet !== p.def.id) { b.dataset.pet = p.def.id; b.style.setProperty('--img', `url(${portraits[p.def.id]})`); b.setAttribute('aria-label', `Switch to ${p.def.name}`); }
+    b.dataset.kbd = 'ZXC'[+b.dataset.k];
     b.classList.toggle('combo', combo && wait <= 0);
   }
 }
