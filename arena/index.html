@@ -92,24 +92,26 @@
   @keyframes msgin{from{transform:translateY(-10px);opacity:0}}
   @keyframes msgout{to{opacity:0}}
 
-  /* attacks: round skill buttons with gold rims, one big one with the others arced around it */
-  #pad{position:fixed;right:calc(6px + env(safe-area-inset-right));bottom:calc(8px + env(safe-area-inset-bottom));width:236px;height:214px;pointer-events:none;transform-origin:bottom right}
-  #pad button{position:absolute;width:70px;height:70px;padding:0 0 3px;border-radius:50%;display:flex;align-items:flex-end;justify-content:center;
-    border:3px solid #d6b36a;box-shadow:0 0 0 2px rgba(24,16,6,.85),inset 0 0 0 2px rgba(10,8,4,.65),0 4px 10px rgba(0,0,0,.45);
-    font-size:10px;font-weight:800;line-height:1.05;white-space:pre-line;text-align:center;touch-action:none;pointer-events:auto;text-shadow:0 1px 2px #000,0 0 3px #000,0 0 5px #000;
-    background:conic-gradient(rgba(6,8,14,.74) calc(var(--cool,0)*1turn),transparent 0),var(--icon) center 38%/62% no-repeat,radial-gradient(circle at 50% 30%,color-mix(in srgb,var(--c) 85%,#fff),color-mix(in srgb,var(--c) 70%,#10182c) 55%,#0b1020)}
+  /* attacks: the same frosted glass and thin light rims as the pet cards, one big button with the others arced around it */
+  #pad{position:fixed;right:calc(10px + env(safe-area-inset-right));bottom:calc(10px + env(safe-area-inset-bottom));width:236px;height:214px;pointer-events:none;transform-origin:bottom right}
+  #pad button{position:absolute;width:66px;height:66px;padding:0 0 7px;border-radius:50%;display:flex;align-items:flex-end;justify-content:center;
+    border:1.5px solid rgba(200,236,255,.75);box-shadow:0 3px 12px rgba(0,0,0,.3),inset 0 1px 0 rgba(255,255,255,.25);
+    font-size:10px;font-weight:600;letter-spacing:.2px;line-height:1.05;white-space:pre-line;text-align:center;touch-action:none;pointer-events:auto;text-shadow:0 1px 3px rgba(0,0,0,.7);
+    background:conic-gradient(rgba(8,12,22,.66) calc(var(--cool,0)*1turn),transparent 0),var(--icon) center 34%/42% no-repeat,
+      radial-gradient(circle at 50% 120%,color-mix(in srgb,var(--c) 55%,transparent),transparent 62%),linear-gradient(180deg,rgba(44,60,84,.86),rgba(16,22,36,.86))}
   #pad button:hover{filter:none}
-  #pad button:active,#pad button.lit{filter:brightness(1.4);box-shadow:0 0 0 2px #fff3c8,0 0 14px 4px var(--c)}
-  #pad button.off{border-color:#77705f}
-  #pad button.cooling{align-items:center;font-size:21px;padding:0}
-  #pad button.s1{right:0;bottom:0;width:108px;height:108px;font-size:13px;padding-bottom:8px;border-width:4px}
-  #pad button.s1.cooling{font-size:32px;padding:0}
-  #pad button.s2{right:132px;bottom:75px}
-  #pad button.s3{right:80px;bottom:129px}
-  #pad button.s4{right:9px;bottom:142px}
+  #pad button:active,#pad button.lit{border-color:#fff;box-shadow:0 0 0 3px rgba(120,210,255,.35),0 3px 12px rgba(0,0,0,.3);
+    background:conic-gradient(rgba(8,12,22,.5) calc(var(--cool,0)*1turn),transparent 0),var(--icon) center 34%/42% no-repeat,linear-gradient(165deg,#bfeeff,#3c9fd0)}
+  #pad button.off{border-color:rgba(200,236,255,.3);color:rgba(255,255,255,.85)}
+  #pad button.cooling{align-items:center;padding:0;font-size:22px;font-weight:500;background-size:auto,0 0,auto,auto}
+  #pad button.s1{right:0;bottom:0;width:104px;height:104px;font-size:12px;padding-bottom:12px;border-width:2px;background-size:auto,40% 40%,auto,auto}
+  #pad button.s1.cooling{font-size:34px;padding:0;background-size:auto,0 0,auto,auto}
+  #pad button.s2{right:128px;bottom:70px}
+  #pad button.s3{right:78px;bottom:124px}
+  #pad button.s4{right:8px;bottom:136px}
   #pad button.swap{display:none}
-  #pad button.dodge{width:52px;height:52px;bottom:2px;right:180px;font-size:9px;padding-bottom:2px;border-width:2px;
-    background:conic-gradient(rgba(6,8,14,.72) calc(var(--cool,0)*1turn),transparent 0),var(--icon) center 34%/54% no-repeat,radial-gradient(circle at 50% 30%,#8694b4,#323c56 60%,#141a2a)}
+  #pad button.dodge{width:48px;height:48px;bottom:0;right:178px;font-size:9px;padding-bottom:4px;border-color:rgba(200,236,255,.5);
+    background:conic-gradient(rgba(8,12,22,.66) calc(var(--cool,0)*1turn),transparent 0),var(--icon) center 32%/40% no-repeat,linear-gradient(180deg,rgba(44,60,84,.8),rgba(16,22,36,.8))}
   #pad button.dodge.right{right:122px}
   #pad button.dodge.cooling{font-size:16px;padding:0}
 
@@ -158,11 +160,11 @@
     /* teammates are switched with round portraits above the attacks, so the small ones go */
     .mine .team{display:none}
     #pad{right:6px;height:272px}
-    #pad button.swap{display:flex;width:58px;height:58px;bottom:214px;
-      background:conic-gradient(rgba(6,8,14,.72) calc(var(--cool,0)*1turn),transparent 0),var(--img) center 30%/78% no-repeat,radial-gradient(circle at 50% 30%,color-mix(in srgb,var(--c) 85%,#fff),var(--c) 55%,#0b1020)}
-    #pad button.swap.s5{right:76px}#pad button.swap.s6{right:10px}
+    #pad button.swap{display:flex;width:56px;height:56px;bottom:214px;padding-bottom:4px;
+      background:conic-gradient(rgba(8,12,22,.66) calc(var(--cool,0)*1turn),transparent 0),var(--img) center 28%/76% no-repeat,linear-gradient(165deg,#bfeeff,#3c9fd0)}
+    #pad button.swap.s5{right:72px}#pad button.swap.s6{right:8px}
     #pad button.swap.cooling{font-size:18px;padding:0}
-    #pad button.swap.combo{animation:none;color:#ffe36a;border-color:#ffe36a;box-shadow:0 0 14px 4px #ffd633}
+    #pad button.swap.combo{animation:none;color:#ffe36a;border-color:#ffe36a;box-shadow:0 0 0 3px rgba(255,214,51,.35),0 0 14px rgba(255,214,51,.6)}
     #pickMine button,#pickFoe button{width:104px}
   }
   @media (max-height:450px){#pad{transform:scale(.82)}#stick{transform:scale(.75)}.bar.mine{top:8px;bottom:auto}#log{top:8px}.mine .team{margin-top:4px}}
@@ -260,7 +262,7 @@ const PETS = [
 ];
 const BY_ID = Object.fromEntries(PETS.map(p => [p.id, p]));
 
-// ---------------------------------------------------------------- sound (synthesised, no files)
+// ---------------------------------------------------------------- sound: recorded hits, whooshes and steps (Kenney, CC0) under synthesised cartoon voices
 let ac = null, master = null, verb = null, hiss = null, muted = false, dest = null, lead = 0; // lead delays everything, used when measuring
 function buildAudio(ctx) {
   const comp = ctx.createDynamicsCompressor(); comp.threshold.value = -14; comp.ratio.value = 5; comp.release.value = .18; comp.connect(ctx.destination);
@@ -272,6 +274,7 @@ function buildAudio(ctx) {
   const noiseBuf = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate), d = noiseBuf.getChannelData(0);
   for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
   ac = ctx; master = main; verb = conv; hiss = noiseBuf;
+  decodeSamples(ctx);
 }
 function initAudio() {
   if (!window.AudioContext) return;
@@ -280,6 +283,27 @@ function initAudio() {
 }
 addEventListener('pointerdown', initAudio, true);
 addEventListener('keydown', initAudio, true);
+// recorded sounds, grouped by name: punch0..punch4 are all 'punch', and one is picked at random each time
+const SAMPLE_FILES = ['bell0', 'blade0', 'blade1', 'bong', 'confirm', 'drip1', 'drip2', 'drip3', 'drip4', 'glint', 'heavy0', 'heavy1', 'heavy2', 'heavy3', 'heavy4', 'metal0', 'metal1', 'metal2', 'metalheavy0', 'metalheavy1', 'pluck', 'punch0', 'punch1', 'punch2', 'punch3', 'punch4', 'rock0', 'rock1', 'rock2', 'select', 'slice0', 'slice1', 'soft0', 'soft1', 'soft2', 'step0', 'step1', 'step2', 'step3', 'step4', 'swap', 'whoosh1', 'whoosh2', 'whoosh3', 'whoosh4', 'wood0', 'wood1', 'wood2', 'woodheavy0'];
+const samples = {}, sampleData = Promise.all(SAMPLE_FILES.map(n => fetch(`sfx/${n}.mp3`).then(r => r.ok ? r.arrayBuffer() : null).then(b => [n, b]).catch(() => [n, null])));
+async function decodeSamples(ctx) {
+  for (const [n, b] of await sampleData) {
+    if (!b) continue;
+    const group = n.replace(/\d+$/, '');
+    if ((samples[group] ||= []).some(x => x.name === n)) continue;
+    try { const buffer = await ctx.decodeAudioData(b.slice(0)); buffer.name = n; samples[group].push(Object.assign(buffer, {name: n})); } catch {}
+  }
+}
+// play a recorded sound now (or 'at' seconds from now), a little higher or lower each time so repeats do not sound canned
+function smp(group, {at = 0, vol = .5, rate = 1, vary = .07} = {}) {
+  const list = samples[group];
+  if (!audible() || !list?.length) return false;
+  const s = ac.createBufferSource(), g = ac.createGain();
+  s.buffer = list[Math.random() * list.length | 0]; s.playbackRate.value = rate * (1 + (Math.random() * 2 - 1) * vary);
+  g.gain.value = vol; s.connect(g); g.connect(dest || master);
+  s.start(ac.currentTime + lead + Math.max(0, at));
+  return true;
+}
 const audible = () => ac && !muted && (ac.state === 'running' || ac instanceof OfflineAudioContext);
 
 // a group of sounds that can be panned to where it happens and cut off if the move is interrupted
@@ -352,13 +376,13 @@ function voice(dur, pitch, from, to, {vol = .35, at = 0, rough, breath = .08, vi
 // cartoon building blocks
 const boing = (at = 0, f = 220, vol = .3, dur = .35) => osc(f, f * 2.1, dur, {at, vol, vib:[22, f * .35]});
 const pop = (at = 0, f = 380, vol = .35) => osc(f, f * 3, .07, {at, vol, attack:.003});
-const bonk = (at = 0, f = 560, vol = .4) => { osc(f, f * .5, .13, {type:'triangle', at, vol, attack:.002}); osc(f * 1.5, f * 1.45, .05, {at, vol: vol * .5, attack:.002}); };
+const bonk = (at = 0, f = 560, vol = .4) => { const hit = smp(f < 420 ? 'heavy' : 'punch', {at, vol: vol * 1.9, rate: THREE.MathUtils.clamp(f / 480, .75, 1.3)}); osc(f, f * .5, .13, {type:'triangle', at, vol: hit ? vol * .3 : vol, attack:.002}); osc(f * 1.5, f * 1.45, .05, {at, vol: vol * (hit ? .15 : .5), attack:.002}); };
 const slide = (at, from, to, dur, vol = .22) => osc(from, to, dur, {at, vol, attack: dur * .15, hold: dur * .5, vib:[11, from * .03]});
-const zip = (at, dur = .18, vol = .22) => { nz(700, 4200, dur, {q:3, vol, at, attack: dur * .5}); osc(350, 1100, dur, {at, vol: vol * .5, attack: dur * .4}); };
+const zip = (at, dur = .18, vol = .22) => { const air = smp('whoosh', {at: at - .05, vol: vol * 3.2, rate: THREE.MathUtils.clamp(.3 / dur, 1, 1.8)}); nz(700, 4200, dur, {q:3, vol: air ? vol * .35 : vol, at, attack: dur * .5}); osc(350, 1100, dur, {at, vol: vol * (air ? .2 : .5), attack: dur * .4}); };
 const sparkle = (at = 0, base = 1320, n = 5, vol = .13) => [1, 1.26, 1.5, 2, 2.52, 3].slice(0, n).forEach((r, i) => { osc(base * r, base * r, .22, {type:'triangle', at: at + i * .055, vol, attack:.004}); });
 const blip = (at, f, dur = .07, vol = .16) => osc(f, f * 1.04, dur, {type:'square', at, vol, attack:.004, lowpass:3200});
-const bubble = (at, f = 420, vol = .25) => osc(f, f * 2.6, .09, {at, vol, attack:.01});
-const poof = (at = 0, vol = .3) => { nz(1400, 300, .22, {kind:'lowpass', at, vol, attack:.012}); osc(200, 90, .16, {at, vol: vol * .8}); };
+const bubble = (at, f = 420, vol = .25) => { if (!smp('drip', {at, vol: vol * 1.6, rate: THREE.MathUtils.clamp(f / 500, .7, 1.8)})) osc(f, f * 2.6, .09, {at, vol, attack:.01}); };
+const poof = (at = 0, vol = .3) => { const thud = smp('soft', {at, vol: vol * 2.2, rate:.9}); nz(1400, 300, .22, {kind:'lowpass', at, vol: thud ? vol * .4 : vol, attack:.012}); osc(200, 90, .16, {at, vol: vol * (thud ? .35 : .8)}); };
 
 // one syllable of a little monster's voice: a vowel-shaped buzz with a pure tone on top to keep it sweet
 function say(at, dur, pitch, from, to, {vol = .3, vib = [9, 10]} = {}) {
@@ -413,11 +437,11 @@ const call = (id, size = 'cry', at = 0) => CALLS[id](size, at);
 const MOVE_SOUNDS = {
   melee_headbutt(id, hit) { slide(hit - .28, 300, 800, .24); call(id, 'yelp', Math.max(0, hit - .4)); bonk(hit, 500, .45); },
   melee_backkick(id, hit) { zip(hit - .2, .2); boing(hit, 190, .3, .28); },
-  melee_claw_swipe(id, hit) { zip(hit - .16, .12); blip(hit - .06, 1500, .05, .2); zip(hit - .03, .12); blip(hit + .07, 1900, .05, .2); },
+  melee_claw_swipe(id, hit) { smp('slice', {at: hit - .1, vol:.55, rate:1.15}); zip(hit - .16, .12); blip(hit - .06, 1500, .05, .2); zip(hit - .03, .12); blip(hit + .07, 1900, .05, .2); },
   melee_peck(id, hit) { pop(hit - .13, 700); pop(hit, 900); },
   melee_tail_slap(id, hit) { boing(hit - .25, 260, .2, .24); zip(hit - .1); pop(hit, 260, .4); sparkle(hit + .05, 1047, 3); },
   melee_pounce(id, hit) { call(id, 'yelp', 0); boing(hit - .42, 240, .3, .4); slide(hit - .2, 1200, 500, .2); poof(hit, .45); },
-  melee_horn_toss(id, hit) { zip(hit - .25, .25); osc(1568, 1560, .5, {at: hit, vol:.28, attack:.003}); osc(2350, 2340, .35, {at: hit, vol:.14, attack:.003}); sparkle(hit + .08, 1760, 3); },
+  melee_horn_toss(id, hit) { smp('blade', {at: hit - .3, vol:.5}); zip(hit - .25, .25); osc(1568, 1560, .5, {at: hit, vol:.28, attack:.003}); osc(2350, 2340, .35, {at: hit, vol:.14, attack:.003}); sparkle(hit + .08, 1760, 3); },
   special_roll_stun(id, hit) { call(id, 'yelp', 0); for (let t = .2, gap = .22, f = 220; t < hit - .05; t += gap, gap = Math.max(.065, gap * .83), f *= 1.09) boing(t, f, .2, gap * .9); poof(hit, .55); bonk(hit, 300, .45); sparkle(hit + .12, 1319, 6); },
   special_quake_stomp(id, hit) { call(id, 'cry', 0); slide(hit - .6, 250, 900, .42); slide(hit - .18, 900, 200, .18); poof(hit, .6); for (let i = 0; i < 6; i++) boing(hit + i * .09, 150 - i * 12, .26 - i * .035, .12); },
   special_charge_blast(id, hit) { for (let i = 0, t = 0, gap = .13; t < hit - .08; i++, t += gap, gap = Math.max(.045, gap * .9)) blip(t, 440 * Math.pow(1.09, i), gap * .8, .1); slide(0, 300, 1500, hit, .12); pop(hit, 500, .45); zip(hit, .3, .28); sparkle(hit + .05, 1568, 4); },
@@ -432,11 +456,11 @@ const MOVE_SOUNDS = {
 };
 // the sound a hit makes comes from the attacker's element, with stars for a big one
 const IMPACTS = {
-  Wood(heavy) { bonk(0, 660); bonk(.07, 880, .3); if (heavy) { poof(0); sparkle(.1, 1568); } },
-  Fire(heavy) { pop(0, 300, .4); nz(2600, 900, .2, {q:1.2, vol:.35, attack:.01}); bubble(.05, 600); if (heavy) { poof(0, .45); sparkle(.1, 1319); } },
-  Earth(heavy) { poof(0, .45); bonk(0, 320); if (heavy) { boing(.05, 120, .4, .3); sparkle(.15, 1047); } },
-  Metal(heavy) { bonk(0, 500, .25); osc(2093, 2085, .4, {vol:.26, attack:.002}); osc(3136, 3120, .25, {vol:.12, attack:.002}); if (heavy) { poof(0); sparkle(.08, 2093); } },
-  Water(heavy) { bubble(0, 380, .45); bubble(.06, 560, .3); poof(0, .25); if (heavy) { [.12, .18, .25].forEach((s, i) => bubble(s, 500 + i * 180)); sparkle(.2, 1175); } },
+  Wood(heavy) { smp(heavy ? 'woodheavy' : 'wood', {vol:.75}); smp('punch', {vol:.5}); bonk(.06, 880, .18); if (heavy) { poof(0); sparkle(.1, 1568); } },
+  Fire(heavy) { smp(heavy ? 'heavy' : 'punch', {vol:.8}); nz(2600, 700, .32, {q:.9, vol:.3, attack:.01, trem:[38, .8]}); pop(.02, 300, .25); if (heavy) { poof(0, .45); sparkle(.1, 1319); } },
+  Earth(heavy) { smp('rock', {vol:.85, rate:.85}); smp('heavy', {vol:.55, rate:.85}); if (heavy) { poof(.03, .45); boing(.08, 120, .25, .3); sparkle(.15, 1047); } },
+  Metal(heavy) { smp(heavy ? 'metalheavy' : 'metal', {vol:.7}); smp('punch', {vol:.45}); if (heavy) { smp('bell', {at:.02, vol:.35, rate:1.5}); sparkle(.08, 2093); } },
+  Water(heavy) { smp('soft', {vol:.7, rate:1.1}); bubble(0, 380, .45); bubble(.06, 560, .3); if (heavy) { [.12, .18, .25].forEach((s, i) => bubble(s, 500 + i * 180)); sparkle(.2, 1175); } },
 };
 const STEPS = {
   oxdillo: (at = 0) => osc(190, 110, .08, {at, vol:.28, attack:.004}),
@@ -445,6 +469,7 @@ const STEPS = {
   turtledove: (at = 0) => { osc(520, 380, .06, {at, vol:.15, attack:.01}); nz(1300, 700, .07, {q:1.5, at, vol:.08, attack:.02}); },
   tigerbeetle: (at = 0) => [0, .05].forEach((d, i) => osc(1250 + i * 250, 1150 + i * 250, .025, {type:'triangle', at: at + d, vol:.13, attack:.002})),
 };
+const STEP_PITCH = {oxdillo:.75, squirreldeer:1.45, catmander:1.3, turtledove:1.2, tigerbeetle:1.1};
 // levels that even the sounds out, from measuring each one
 const LOUDER = {melee_claw_swipe:2.2, melee_backkick:2, melee_tail_slap:1.8, melee_peck:1.5, melee_horn_toss:1.4};
 const sfx = {
@@ -454,13 +479,13 @@ const sfx = {
   },
   impact(type, heavy, pos) { const bus = makeBus(pos, 1.2); if (bus) onBus(bus, () => IMPACTS[type](heavy)); },
   call(f, size, at = 0) { const bus = makeBus(f.pos, f.side ? .75 : 1); if (bus) onBus(bus, () => call(f.def.id, size, at)); },
-  dodge(f) { const bus = makeBus(f.pos, f.side ? .6 : 1); if (bus) onBus(bus, () => { zip(0, .2, .25); boing(.02, 300, .2, .22); }); },
-  perfect() { sparkle(.05, 1760, 6, .2); },
-  down(last) { const bus = makeBus(null, last ? 1.3 : 1); if (bus) onBus(bus, () => { poof(0, .55); bonk(0, 260, .5); slide(.1, 1400, 500, .45, .2); if (last) sparkle(.5, 1047, 6, .18); }); },
-  step(f) { const bus = makeBus(f.pos, f.side ? .5 : 1); if (bus) onBus(bus, STEPS[f.def.id]); },
-  swap(f) { poof(0, .35); slide(0, 500, 1500, .18); sparkle(.12, 1047, 4); sfx.call(f, 'cry', .28); },
+  dodge(f) { const bus = makeBus(f.pos, f.side ? .6 : 1); if (bus) onBus(bus, () => { zip(0, .2, .25); smp('step', {at:.18, vol:.4, rate:1.2}); boing(.02, 300, .12, .22); }); },
+  perfect() { smp('glint', {vol:.6}); sparkle(.05, 1760, 6, .2); },
+  down(last) { const bus = makeBus(null, last ? 1.3 : 1); if (bus) onBus(bus, () => { smp('bong', {vol:.35, rate:.8}); poof(0, .55); bonk(0, 260, .5); slide(.1, 1400, 500, .45, .2); if (last) sparkle(.5, 1047, 6, .18); }); },
+  step(f) { const bus = makeBus(f.pos, f.side ? .5 : 1); if (bus) onBus(bus, () => { const r = STEP_PITCH[f.def.id], real = smp('step', {vol: .55 / r, rate: r}); if (real) { const g = ac.createGain(); g.gain.value = .35; g.connect(dest); onBus(g, STEPS[f.def.id]); } else STEPS[f.def.id](); }); },
+  swap(f) { smp('swap', {vol:.5}); poof(0, .35); slide(0, 500, 1500, .18); sparkle(.12, 1047, 4); sfx.call(f, 'cry', .28); },
   tag(type, combo) { poof(0, .5); boing(0, 130, .35, .3); IMPACTS[type](true); if (combo) sparkle(.1, 1760, 6); },
-  combo() { [523, 659, 784, 1046, 1318, 1568].forEach((f, i) => blip(i * .055, f, .12, .26)); sparkle(.34, 1568, 5, .2); },
+  combo() { smp('confirm', {vol:.5}); [523, 659, 784, 1046, 1318, 1568].forEach((f, i) => blip(i * .055, f, .12, .26)); sparkle(.34, 1568, 5, .2); },
   ko(f) { sfx.call(f, 'faint'); slide(.2, 900, 200, .8, .18); poof(1.05, .4); sparkle(1.15, 1319, 4, .08); },
   win() { [[523, 0, .1], [523, .11, .1], [523, .22, .1], [659, .34, .24], [587, .6, .12], [659, .74, .12], [784, .88, .7]].forEach(([f, at, d]) => { blip(at, f, d, .17); osc(f * 2, f * 2, d, {type:'triangle', at, vol:.12}); osc(f / 4, f / 4, d, {type:'triangle', at, vol:.2}); }); sparkle(1.05, 1568, 6); },
   lose() { [[370, 0, .3], [349, .34, .3], [330, .68, .3], [311, 1.02, .9]].forEach(([f, at, d], i) => osc(f * 1.06, f * (i === 3 ? .9 : .96), d, {type:'square', at, vol:.2, attack:.04, hold: d * .5, lowpass:900, vib:[6, i === 3 ? 12 : 3]})); },
@@ -753,7 +778,7 @@ function makePictures() {
   r.dispose(); r.forceContextLoss();
 }
 // the map turns with the camera, so up on the map is the way you are facing
-const svgIcon = body => `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48' fill='#fff' stroke='#fff' stroke-linecap='round' stroke-linejoin='round' stroke-width='0'>${body}</svg>`)}")`;
+const svgIcon = body => `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48' fill='#fff' stroke='#fff' stroke-linecap='round' stroke-linejoin='round' stroke-width='0' opacity='.95'>${body}</svg>`)}")`;
 const ICONS = Object.fromEntries(Object.entries({
   melee: "<path d='M9 6Q27 17 30 42Q19 24 9 6ZM20 4Q39 16 39 38Q31 19 20 4ZM6 19Q19 27 20 43Q14 30 6 19Z'/>",
   dash: "<path d='M22 8L45 24L22 40L29 24Z'/><path d='M4 15H20M2 24H22M4 33H20' stroke-width='4' opacity='.8'/>",
