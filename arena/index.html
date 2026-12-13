@@ -92,33 +92,31 @@
   @keyframes msgin{from{transform:translateY(-10px);opacity:0}}
   @keyframes msgout{to{opacity:0}}
 
-  /* attacks and dodges: one honeycomb of big hexagons, attacks laid out like face buttons */
-  #pad{position:fixed;right:calc(4px + env(safe-area-inset-right));bottom:calc(8px + env(safe-area-inset-bottom));width:252px;height:240px;pointer-events:none;transform-origin:bottom right}
-  #pad button{position:absolute;width:82px;height:94px;padding:0 4px;border:0;border-radius:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
-    font-size:13px;font-weight:700;line-height:1.15;white-space:pre-line;text-align:center;touch-action:none;pointer-events:auto;text-shadow:0 1px 3px #000;
-    clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);
-    background:conic-gradient(rgba(6,8,14,.72) calc(var(--cool,0)*1turn),transparent 0),linear-gradient(170deg,color-mix(in srgb,var(--c) 75%,#56607a),color-mix(in srgb,var(--c) 28%,#161d2e))}
-  #pad button::after{content:'';position:absolute;inset:0;pointer-events:none;background:rgba(255,255,255,.75);
-    clip-path:polygon(evenodd,50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%,50% 0,50% 3%,3.2% 26.7%,3.2% 73.3%,50% 97%,96.8% 73.3%,96.8% 26.7%,50% 3%)}
+  /* attacks: round skill buttons with gold rims, one big one with the others arced around it */
+  #pad{position:fixed;right:calc(6px + env(safe-area-inset-right));bottom:calc(8px + env(safe-area-inset-bottom));width:236px;height:214px;pointer-events:none;transform-origin:bottom right}
+  #pad button{position:absolute;width:70px;height:70px;padding:0 0 3px;border-radius:50%;display:flex;align-items:flex-end;justify-content:center;
+    border:3px solid #d6b36a;box-shadow:0 0 0 2px rgba(24,16,6,.85),inset 0 0 0 2px rgba(10,8,4,.65),0 4px 10px rgba(0,0,0,.45);
+    font-size:10px;font-weight:800;line-height:1.05;white-space:pre-line;text-align:center;touch-action:none;pointer-events:auto;text-shadow:0 1px 2px #000,0 0 3px #000,0 0 5px #000;
+    background:conic-gradient(rgba(6,8,14,.74) calc(var(--cool,0)*1turn),transparent 0),var(--icon) center 38%/62% no-repeat,radial-gradient(circle at 50% 30%,color-mix(in srgb,var(--c) 85%,#fff),color-mix(in srgb,var(--c) 70%,#10182c) 55%,#0b1020)}
   #pad button:hover{filter:none}
-  #pad button:active,#pad button.lit{filter:brightness(1.45)}
-  #pad button.off{color:#c2c9d8}
-  #pad button.off::after{background:rgba(255,255,255,.3)}
-  #pad button.s2{left:85px;top:0}
-  #pad button.s1{left:43px;top:72px}
-  #pad button.s4{left:127px;top:72px}
-  #pad button.s3{left:85px;top:144px}
+  #pad button:active,#pad button.lit{filter:brightness(1.4);box-shadow:0 0 0 2px #fff3c8,0 0 14px 4px var(--c)}
+  #pad button.off{border-color:#77705f}
+  #pad button.cooling{align-items:center;font-size:21px;padding:0}
+  #pad button.s1{right:0;bottom:0;width:108px;height:108px;font-size:13px;padding-bottom:8px;border-width:4px}
+  #pad button.s1.cooling{font-size:32px;padding:0}
+  #pad button.s2{right:132px;bottom:75px}
+  #pad button.s3{right:80px;bottom:129px}
+  #pad button.s4{right:9px;bottom:142px}
   #pad button.swap{display:none}
-  #pad button.dodge{left:1px;top:144px;font-size:12px;
-    background:conic-gradient(rgba(6,8,14,.68) calc(var(--cool,0)*1turn),transparent 0),linear-gradient(170deg,#66728c,#242c40)}
-  #pad button.dodge.right{left:169px}
-  #pad button::before{font-size:14px;font-weight:800;margin-bottom:2px}
-  #pad button.skill::before{content:attr(data-icon)}
+  #pad button.dodge{width:52px;height:52px;bottom:2px;right:180px;font-size:9px;padding-bottom:2px;border-width:2px;
+    background:conic-gradient(rgba(6,8,14,.72) calc(var(--cool,0)*1turn),transparent 0),var(--icon) center 34%/54% no-repeat,radial-gradient(circle at 50% 30%,#8694b4,#323c56 60%,#141a2a)}
+  #pad button.dodge.right{right:122px}
+  #pad button.dodge.cooling{font-size:16px;padding:0}
 
   /* the button to press, shown for whatever you are playing with */
   body.kbd #pad button::before{content:attr(data-kbd)}
   body.controller #pad button::before{content:attr(data-key)}
-  body.kbd #pad button::before,body.controller #pad button::before{min-width:19px;height:19px;padding:0 4px;border-radius:10px;background:#fff;color:#17233a;font:800 11px/19px inherit;text-shadow:none}
+  body.kbd #pad button::before,body.controller #pad button::before{position:absolute;left:50%;top:-8px;transform:translateX(-50%);min-width:19px;height:19px;padding:0 4px;border-radius:10px;background:#fff;color:#17233a;font:800 11px/19px inherit;text-shadow:none}
   body.kbd .mine .team button::before{content:attr(data-kbd)}
   body.controller .mine .team button::before{content:attr(data-key)}
   body.kbd .mine .team button::before,body.controller .mine .team button::before{position:absolute;left:50%;top:-9px;transform:translateX(-50%);z-index:1;min-width:18px;height:18px;padding:0 3px;border-radius:9px;background:#fff;color:#17233a;font:800 10px/18px inherit}
@@ -157,17 +155,17 @@
     .msg.mine{background:linear-gradient(90deg,#2486ad 28px,rgba(24,96,130,.82) 29px,rgba(20,40,58,.6) 75%,rgba(20,40,58,0))}
     .msg.theirs{background:linear-gradient(90deg,#bd3458 28px,rgba(140,34,62,.82) 29px,rgba(52,26,40,.6) 75%,rgba(52,26,40,0))}
     #stick{left:10px;bottom:16px;transform:scale(.9)}
-    /* teammates are switched with hexagons beside the top move, so the small portraits go */
+    /* teammates are switched with round portraits above the attacks, so the small ones go */
     .mine .team{display:none}
-    #pad{transform:scale(.8);right:4px}
-    #pad button.swap{display:flex;top:0;justify-content:flex-end;padding-bottom:13px;
-      background:conic-gradient(rgba(6,8,14,.7) calc(var(--cool,0)*1turn),transparent 0),var(--img) center 30%/66% no-repeat,linear-gradient(170deg,color-mix(in srgb,var(--c) 75%,#56607a),color-mix(in srgb,var(--c) 28%,#161d2e))}
-    #pad button.swap.s5{left:1px}#pad button.swap.s6{left:169px}
-    #pad button.swap.combo{animation:none;color:#ffe36a;filter:brightness(1.3)}
-    #pad button.swap.combo::after{background:#ffe36a}
+    #pad{right:6px;height:272px}
+    #pad button.swap{display:flex;width:58px;height:58px;bottom:214px;
+      background:conic-gradient(rgba(6,8,14,.72) calc(var(--cool,0)*1turn),transparent 0),var(--img) center 30%/78% no-repeat,radial-gradient(circle at 50% 30%,color-mix(in srgb,var(--c) 85%,#fff),var(--c) 55%,#0b1020)}
+    #pad button.swap.s5{right:76px}#pad button.swap.s6{right:10px}
+    #pad button.swap.cooling{font-size:18px;padding:0}
+    #pad button.swap.combo{animation:none;color:#ffe36a;border-color:#ffe36a;box-shadow:0 0 14px 4px #ffd633}
     #pickMine button,#pickFoe button{width:104px}
   }
-  @media (max-height:450px){#pad{transform:scale(.68)}#stick{transform:scale(.75)}.bar.mine{top:8px;bottom:auto}#log{top:8px}.mine .team{margin-top:4px}}
+  @media (max-height:450px){#pad{transform:scale(.82)}#stick{transform:scale(.75)}.bar.mine{top:8px;bottom:auto}#log{top:8px}.mine .team{margin-top:4px}}
 </style>
 </head>
 <body>
@@ -628,7 +626,18 @@ function makePictures() {
   r.dispose(); r.forceContextLoss();
 }
 // the map turns with the camera, so up on the map is the way you are facing
-const ICONS = {melee:'✦', dash:'➤', shot:'●', aoe:'◎', cone:'◣', atkbuff:'▲', defbuff:'■'};
+const svgIcon = body => `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48' fill='#fff' stroke='#fff' stroke-linecap='round' stroke-linejoin='round' stroke-width='0'>${body}</svg>`)}")`;
+const ICONS = Object.fromEntries(Object.entries({
+  melee: "<path d='M9 6Q27 17 30 42Q19 24 9 6ZM20 4Q39 16 39 38Q31 19 20 4ZM6 19Q19 27 20 43Q14 30 6 19Z'/>",
+  dash: "<path d='M22 8L45 24L22 40L29 24Z'/><path d='M4 15H20M2 24H22M4 33H20' stroke-width='4' opacity='.8'/>",
+  shot: "<circle cx='31' cy='19' r='12'/><path d='M22 11Q10 22 3 44Q24 38 39 28Q28 30 22 11Z' opacity='.7'/><circle cx='34' cy='16' r='5' fill='#ffe9a8'/>",
+  aoe: "<circle cx='24' cy='24' r='8'/><circle cx='24' cy='24' r='15' fill='none' stroke-width='3' opacity='.85'/><path d='M24 2V8M24 40V46M2 24H8M40 24H46M9 9L13 13M35 35L39 39M39 9L35 13M13 35L9 39' stroke-width='3.5'/>",
+  cone: "<path d='M5 43Q10 20 27 4Q27 17 44 9Q35 21 46 29Q27 30 5 43Z'/><path d='M10 39Q17 25 28 18Q27 27 36 28Q22 31 10 39Z' fill='#ffe9a8'/>",
+  atkbuff: "<path d='M24 3L42 22H31V27H17V22H6Z'/><path d='M10 38L24 27L38 38V46L24 35L10 46Z' opacity='.75'/>",
+  defbuff: "<path d='M24 3L42 10Q42 34 24 45Q6 34 6 10Z' opacity='.9'/><path d='M24 12V34M14 22H34' fill='none' stroke='#2a3550' stroke-width='5'/>",
+  left: "<path d='M22 8L5 24L22 40V30Q36 27 45 36Q42 18 22 18Z'/>",
+  right: "<path d='M26 8L43 24L26 40V30Q12 27 3 36Q6 18 26 18Z'/>",
+}).map(([kind, body]) => [kind, svgIcon(body)]));
 let lit = {i:0, until:0}, tagLeft = 0;
 function showTag(text) { const el = $('#tag'); el.textContent = text; el.hidden = true; void el.offsetWidth; el.hidden = false; tagLeft = .9; }
 // things that stick to a pet: the rival's name plate and target marks, and the name of your move
@@ -1382,17 +1391,18 @@ function hud() {
     if (b.textContent !== text) b.textContent = text;
     b.style.setProperty('--cool', Math.max(0, Math.min(1, cool)).toFixed(3));
     b.classList.toggle('off', off);
+    b.classList.toggle('cooling', /^\d+s?$/.test(text));
   };
   me.def.moves.slice(1).forEach((m, k) => {
     const i = k + 1, wait = me.cd[i] - now(), empty = me.pp[i] <= 0;
-    set(buttons[k], `${m.name.replace(' ', '\n')}${wait > 0 ? `\n${Math.ceil(wait)}s` : ''}`, empty ? 1 : wait / (m.cd * SKILL_CD), empty || wait > 0);
-    buttons[k].dataset.icon = ICONS[m.kind];
+    set(buttons[k], wait > 0 ? `${Math.ceil(wait)}` : m.name.replace(' ', '\n'), empty ? 1 : wait / (m.cd * SKILL_CD), empty || wait > 0);
+    if (buttons[k].dataset.kind !== m.kind) { buttons[k].dataset.kind = m.kind; buttons[k].style.setProperty('--icon', ICONS[m.kind]); }
     buttons[k].classList.toggle('lit', aiming?.i === i || (lit.i === i && now() < lit.until));
   });
   drawMap();
   const s = sides[0], wait = s.switchAt - now();
   const roll = me.dodgeCd - now();
-  ['◀\nDodge', '▶\nDodge'].forEach((text, n) => set(buttons[6 + n], roll > 0 ? `${text} ${Math.ceil(roll)}s` : text, roll / DODGE_COOLDOWN, roll > 0));
+  [0, 1].forEach(n => { buttons[6 + n].style.setProperty('--icon', ICONS[n ? 'right' : 'left']); set(buttons[6 + n], roll > 0 ? `${Math.ceil(roll)}` : 'Dodge', roll / DODGE_COOLDOWN, roll > 0); });
   for (const b of [buttons[4], buttons[5]]) {
     const p = s.team[+b.dataset.k], dead = p.hp <= 0;
     const combo = !dead && GENERATES[me.def.type] === p.def.type;
