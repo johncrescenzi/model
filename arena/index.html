@@ -32,65 +32,96 @@
   #teaminfo b{color:#ffe36a;font-weight:700}
   .help{opacity:.75}
 
-  /* the two pet cards */
+  /* your pet, bottom left */
   #bars{position:fixed;inset:0;pointer-events:none}
-  .bar{position:absolute;display:grid;grid-template-columns:auto 1fr;column-gap:10px;align-items:end;width:340px}
-  .bar.mine{left:calc(18px + env(safe-area-inset-left));bottom:calc(18px + env(safe-area-inset-bottom))}
-  .bar.theirs{right:calc(14px + env(safe-area-inset-right));top:12px;width:300px}
-  .pic{width:86px;height:86px;border-radius:18px 18px 4px 18px;border:2px solid rgba(255,255,255,.75);background:linear-gradient(160deg,#a9ecff,var(--mine));box-shadow:0 4px 14px rgba(0,0,0,.35)}
-  .theirs .pic{width:64px;height:64px;background:linear-gradient(160deg,#ffc1cf,var(--theirs))}
-  .info{min-width:0;padding:6px 10px 6px 0;background:linear-gradient(90deg,rgba(14,24,40,.72),rgba(14,24,40,0));border-radius:8px}
-  .name{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:19px;font-weight:700;text-shadow:0 1px 4px #000}
-  .theirs .name{font-size:16px}
-  .name em{font-style:normal;font-size:12px;font-weight:700;display:inline-block;min-width:22px;margin-right:6px;padding:0 4px;text-align:center;border-radius:6px;background:var(--t);vertical-align:2px;text-shadow:0 1px 2px #000}
-  .hp{position:relative;height:11px;margin-top:3px;background:rgba(8,12,22,.75);border-radius:3px;transform:skewX(-18deg);overflow:hidden;border:1px solid rgba(255,255,255,.25)}
-  .hp i{position:absolute;inset:0 auto 0 0;background:linear-gradient(180deg,#9dff8a,#2fc657);transition:width .2s}
-  .hp.low i{background:linear-gradient(180deg,#ffe28a,#f0a020)}
-  .hp.critical i{background:linear-gradient(180deg,#ff9a8a,#e23b3b)}
-  .num{display:flex;justify-content:space-between;gap:6px;font-size:13px;font-weight:700;text-shadow:0 1px 3px #000}
-  .num u{text-decoration:none;color:#ffe36a;font-size:11px;white-space:nowrap}
-  .team{grid-column:1/-1;display:flex;gap:6px;margin-top:8px}
-  .team button{position:relative;width:52px;height:52px;padding:2px;border-radius:12px;background:var(--glass);pointer-events:auto;touch-action:none}
-  .theirs .team{justify-content:flex-end}
-  .theirs .team button{width:34px;height:34px;pointer-events:none;border-radius:9px}
-  .team button img{display:block;width:100%;height:100%}
-  .team button.on{border-color:#fff;background:linear-gradient(180deg,rgba(90,190,230,.9),rgba(30,80,130,.9))}
-  .theirs .team button.on{background:linear-gradient(180deg,rgba(235,110,140,.9),rgba(130,35,70,.9))}
+  .bar{position:absolute}
+  .bar.mine{left:calc(22px + env(safe-area-inset-left));bottom:calc(14px + env(safe-area-inset-bottom));width:330px;display:grid;grid-template-columns:auto 1fr;column-gap:12px;align-items:end}
+  .mine .pic{width:84px;height:84px;border-radius:10px 26px 10px 10px;background:linear-gradient(165deg,#bfeeff,#3c9fd0);border:2px solid rgba(190,235,255,.9);box-shadow:0 3px 12px rgba(0,0,0,.35)}
+  .mine .info{min-width:0;padding-bottom:4px}
+  .name{display:block;white-space:nowrap;text-shadow:0 1px 4px #000,0 0 2px #000;font-weight:600;line-height:1.2}
+  .name em{display:table;font-style:normal;font-size:12px;font-weight:700;padding:0 12px 0 8px;margin-bottom:1px;border-radius:4px;background:linear-gradient(90deg,var(--t),rgba(120,190,230,.55));text-shadow:0 1px 2px #000}
+  .mine .name{font-size:21px}
+  .hp{position:relative;height:17px;background:rgba(8,12,22,.6);clip-path:polygon(0 0,100% 0,calc(100% - 9px) 100%,0 100%);overflow:hidden}
+  .hp i{position:absolute;inset:0 auto 0 0;background:linear-gradient(180deg,#5fe06a,#27b84a);transition:width .2s;clip-path:polygon(0 0,100% 0,calc(100% - 8px) 100%,0 100%)}
+  .hp.low i{background:linear-gradient(180deg,#ffd75a,#e89b18)}
+  .hp.critical i{background:linear-gradient(180deg,#ff8a78,#d93232)}
+  .num{display:flex;justify-content:space-between;gap:8px;font-size:14px;font-weight:700;text-shadow:0 1px 3px #000,0 0 2px #000}
+  .mine .num{position:relative;margin-top:-10px;padding-right:14px}
+  .num u{text-decoration:none;color:#ffe36a;font-size:11px;white-space:nowrap;padding-left:6px}
+  .team{display:flex;gap:4px}
+  .mine .team{grid-column:1/-1;margin-top:12px;align-items:center}
+  .mine .team::before,.mine .team::after{content:'◀';color:#63d4ff;font-size:17px;margin:0 6px 0 -4px;text-shadow:0 0 6px rgba(0,0,0,.6)}
+  .mine .team::after{content:'▶';margin:0 0 0 6px}
+  .team button{position:relative;pointer-events:auto;touch-action:none;padding:2px}
+  .mine .team button{width:48px;height:52px;border-radius:5px;background:linear-gradient(180deg,rgba(40,70,95,.55),rgba(20,30,48,.7));border:1px solid rgba(160,210,240,.35)}
+  .mine .team button.on{background:linear-gradient(180deg,rgba(130,205,235,.85),rgba(55,125,165,.85));border-color:#cdefff}
+  .team button img{display:block;width:100%;height:100%;object-fit:contain}
   .team button.dead{filter:grayscale(1) brightness(.45)}
   .team button.wait img{filter:brightness(.45)}
   .team button small{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;text-shadow:0 0 4px #000,0 0 4px #000}
-  .team button i{position:absolute;left:6px;bottom:3px;height:3px;border-radius:2px;background:#5be06a}
+  .team button i{position:absolute;left:5px;bottom:2px;height:3px;border-radius:2px;background:#4fdc62}
   .team button.combo{border-color:#ffe36a;animation:glow .7s infinite alternate}
   .team button.combo small{color:#ffe36a;font-size:9px;align-items:flex-end;padding-bottom:5px}
   @keyframes glow{from{box-shadow:0 0 3px #ffd633}to{box-shadow:0 0 14px 4px #ffd633}}
 
-  #top{position:fixed;top:14px;left:178px;display:flex;gap:6px;pointer-events:none}
-  #top button{pointer-events:auto;font-size:12px;padding:4px 12px;border-radius:20px;opacity:.85}
-  #map{position:fixed;left:16px;top:14px;width:148px;height:148px;border-radius:50%;border:3px solid rgba(255,255,255,.8);box-shadow:0 4px 16px rgba(0,0,0,.4),inset 0 0 0 2px rgba(0,0,0,.3);background:var(--glass)}
+  /* the rival wears its name and health over its head */
+  .bar.theirs{width:132px;margin-left:-66px;text-align:center;z-index:2}
+  .theirs .pic,.theirs .num{display:none}
+  .theirs .name{font-size:18px}
+  .theirs .name em{margin:0 auto 1px;--t:#c94a6a}
+  .theirs .hp{height:10px;margin:2px 14px 0;clip-path:none;border-radius:2px}
+  .theirs .hp i{clip-path:none}
+  .theirs .team{position:fixed;left:50%;top:12px;transform:translateX(-50%);gap:6px;padding:0 26px;align-items:center;background:linear-gradient(90deg,transparent,rgba(214,60,80,.9),rgba(214,60,80,.9),transparent) center/100% 3px no-repeat}
+  .theirs .team button{width:24px;height:24px;border-radius:50%;pointer-events:none;border:2px solid #fff;background:#c9405c;padding:0}
+  .theirs .team button.on{box-shadow:0 0 10px 2px #ff8aa0}
+  .theirs .team button i,.theirs .team button small{display:none}
+  #lock{position:fixed;border-radius:50%;pointer-events:none;border:2px solid transparent;border-left-color:rgba(255,255,255,.75);border-right-color:rgba(255,255,255,.75)}
+  #tag{position:fixed;transform:translate(-50%,-100%);pointer-events:none;white-space:nowrap;min-width:150px;text-align:center;font-size:18px;font-weight:600;padding:3px 26px;background:linear-gradient(90deg,transparent,rgba(30,140,190,.92) 18%,rgba(30,140,190,.92) 82%,transparent);text-shadow:0 1px 3px rgba(0,0,0,.6);animation:tagin .18s ease-out}
+  @keyframes tagin{from{opacity:0;margin-top:10px}}
 
-  /* what just happened */
-  #log{position:fixed;right:0;top:150px;width:min(360px,64vw);display:flex;flex-direction:column;gap:5px;pointer-events:none}
-  .msg{display:flex;align-items:center;gap:10px;padding:5px 14px 5px 8px;font-size:14px;text-shadow:0 1px 3px #000;border-left:3px solid;animation:msgin .25s ease-out,msgout .5s 3.8s forwards}
-  .msg img{width:38px;height:38px;flex:none}
-  .msg.mine{border-color:#7fe3ff;background:linear-gradient(90deg,rgba(28,122,160,.92),rgba(28,90,130,.55) 70%,rgba(28,90,130,.15))}
-  .msg.theirs{border-color:#ff9ab2;background:linear-gradient(90deg,rgba(170,42,80,.92),rgba(140,35,75,.55) 70%,rgba(140,35,75,.15))}
-  @keyframes msgin{from{transform:translateX(60px);opacity:0}}
-  @keyframes msgout{to{transform:translateX(40px);opacity:0}}
+  #top{position:fixed;top:10px;right:12px;display:flex;gap:6px;pointer-events:none}
+  #top button{pointer-events:auto;font-size:11px;padding:3px 11px;border-radius:20px;opacity:.7}
+  #map{position:fixed;left:16px;top:14px;width:136px;height:136px;border-radius:50%;border:3px solid rgba(255,255,255,.8);box-shadow:0 4px 16px rgba(0,0,0,.4),inset 0 0 0 2px rgba(0,0,0,.3);background:var(--glass)}
 
-  /* attacks, laid out like the face buttons of a controller */
-  #pad{position:fixed;right:calc(14px + env(safe-area-inset-right));bottom:calc(14px + env(safe-area-inset-bottom));width:240px;height:240px;pointer-events:none;transform-origin:bottom right}
-  #pad button{position:absolute;width:80px;height:80px;border-radius:50%;padding:4px;font-size:12px;font-weight:700;line-height:1.15;white-space:pre-line;touch-action:none;pointer-events:auto;
-    border:2.5px solid rgba(255,255,255,.85);text-shadow:0 1px 3px rgba(0,0,0,.8);box-shadow:0 4px 12px rgba(0,0,0,.35);
-    background:conic-gradient(rgba(8,12,22,.72) calc(var(--cool,0)*1turn),transparent 0),linear-gradient(165deg,color-mix(in srgb,var(--c) 85%,white 15%),color-mix(in srgb,var(--c) 45%,#0c1424))}
-  #pad button:active{transform:scale(.93)}
-  #pad button.off{color:#c6ccd8;border-color:rgba(255,255,255,.3)}
+  /* what just happened: short strips at the top, out of the way of the fight */
+  #log{position:fixed;left:50%;top:44px;transform:translateX(-50%);width:min(340px,60vw);display:flex;flex-direction:column;gap:3px;pointer-events:none}
+  .msg{display:flex;align-items:center;gap:8px;height:32px;padding-right:12px;font-size:13px;white-space:nowrap;overflow:hidden;text-shadow:0 1px 3px #000;animation:msgin .18s ease-out,msgout .3s 2.1s forwards}
+  .msg img{width:32px;height:32px;flex:none;padding:1px}
+  .msg.mine{background:linear-gradient(90deg,#2486ad 32px,rgba(24,96,130,.85) 33px,rgba(20,40,58,.7) 70%,rgba(20,40,58,0))}
+  .msg.theirs{background:linear-gradient(90deg,#bd3458 32px,rgba(140,34,62,.85) 33px,rgba(52,26,40,.7) 70%,rgba(52,26,40,0))}
+  @keyframes msgin{from{transform:translateY(-10px);opacity:0}}
+  @keyframes msgout{to{opacity:0}}
+
+  /* attacks and dodges: one honeycomb of big hexagons, attacks laid out like face buttons */
+  #pad{position:fixed;right:calc(4px + env(safe-area-inset-right));bottom:calc(8px + env(safe-area-inset-bottom));width:252px;height:240px;pointer-events:none;transform-origin:bottom right}
+  #pad button{position:absolute;width:82px;height:94px;padding:0 4px;border:0;border-radius:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    font-size:13px;font-weight:700;line-height:1.15;white-space:pre-line;text-align:center;touch-action:none;pointer-events:auto;text-shadow:0 1px 3px #000;
+    clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);
+    background:conic-gradient(rgba(6,8,14,.72) calc(var(--cool,0)*1turn),transparent 0),linear-gradient(170deg,color-mix(in srgb,var(--c) 75%,#56607a),color-mix(in srgb,var(--c) 28%,#161d2e))}
+  #pad button::after{content:'';position:absolute;inset:0;pointer-events:none;background:rgba(255,255,255,.75);
+    clip-path:polygon(evenodd,50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%,50% 0,50% 3%,3.2% 26.7%,3.2% 73.3%,50% 97%,96.8% 73.3%,96.8% 26.7%,50% 3%)}
+  #pad button:hover{filter:none}
+  #pad button:active,#pad button.lit{filter:brightness(1.45)}
+  #pad button.off{color:#c2c9d8}
+  #pad button.off::after{background:rgba(255,255,255,.3)}
+  #pad button.s2{left:85px;top:0}
+  #pad button.s1{left:43px;top:72px}
+  #pad button.s4{left:127px;top:72px}
+  #pad button.s3{left:85px;top:144px}
   #pad button.swap{display:none}
-  #pad button.dodge{width:78px;height:44px;border-radius:24px;font-size:12px;background:conic-gradient(rgba(8,12,22,.6) calc(var(--cool,0)*1turn),transparent 0),var(--glass)}
+  #pad button.dodge{left:1px;top:144px;font-size:12px;
+    background:conic-gradient(rgba(6,8,14,.68) calc(var(--cool,0)*1turn),transparent 0),linear-gradient(170deg,#66728c,#242c40)}
+  #pad button.dodge.right{left:169px}
+  #pad button::before{font-size:14px;font-weight:800;margin-bottom:2px}
+  #pad button.skill::before{content:attr(data-icon)}
 
   /* the button to press, shown for whatever you are playing with */
-  body.kbd #pad button::before,body.kbd .mine .team button::before{content:attr(data-kbd)}
-  body.controller #pad button::before,body.controller .mine .team button::before{content:attr(data-key)}
-  body.kbd #pad button::before,body.controller #pad button::before,body.kbd .mine .team button::before,body.controller .mine .team button::before{position:absolute;left:50%;top:-9px;transform:translateX(-50%);z-index:1;min-width:19px;height:19px;padding:0 4px;border-radius:10px;background:#fff;color:#17233a;font:800 11px/19px inherit;text-shadow:none}
+  body.kbd #pad button::before{content:attr(data-kbd)}
+  body.controller #pad button::before{content:attr(data-key)}
+  body.kbd #pad button::before,body.controller #pad button::before{min-width:19px;height:19px;padding:0 4px;border-radius:10px;background:#fff;color:#17233a;font:800 11px/19px inherit;text-shadow:none}
+  body.kbd .mine .team button::before{content:attr(data-kbd)}
+  body.controller .mine .team button::before{content:attr(data-key)}
+  body.kbd .mine .team button::before,body.controller .mine .team button::before{position:absolute;left:50%;top:-9px;transform:translateX(-50%);z-index:1;min-width:18px;height:18px;padding:0 3px;border-radius:9px;background:#fff;color:#17233a;font:800 10px/18px inherit}
   body.kbd #stick,body.controller #stick{display:none}
 
   #stick{position:fixed;left:calc(18px + env(safe-area-inset-left));bottom:calc(20px + env(safe-area-inset-bottom));width:130px;height:130px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.08),rgba(14,24,40,.6));border:2px solid rgba(255,255,255,.4);touch-action:none;transform-origin:bottom left}
@@ -106,24 +137,29 @@
   #toast{position:fixed;left:50%;bottom:45%;transform:translateX(-50%);white-space:nowrap;pointer-events:none;background:var(--glass);border-radius:24px;padding:8px 20px}
   .float{position:fixed;transform:translate(-50%,-50%);font-weight:800;text-shadow:0 0 3px #000,0 2px 6px rgba(0,0,0,.7);pointer-events:none;white-space:nowrap}
 
-  /* phones: cards move to the top, out of the way of the thumbs */
+  /* phones: your card moves to the top, out of the way of the thumbs */
   @media (max-width:700px),(pointer:coarse){
-    #map,#log .msg:nth-last-child(n+3){display:none}
-    #top{top:10px;left:0;right:0;justify-content:center}
-    .bar.mine,.bar.theirs{top:46px;bottom:auto;width:min(300px,48vw);column-gap:6px}
-    .bar.mine{left:8px}.bar.theirs{right:8px}
-    .pic,.theirs .pic{width:46px;height:46px;border-radius:12px}
-    .name,.theirs .name{font-size:13px}.name em{display:none}
-    .num{font-size:11px}.num u{display:none}
-    .team{margin-top:5px;gap:4px}
-    .team button{width:42px;height:42px}.theirs .team button{width:28px;height:28px}
-    #log{top:152px;width:min(270px,70vw)}
-    .msg{font-size:11px;padding:3px 8px 3px 5px}.msg img{width:26px;height:26px}
-    #pad{transform:scale(.88);right:6px}
-    #stick{left:10px;transform:scale(.88)}
+    #map{display:none}
+    #top{top:8px;right:8px;left:auto;gap:5px}
+    #top button{width:34px;height:30px;padding:0;font-size:0;opacity:.85}
+    #top button::after{font-size:14px}
+    #back::after{content:'☰'}#pause::after{content:'❚❚'}#pause.on::after{content:'▶'}#mute::after{content:'♪'}#mute.on::after{content:'✕'}
+    .theirs .team{left:auto;right:8px;top:48px;transform:none;padding:0 8px;gap:5px}
+    .bar.mine{left:8px;top:8px;bottom:auto;width:min(226px,60vw);column-gap:6px}
+    .mine .pic{width:48px;height:48px;border-radius:8px 16px 8px 8px}
+    .mine .name{font-size:14px}.name em{font-size:10px}.theirs .name{font-size:13px}
+    .mine .hp{height:12px}.num{font-size:11px}.mine .num{margin-top:-4px}.num u{display:none}
+    .mine .team{margin-top:8px}.mine .team::before,.mine .team::after{display:none}
+    .mine .team button{width:40px;height:42px}
+    #log{top:118px;width:min(300px,86vw)}
+    #log .msg:nth-last-child(n+2){display:none}
+    .msg{height:28px;font-size:12px}.msg img{width:28px;height:28px}
+    .msg.mine{background:linear-gradient(90deg,#2486ad 28px,rgba(24,96,130,.82) 29px,rgba(20,40,58,.6) 75%,rgba(20,40,58,0))}
+    .msg.theirs{background:linear-gradient(90deg,#bd3458 28px,rgba(140,34,62,.82) 29px,rgba(52,26,40,.6) 75%,rgba(52,26,40,0))}
+    #stick{left:6px;bottom:14px;transform:scale(.82)}
     #pickMine button,#pickFoe button{width:104px}
   }
-  @media (max-height:450px){#log{display:none}#pad{transform:scale(.72)}#stick{transform:scale(.78)}.bar.mine,.bar.theirs{top:36px}}
+  @media (max-height:450px){#pad{transform:scale(.8)}#stick{transform:scale(.75)}.bar.mine{top:8px;bottom:auto}#log{top:8px}.mine .team{margin-top:4px}}
 </style>
 </head>
 <body>
@@ -134,6 +170,8 @@
 <canvas id="map" width="296" height="296" hidden></canvas>
 <div id="top" hidden><button id="back">Menu</button><button id="pause">Pause</button><button id="mute">Sound on</button></div>
 <div id="log" hidden></div>
+<div id="lock" hidden></div>
+<div id="tag" hidden></div>
 <div id="stick" hidden><i></i></div>
 <div id="pad" hidden></div>
 <div id="banner" hidden><div></div><button>Rematch</button></div>
@@ -150,7 +188,7 @@
   <div id="error"></div>
   <div class="help">Joystick or WASD move · your pet attacks by itself when close</div>
   <div class="help">Tap an attack to auto-aim, or drag it to aim · keys 1–4 aim at the mouse</div>
-  <div class="help">Q E dodge left and right · Z X C switch pet (10s cooldown, 1s invulnerable) · P pause</div>
+  <div class="help">Q E dodge left and right · Z X C switch pet (6s cooldown, 1s invulnerable) · P pause</div>
   <div class="help">Switch Pro controller: left stick move · right stick aim · Y X B A attacks · L R dodge · ZL ZR switch · − cancel aim · + pause</div>
 </div>
 <script type="importmap">
@@ -168,8 +206,11 @@ import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
 const $ = s => document.querySelector(s);
 const SCALE = 3;
 const rand = (a, b) => a + Math.random() * (b - a);
-const SWITCH_COOLDOWN = 10, SWITCH_SHIELD = 1;
-const DODGE_TIME = .35, DODGE_COOLDOWN = 3, DODGE_DISTANCE = 13, TAG_RADIUS = 12, TAG_POWER = 35, COMBO_BONUS = 1.3, COMBO_TIME = 6;
+const SWITCH_COOLDOWN = 6, SWITCH_SHIELD = 1;
+// pace: how fast pets run, how much shorter the cooldowns are, and how soon each kind of attack lands (seconds)
+const RUN_SPEED = 1.45, AUTO_CD = .7, SKILL_CD = .5, PP_SCALE = Infinity; // attacks never run out, only cool down
+const LANDS = {auto:.22, melee:.34, shot:.34, dash:.42, aoe:.46, cone:.46, atkbuff:.28, defbuff:.28};
+const DODGE_TIME = .26, DODGE_COOLDOWN = 1.5, DODGE_DISTANCE = 13, TAG_RADIUS = 12, TAG_POWER = 35, COMBO_BONUS = 1.3, COMBO_TIME = 6;
 
 // ---------------------------------------------------------------- roster
 // the five elements (wu xing), overcoming cycle: Wood > Earth > Water > Fire > Metal > Wood
@@ -180,31 +221,31 @@ const COLORS = {Wood:'#6ee06a', Fire:'#ff6a3d', Earth:'#ffc24d', Metal:'#f0f3ff'
 const HANZI = {Wood:'木', Fire:'火', Earth:'土', Metal:'金', Water:'水'};
 const M = (name, anim, kind, o) => ({name, anim, kind, ...o});
 const PETS = [
-  {id:'oxdillo', passive:{key:'shell', name:'Thick Shell', text:'takes 15% less damage'}, url:'../oxdillo.glb', name:'Oxdillo', short:'Ox', type:'Earth', hp:450, speed:15, color:'#be8246', moves:[
+  {id:'oxdillo', passive:{key:'shell', name:'Thick Shell', text:'takes 15% less damage'}, url:'../oxdillo.glb', name:'Oxdillo', short:'Ox', type:'Earth', hp:600, speed:15, color:'#be8246', moves:[
     M('Headbutt','melee_headbutt','melee',{power:38,range:10,pp:25,cd:1.2,hit:.5}),
     M('Roll Stun','special_roll_stun','dash',{power:45,range:28,pp:8,cd:7,hit:.54,stun:1.8}),
     M('Quake Stomp','special_quake_stomp','aoe',{power:60,range:15,pp:10,cd:6,hit:.68}),
     M('Rock Kick','melee_backkick','shot',{power:52,range:40,pp:12,cd:4,hit:.55,knock:14}),
     M('Iron Hide','boost_roar','defbuff',{pp:5,cd:10,hit:.5})]},
-  {id:'squirreldeer', passive:{key:'fleet', name:'Fleet Foot', text:'35% faster for 2s after an attack'}, name:'Squirrel Deer', short:'Deer', type:'Wood', hp:390, speed:21, color:'#78be50', moves:[
+  {id:'squirreldeer', passive:{key:'fleet', name:'Fleet Foot', text:'35% faster for 2s after an attack'}, name:'Squirrel Deer', short:'Deer', type:'Wood', hp:520, speed:21, color:'#78be50', moves:[
     M('Antler Jab','melee_headbutt','melee',{power:34,range:10,pp:25,cd:1.1,hit:.5}),
     M('Back Kick','melee_backkick','melee',{power:48,range:11,pp:15,cd:3.5,hit:.55,knock:14}),
     M('Seed Shot','special_charge_blast','shot',{power:55,range:60,pp:10,cd:5,hit:.66}),
     M('Spin Dash','special_spin_dash','dash',{power:50,range:28,pp:10,cd:6,hit:.6}),
     M('Forest Cry','boost_roar','atkbuff',{pp:5,cd:10,hit:.5})]},
-  {id:'catmander', passive:{key:'rage', name:'Burning Rage', text:'25% more damage below 40% health'}, name:'Catmander', short:'Cat', type:'Fire', hp:380, speed:20, color:'#f06e28', moves:[
+  {id:'catmander', passive:{key:'rage', name:'Burning Rage', text:'25% more damage below 40% health'}, name:'Catmander', short:'Cat', type:'Fire', hp:510, speed:20, color:'#f06e28', moves:[
     M('Claw Swipe','melee_claw_swipe','melee',{power:34,range:10,pp:25,cd:1,hit:.42}),
     M('Pounce','melee_pounce','dash',{power:46,range:24,pp:12,cd:5,hit:.68}),
     M('Fire Breath','special_fire_breath','cone',{power:62,range:24,pp:10,cd:6,hit:.6}),
     M('Fireball','melee_tail_slap','shot',{power:48,range:42,pp:12,cd:4.5,hit:.55,knock:10}),
     M('Blaze Roar','boost_roar','atkbuff',{pp:5,cd:10,hit:.5})]},
-  {id:'turtledove', passive:{key:'song', name:'Healing Song', text:'heals after 4s without being hit'}, name:'Turtle Dove', short:'Dove', type:'Water', hp:420, speed:17, color:'#6ec8dc', moves:[
+  {id:'turtledove', passive:{key:'song', name:'Healing Song', text:'heals after 4s without being hit'}, name:'Turtle Dove', short:'Dove', type:'Water', hp:560, speed:17, color:'#6ec8dc', moves:[
     M('Peck','melee_peck','melee',{power:32,range:9,pp:30,cd:.9,hit:.45}),
     M('Dive Bomb','special_dive_bomb','dash',{power:60,range:30,pp:8,cd:7,hit:.7}),
     M('Tide Gust','special_gust','shot',{power:44,range:55,pp:12,cd:4.5,hit:.4,knock:18}),
     M('Shell Spin','special_shell_spin','aoe',{power:52,range:12,pp:10,cd:6,hit:.6}),
     M('Shell Song','boost_roar','defbuff',{pp:5,cd:10,hit:.5})]},
-  {id:'tigerbeetle', passive:{key:'firm', name:'Unshakable', text:'cannot be stunned or knocked back'}, name:'Tiger Beetle', short:'Tiger', type:'Metal', hp:430, speed:18, color:'#aab0c8', moves:[
+  {id:'tigerbeetle', passive:{key:'firm', name:'Unshakable', text:'cannot be stunned or knocked back'}, name:'Tiger Beetle', short:'Tiger', type:'Metal', hp:570, speed:18, color:'#aab0c8', moves:[
     M('Claw Swipe','melee_claw_swipe','melee',{power:36,range:10,pp:25,cd:1.1,hit:.42}),
     M('Horn Charge','special_horn_charge','dash',{power:55,range:30,pp:10,cd:6,hit:.62,knock:10}),
     M('Shell Slam','special_shell_slam','aoe',{power:62,range:14,pp:8,cd:7,hit:.66,stun:.8}),
@@ -263,7 +304,7 @@ function wobble(param, t, dur, rate, depth) {
 // pitched sound: from one frequency to another, optionally with vibrato, tremolo or FM for grit
 function osc(from, to, dur, {type = 'sine', vol = .3, at = 0, attack, hold, vib, trem, fm, lowpass} = {}) {
   if (!audible()) return;
-  const t = ac.currentTime + lead + at, o = ac.createOscillator();
+  const t = ac.currentTime + lead + Math.max(0, at), o = ac.createOscillator();
   o.type = type; o.frequency.setValueAtTime(from, t); o.frequency.exponentialRampToValueAtTime(to, t + dur);
   if (vib) wobble(o.frequency, t, dur, vib[0], vib[1]);
   if (fm) wobble(o.frequency, t, dur, fm[0], fm[1]);
@@ -276,7 +317,7 @@ function osc(from, to, dur, {type = 'sine', vol = .3, at = 0, attack, hold, vib,
 // filtered noise: wind, impacts, fire, water
 function nz(from, to, dur, {kind = 'bandpass', q = 1, vol = .3, at = 0, attack, hold, trem} = {}) {
   if (!audible()) return;
-  const t = ac.currentTime + lead + at, s = ac.createBufferSource(), f = ac.createBiquadFilter();
+  const t = ac.currentTime + lead + Math.max(0, at), s = ac.createBufferSource(), f = ac.createBiquadFilter();
   s.buffer = hiss; s.loop = true;
   f.type = kind; f.Q.value = q; f.frequency.setValueAtTime(from, t); f.frequency.exponentialRampToValueAtTime(to, t + dur);
   s.connect(f);
@@ -287,7 +328,7 @@ function nz(from, to, dur, {kind = 'bandpass', q = 1, vol = .3, at = 0, attack, 
 // a throat: a buzzy source shaped by two moving resonances, like a vowel
 function voice(dur, pitch, from, to, {vol = .35, at = 0, rough, breath = .08, vib = [6, 4], type = 'sawtooth', attack = .04} = {}) {
   if (!audible()) return;
-  const t = ac.currentTime + lead + at, o = ac.createOscillator(), mix = ac.createGain();
+  const t = ac.currentTime + lead + Math.max(0, at), o = ac.createOscillator(), mix = ac.createGain();
   o.type = type; o.frequency.setValueAtTime(pitch[0], t);
   pitch.slice(1).forEach((p, i) => o.frequency.exponentialRampToValueAtTime(p, t + dur * (i + 1) / (pitch.length - 1)));
   wobble(o.frequency, t, dur, vib[0], vib[1]);
@@ -579,6 +620,27 @@ function makePictures() {
   r.dispose(); r.forceContextLoss();
 }
 // the map turns with the camera, so up on the map is the way you are facing
+const ICONS = {melee:'✦', dash:'➤', shot:'●', aoe:'◎', cone:'◣', atkbuff:'▲', defbuff:'■'};
+let lit = {i:0, until:0}, tagLeft = 0;
+function showTag(text) { const el = $('#tag'); el.textContent = text; el.hidden = true; void el.offsetWidth; el.hidden = false; tagLeft = .9; }
+// things that stick to a pet: the rival's name plate and target marks, and the name of your move
+function pinToPets(dt) {
+  const at = (pos, up) => { const p = pos.clone().setY(groundAt(pos.x, pos.z) + up).project(camera); return {x:(p.x + 1) / 2 * innerWidth, y:(1 - p.y) / 2 * innerHeight, seen: p.z < 1 && Math.abs(p.x) < 1.1 && Math.abs(p.y) < 1.1}; };
+  const plate = $('#bars').children[1], lock = $('#lock'), tag = $('#tag');
+  const alive = foe && foe.hp > 0 && !over;
+  if (foe) {
+    const head = at(foe.pos, 8.5), chest = at(foe.pos, 2.8);
+    plate.style.left = `${Math.max(70, Math.min(innerWidth - 70, head.x))}px`;
+    plate.style.top = `${Math.max(46, head.y - plate.offsetHeight)}px`;
+    plate.style.visibility = alive && head.seen ? '' : 'hidden';
+    const size = Math.max(36, Math.min(170, (chest.y - at(foe.pos, 8).y) * 2.1));
+    Object.assign(lock.style, {left:`${chest.x - size/2}px`, top:`${chest.y - size/2}px`, width:`${size}px`, height:`${size}px`});
+    lock.hidden = !(alive && chest.seen);
+  } else lock.hidden = true;
+  tagLeft -= paused ? 0 : dt;
+  if (tagLeft <= 0 || !me) tag.hidden = true;
+  else { const p = at(me.pos, 7.5); tag.style.left = `${p.x}px`; tag.style.top = `${p.y}px`; }
+}
 function drawMap() {
   const c = $('#map'), g = c.getContext('2d'), R = c.width / 2, k = R / 55;
   const look = camera.getWorldDirection(new THREE.Vector3());
@@ -615,15 +677,15 @@ function note(text, f) { // a banner with the pet's picture, blue for your side 
   row.lastChild.textContent = text;
   const box = $('#log');
   box.append(row);
-  while (box.children.length > 3) box.firstChild.remove();
-  setTimeout(() => row.remove(), 4400);
+  while (box.children.length > 2) box.firstChild.remove();
+  setTimeout(() => row.remove(), 2400);
 }
 const advantage = (a, b) => BEATS[a.def.type] === b.def.type ? 1 : BEATS[b.def.type] === a.def.type ? -1 : 0;
 
 function play(f, anim, duration) {
   const next = f.mixer.clipAction(f.model.clips[anim]);
   next.reset();
-  next.timeScale = 1;
+  next.timeScale = duration != null && duration < 100 ? Math.max(1, f.model.clips[anim].duration / duration) : anim === 'run' ? 1.25 : 1;
   next.setLoop(duration == null ? THREE.LoopRepeat : THREE.LoopOnce);
   next.clampWhenFinished = true;
   next.play();
@@ -653,7 +715,7 @@ function damage(att, def, move) {
 
   const heavy = n >= 55;
   def.flash = 1;
-  freeze = heavy ? .1 : .05;
+  freeze = heavy ? .07 : .03;
   shake = Math.max(shake, heavy ? 1 : .4);
   sfx.impact(att.def.type, heavy, def.pos);
   if (heavy && def.hp > 0) sfx.call(def, 'yelp', .06);
@@ -664,10 +726,10 @@ function damage(att, def, move) {
 
   if (def.hp <= 0) return knockOut(att, def);
   if (move.stun && !firm) {
-    def.stunUntil = now() + move.stun;
+    def.stunUntil = now() + move.stun * .6;
     def.busyUntil = 0; def.swinging = false; cancel(def);
     floating(def.pos, 11, 'Stunned!', '#ffff78');
-    play(def, 'hit', move.stun);
+    play(def, 'hit', move.stun * .6);
   } else if (now() >= def.busyUntil) {
     play(def, 'hit', animLength(def, 'hit'));
     def.busyUntil = now() + .35; def.swinging = false;
@@ -676,7 +738,7 @@ function damage(att, def, move) {
 
 let koCam = null, slowLeft = 0; // real-time seconds left of the knockout close-up and of slow motion
 function knockOutMoment(def, last) {
-  koCam = {at: def.pos.clone(), left: last ? 2.2 : 1.2};
+  koCam = {at: def.pos.clone(), left: last ? 1.5 : .65};
   const el = $('#ko'); el.textContent = last ? 'FINAL K.O.!' : 'K.O.!'; el.className = last ? 'final' : '';
   el.hidden = true; void el.offsetWidth; el.hidden = false; // restarts the pop-in
   shake = 1.6;
@@ -691,7 +753,7 @@ function knockOut(att, def) {
   sfx.ko(def);
   knockOutMoment(def, !sides[def.side].team.some(f => f.hp > 0));
   const side = sides[def.side];
-  if (side.team.some(f => f.hp > 0)) { side.nextAt = now() + 1.4; return; }
+  if (side.team.some(f => f.hp > 0)) { side.nextAt = now() + .8; return; }
   over = true;
   cancel(att); att.dash = null;
   play(att, 'victory', 1e9);
@@ -781,7 +843,7 @@ function resolve(f, move, from) {
     mesh.scale.setScalar(2.4);
     mesh.position.copy(f.pos).addScaledVector(f.dir, 4).setY(3.5);
     scene.add(mesh);
-    shots.push({mesh, from:f, move, vel: f.dir.clone().multiplyScalar(55), left: move.range});
+    shots.push({mesh, from:f, move, vel: f.dir.clone().multiplyScalar(105), left: move.range});
   } else if (move.kind === 'cone') {
     const dir = f.dir.clone(), from = f.pos.clone();
     for (let i = 0; i < 28; i++) later(i * .012, () => {
@@ -835,10 +897,10 @@ function useMove(f, i, aim) {
   const t = other(f);
   if (aim && aim.lengthSq() > .001) f.dir.copy(aim).setY(0).normalize(); else face(f, t);
   if (i > 0 && !(mode === 'Practice' && f.side === 0)) f.pp[i]--; // the main attack never runs out
-  f.cd[i] = now() + move.cd;
-  const len = animLength(f, move.anim);
+  f.cd[i] = now() + move.cd * (i ? SKILL_CD : AUTO_CD);
+  const clip = animLength(f, move.anim), len = clip / Math.max(1, clip * move.hit / LANDS[i ? move.kind : 'auto']);
   play(f, move.anim, len);
-  f.busyUntil = now() + len; f.swinging = i === 0;
+  f.busyUntil = now() + Math.min(len, len * move.hit + .12); f.swinging = i === 0;
   if (i > 0 && f.def.passive.key === 'fleet') f.fleetUntil = now() + len + 2;
   const token = f.pending = {};
   if (move.kind === 'dash') {
@@ -851,6 +913,7 @@ function useMove(f, i, aim) {
     if (shape) warn(f, shape, delay, token);
   }
   sfx.move(f, move, len);
+  if (i > 0 && f === me) { lit = {i, until: now() + .7}; showTag(move.name); }
   if (i > 0) note(`${f.def.name} used ${move.name}!`, f);
   later(delay, () => { if (f.pending === token && !over) resolve(f, move, at); });
   return true;
@@ -866,7 +929,7 @@ function newFighter(id, side) {
   root.add(body); scene.add(root);
   root.visible = false;
   const f = {def, model, root, skins, side, mixer: new THREE.AnimationMixer(body), pos: new THREE.Vector3(0, 0, side ? -22 : 22), dir: new THREE.Vector3(0, 0, side ? 1 : -1),
-    hp: def.hp, pp: def.moves.map(m => m.pp), cd: def.moves.map(() => 0), busyUntil:0, stunUntil:0, atkUntil:0, defUntil:0,
+    hp: def.hp, pp: def.moves.map(m => m.pp * PP_SCALE), cd: def.moves.map(() => 0), busyUntil:0, stunUntil:0, atkUntil:0, defUntil:0,
     invulnUntil:0, dodge:null, dodgeUntil:0, dodgeCd:0, flee:null, flash:0, comboUntil:0, fleetUntil:0, hitAt:0, nextThink: now() + 1.5, strafe: 0};
   play(f, 'idle', null);
   return f;
@@ -878,7 +941,7 @@ function clearBattle() {
   for (const e of effects) scene.remove(e.m);
   for (const t of floats) t.el.remove();
   while (markers.length) removeMarker(0);
-  koCam = null; slowLeft = 0; $('#ko').hidden = true; $('#log').replaceChildren();
+  koCam = null; slowLeft = 0; $('#ko').hidden = true; tagLeft = 0; $('#tag').hidden = $('#lock').hidden = true; $('#log').replaceChildren();
   sides = []; shots = []; effects.length = floats.length = timers.length = 0;
   me = foe = null; over = true; freeze = shake = 0; clickTarget = null; releaseStick(); endAim();
   for (const b of bubbles) b.visible = false;
@@ -902,7 +965,7 @@ function openMenu() {
   $('#menu').hidden = false;
   for (const id of ['#bars','#map','#top','#log','#stick','#pad','#banner']) $(id).hidden = true;
 }
-function setPaused(v) { paused = v; $('#pause').textContent = v ? 'Resume' : 'Pause'; }
+function setPaused(v) { paused = v; $('#pause').textContent = v ? 'Resume' : 'Pause'; $('#pause').classList.toggle('on', v); }
 
 function pressable(el, press, release) {
   el.addEventListener('pointerdown', e => { e.preventDefault(); el.setPointerCapture?.(e.pointerId); press(); });
@@ -926,7 +989,7 @@ function labels() {
     const bar = $('#bars').children[i];
     bar.querySelector('.pic').src = portraits[f.def.id];
     const name = bar.querySelector('.name');
-    name.innerHTML = `<em>${HANZI[f.def.type]}</em>${f.def.name}`;
+    name.innerHTML = `<em>${HANZI[f.def.type]} ${f.def.type}</em>${f.def.name}`;
     name.style.setProperty('--t', `color-mix(in srgb, ${COLORS[f.def.type]} 65%, #223)`);
   });
 }
@@ -944,7 +1007,7 @@ function buildPad() {
     };
     [1,2,3,4].forEach(i => {
       const b = document.createElement('button');
-      b.className = 'skill';
+      b.className = `skill s${i}`;
       b.dataset.key = 'YXBA'[i - 1]; b.dataset.kbd = i;
       pad.append(b);
       b.addEventListener('pointerdown', e => {
@@ -967,8 +1030,6 @@ function buildPad() {
     });
     [0,1].forEach(n => button('swap', () => useSwitch(0, +pad.children[4 + n].dataset.k)).dataset.key = ['ZL', 'ZR'][n]);
     [-1, 1].forEach((side, n) => Object.assign(button(n ? 'dodge right' : 'dodge', () => sidestep(side)).dataset, {key:'LR'[n], kbd:'QE'[n]}));
-    const place = (k, right, bottom) => Object.assign(pad.children[k].style, {right:`${right}px`, bottom:`${bottom}px`});
-    place(0, 160, 80); place(1, 80, 160); place(2, 80, 0); place(3, 0, 80); place(6, 162, 8); place(7, 0, 8);
   }
   const s = sides[0];
   s.team.map((f, k) => k).filter(k => k !== s.i).forEach((k, n) => {
@@ -1142,14 +1203,14 @@ function think(f) {
     if (mk.f.side === f.side || mk.rolled || mk.duration - mk.age > .3 || !inDanger(mk.shape, f.pos)) continue;
     mk.rolled = true;
     const sideways = new THREE.Vector3(-to.z, 0, to.x).multiplyScalar(Math.random() < .5 ? 1 : -1);
-    if (Math.random() < (hard ? .4 : .08) && dodge(f, sideways)) return still;
+    if (Math.random() < (hard ? .25 : .06) && dodge(f, sideways)) return still;
   }
   if (f.flee) {
     if (now() > f.flee.until) f.flee = null;
     else if (now() >= f.flee.from && !busy(f)) return f.flee.dir.clone();
   }
   if (now() >= f.nextThink && (!busy(f) || f.swinging) && t.hp > 0) {
-    f.nextThink = now() + (hard ? rand(.35, .8) : rand(1.1, 2.2));
+    f.nextThink = now() + (hard ? rand(.3, .65) : rand(.6, 1.3));
     const s = sides[f.side];
     const k = bestBench(f.side);
     if (k >= 0 && Math.random() < (hard ? .25 : .08)) {
@@ -1212,23 +1273,24 @@ function step(dt) {
         if (f.push.length() < 1) f.push = null;
       }
       if (move.lengthSq() > 0) {
-        clampField(f.pos.addScaledVector(move, f.def.speed * (now() < f.fleetUntil ? 1.35 : 1) * dt));
+        clampField(f.pos.addScaledVector(move, f.def.speed * RUN_SPEED * (now() < f.fleetUntil ? 1.35 : 1) * dt));
         f.dir.copy(move);
-        const gait = f.def.speed >= 20 ? 'run' : 'walk';
-        if (f.anim !== gait) play(f, gait, null);
+        if (f.anim !== 'run') play(f, 'run', null);
       } else {
         const finished = f.oneShot != null && now() - f.animStart >= f.oneShot;
         if (finished || (f.oneShot == null && f.anim !== 'idle')) play(f, 'idle', null);
         if (!busy(f) && other(f).hp > 0) {
           face(f, other(f));
           const close = gapVec(f, other(f)).length() <= f.def.moves[0].range;
-          if (close && (f === me || mode !== 'Practice') && useMove(f, 0) && f !== me && mode === 'Easy') f.cd[0] += 1.2; // auto attack
+          if (close && (f === me || mode !== 'Practice') && useMove(f, 0) && f !== me && mode === 'Easy') f.cd[0] += .6; // auto attack
         }
       }
     }
     if (f.hp > 0 && !over && f.def.passive.key === 'song' && now() - f.hitAt > 4) f.hp = Math.min(f.def.hp, f.hp + f.def.hp * .02 * dt);
     if (now() < f.stunUntil && Math.random() < dt * 20)
       puff(f.pos.clone().add(new THREE.Vector3(Math.cos(clock*7)*2.5, 8, Math.sin(clock*7)*2.5)), '#fff05a', .8, .3, .35);
+    if ((f.dash && now() >= f.dash.start) || f.dodge)
+      puff(f.pos.clone().add(new THREE.Vector3(rand(-1, 1), rand(1.5, 4.5), rand(-1, 1))), f.def.color, 2.6, .4, .22);
     f.mixer.update(dt);
     if (f.hp > 0 && (f.anim === 'walk' || f.anim === 'run')) { // two footfalls each stride
       const beat = Math.floor(f.action.time / f.action.getClip().duration * 2);
@@ -1315,13 +1377,14 @@ function hud() {
   };
   me.def.moves.slice(1).forEach((m, k) => {
     const i = k + 1, wait = me.cd[i] - now(), empty = me.pp[i] <= 0;
-    const pp = mode === 'Practice' ? '∞' : `${me.pp[i]}/${m.pp}`;
-    set(buttons[k], `${m.name.replace(' ', '\n')}\n${wait > 0 ? `${Math.ceil(wait)}s` : pp}`, empty ? 1 : wait / m.cd, empty || wait > 0);
+    set(buttons[k], `${m.name.replace(' ', '\n')}${wait > 0 ? `\n${Math.ceil(wait)}s` : ''}`, empty ? 1 : wait / (m.cd * SKILL_CD), empty || wait > 0);
+    buttons[k].dataset.icon = ICONS[m.kind];
+    buttons[k].classList.toggle('lit', aiming?.i === i || (lit.i === i && now() < lit.until));
   });
   drawMap();
   const s = sides[0], wait = s.switchAt - now();
   const roll = me.dodgeCd - now();
-  ['◀ Dodge', 'Dodge ▶'].forEach((text, n) => set(buttons[6 + n], roll > 0 ? `${text}\n${Math.ceil(roll)}s` : text, roll / DODGE_COOLDOWN, roll > 0));
+  ['◀\nDodge', '▶\nDodge'].forEach((text, n) => set(buttons[6 + n], roll > 0 ? `${text} ${Math.ceil(roll)}s` : text, roll / DODGE_COOLDOWN, roll > 0));
   for (const b of [buttons[4], buttons[5]]) {
     const p = s.team[+b.dataset.k], dead = p.hp <= 0;
     const combo = !dead && GENERATES[me.def.type] === p.def.type;
@@ -1332,7 +1395,7 @@ function hud() {
 
 function draw(dt) {
   if (me) {
-    const g = cameraGoal(), k = 1 - Math.exp(-4 * dt);
+    const g = cameraGoal(), k = 1 - Math.exp(-7 * dt);
     if (stageModel && (liftCheck -= dt) <= 0) { liftCheck = .15; liftGoal = liftNeeded(g.eye, me.pos); }
     lift += (liftGoal - lift) * k;
     g.eye.y += lift;
@@ -1384,6 +1447,7 @@ function draw(dt) {
   }
   hud();
   renderer.render(scene, camera);
+  pinToPets(dt);
 }
 const WHITE = new THREE.Color(1, 1, 1);
 const bubbles = [0, 1].map(() => {
@@ -1443,7 +1507,7 @@ function startState() {
 teamRow($('#pickMine'), chosen, startState);
 teamRow($('#pickFoe'), chosenFoe);
 for (const o of [
-  {text:'Practice', sub:'still target, endless PP', value:'Practice', color:'#3c6eaa'},
+  {text:'Practice', sub:'a target that stays put', value:'Practice', color:'#3c6eaa'},
   {text:'Easy AI', sub:'slow to react', value:'Easy', color:'#3c8c50'},
   {text:'Hard AI', sub:'quick, moves out of danger', value:'Hard', color:'#aa3c3c'}]) {
   const b = document.createElement('button');
@@ -1461,7 +1525,7 @@ function rivalTeam() {
 $('#start').onclick = () => startBattle([...chosen], rivalTeam());
 $('#back').onclick = openMenu;
 $('#pause').onclick = () => setPaused(!paused);
-$('#mute').onclick = () => { muted = !muted; $('#mute').textContent = muted ? 'Sound off' : 'Sound on'; };
+$('#mute').onclick = () => { muted = !muted; $('#mute').textContent = muted ? 'Sound off' : 'Sound on'; $('#mute').classList.toggle('on', muted); };
 $('#banner button').onclick = () => startBattle(...lineup);
 
 if (matchMedia('(pointer:fine)').matches) document.body.classList.add('kbd');
