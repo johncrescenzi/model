@@ -559,7 +559,7 @@ addEventListener('resize', () => { camera.aspect = innerWidth / innerHeight; cam
 // ---------------------------------------------------------------- stage
 // A round arena built from simple shapes: a stone ring wall with pillars, and inside it five wedges of floor
 // that meet in the middle, one per element, painted and animated by a shader.
-const STAGE_RADIUS = 43, FLOOR_R = 46, WALL_H = 6.5;
+const STAGE_RADIUS = 43, FLOOR_R = 46, WALL_H = 6.5, MID_R = 16, MID_H = .35;   // MID: the small neutral stone platform in the middle
 const TAU = Math.PI * 2, SPOKE0 = Math.PI / 2, WEDGE = TAU / 5;   // the first border points at +z; wedges go Water, Wood, Fire, Earth, Metal
 const WEDGES = ['Water', 'Wood', 'Fire', 'Earth', 'Metal'], ZONE_BONUS = 1.25, ZONE_DELAY = 10;
 let floorMat = null;
@@ -719,7 +719,7 @@ void main() {
     col += pow(max(0.0, sin(dot(p, vec2(.13, .09)) - t * 1.4)), 24.0) * .3;
   }
   // a soft shadow where the floor meets the wall
-  col *= mix(.55, 1.0, smoothstep(${FLOOR_R.toFixed(1)}, ${(FLOOR_R - 4).toFixed(1)}, r)) * .92;
+  col *= mix(.55, 1.0, smoothstep(${FLOOR_R.toFixed(1)}, ${(FLOOR_R - 4).toFixed(1)}, r)) * mix(.65, 1.0, smoothstep(${MID_R.toFixed(1)}, ${(MID_R + 1.5).toFixed(1)}, r)) * .92;
   // the zones sleep, a little grey and dim, until they wake 10 seconds in, then glow briefly
   float grey = dot(col, vec3(.3, .55, .15));
   col = mix(vec3(grey) * .8, col, .45 + .55 * min(power, 1.0)) + col * .35 * max(power - 1.0, 0.0);
@@ -738,6 +738,9 @@ function buildArena() {
   const floor = new THREE.Mesh(new THREE.CircleGeometry(FLOOR_R + .5, 160), floorMat);
   floor.rotation.x = -Math.PI / 2; floor.onBeforeRender = () => { floorMat.uniforms.time.value = performance.now() / 1000 % 600; };
   arena.add(floor);
+  // the small stone platform in the middle, where no element has power
+  const mid = new THREE.Mesh(new THREE.CylinderGeometry(MID_R, MID_R + .25, MID_H, 64), [stone(bricks(1, [18, 1], 40)), stone(hubPaving()), stone(null)]);
+  mid.position.y = MID_H / 2; arena.add(mid);
   // the ring wall: inner and outer faces, a walkway on top, and a low step along its foot
   const wallMat = stone(bricks(5, [34, 1]));
   const inner = new THREE.Mesh(new THREE.CylinderGeometry(FLOOR_R, FLOOR_R, WALL_H, 120, 1, true), stone(wallMat.map, {side: THREE.BackSide}));
@@ -778,10 +781,10 @@ function liftNeeded(eye, target) {
   }
   return 30;
 }
-// the floor is flat
-const groundAt = () => 0;
+// the floor is flat apart from the low platform in the middle
+const groundAt = (x, z) => MID_H * (1 - THREE.MathUtils.smoothstep(Math.hypot(x, z), MID_R - .3, MID_R + .4));
 // which element's wedge a point stands in
-function zoneAt(p) { return WEDGES[Math.floor(((Math.atan2(p.z, p.x) - SPOKE0) % TAU + TAU) % TAU / WEDGE) % 5]; }
+function zoneAt(p) { if (Math.hypot(p.x, p.z) < MID_R) return null; return WEDGES[Math.floor(((Math.atan2(p.z, p.x) - SPOKE0) % TAU + TAU) % TAU / WEDGE) % 5]; }
 const blocked = (x, z) => Math.hypot(x, z) > FLOOR_R - .5;
 
 // ---------------------------------------------------------------- effects
@@ -1336,7 +1339,7 @@ function newFighter(id, side) {
   body.traverse(o => { if (o.isMesh) { o.material = o.material.clone(); if (o.material.emissive) skins.push({m:o.material, base:o.material.emissive.clone()}); } });
   root.add(body); scene.add(root);
   root.visible = false;
-  const f = {def, model, root, skins, side, mixer: new THREE.AnimationMixer(body), pos: new THREE.Vector3(0, 0, side ? -22 : 22), dir: new THREE.Vector3(0, 0, side ? 1 : -1),
+  const f = {def, model, root, skins, side, mixer: new THREE.AnimationMixer(body), pos: new THREE.Vector3(0, 0, (side ? -1 : 1) * (MID_R - 2)), dir: new THREE.Vector3(0, 0, side ? 1 : -1),
     hp: def.hp, pp: def.moves.map(m => m.pp * PP_SCALE), cd: def.moves.map(() => 0), busyUntil:0, stunUntil:0, atkUntil:0, defUntil:0,
     invulnUntil:0, dodge:null, dodgeUntil:0, dodgeCd:0, flee:null, flash:0, comboUntil:0, fleetUntil:0, hitAt:0, nextThink: now() + 1.5, strafe: 0};
   play(f, 'idle', null);
