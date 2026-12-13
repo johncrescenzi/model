@@ -146,12 +146,37 @@
   #pad button.cooling{align-items:center;padding:0;font-size:22px;font-weight:500;background-size:auto,0 0,auto,auto}
   #pad button.s1{right:0;bottom:0;width:104px;height:104px;font-size:12px;padding-bottom:12px;border-width:2px;background-size:auto,40% 40%,auto,auto}
   #pad button.s1.cooling{font-size:34px;padding:0;background-size:auto,0 0,auto,auto}
+  /* attacks wear their pet's element; buffs stay neutral silver */
+  #pad button.skill{border-color:color-mix(in srgb,var(--c) 60%,white);
+    background:conic-gradient(rgba(6,10,20,.6) calc(var(--cool,0)*1turn),transparent 0),
+      radial-gradient(circle at 50% 32%,color-mix(in srgb,var(--c) 42%,transparent),transparent 68%),
+      linear-gradient(180deg,color-mix(in srgb,var(--c) 58%,#141420),color-mix(in srgb,var(--c) 26%,#0a0c14))}
+  #pad button.skill.buff{border-color:rgba(225,232,242,.8);
+    background:conic-gradient(rgba(6,10,20,.6) calc(var(--cool,0)*1turn),transparent 0),radial-gradient(circle at 50% 32%,rgba(255,255,255,.16),transparent 68%),linear-gradient(180deg,#3a4458,#171d2b)}
+  #pad button.skill.s1,#pad button.skill.cooling,#pad button.skill.s1.cooling{background-size:auto}
+  #pad button.skill:active,#pad button.skill.lit{border-color:#fff;background:radial-gradient(circle at 50% 35%,color-mix(in srgb,var(--c) 30%,white),var(--c) 75%);box-shadow:0 0 0 3px color-mix(in srgb,var(--c) 45%,transparent),0 3px 12px rgba(0,0,0,.3)}
+  #pad button .ic{position:absolute;inset:0;border-radius:50%;pointer-events:none;background:var(--icon) center/cover no-repeat;transition:opacity .2s,filter .2s}
+  #pad button .lbl{position:relative;font-weight:700;text-shadow:0 1px 2px #000,0 0 4px #000}
+  #pad button:not(.cooling) .lbl{display:none}   /* only the picture shows; the countdown appears while recharging */
+  #pad button.cooling .ic{opacity:.35;filter:grayscale(.85) brightness(.7)}
+  #pad button.skill.lit .ic,#pad button.skill:active .ic{filter:brightness(1.3)}
+  /* while cooling, a ring of the element colour fills up around the edge; it glows in the last quarter */
+  #pad button.skill::after{content:'';position:absolute;inset:-3px;border-radius:50%;pointer-events:none;opacity:0;
+    background:conic-gradient(color-mix(in srgb,var(--c) 65%,white) calc((1 - var(--cool,0))*1turn),rgba(255,255,255,.1) 0);
+    -webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 4px),#000 calc(100% - 3.5px));mask:radial-gradient(farthest-side,transparent calc(100% - 4px),#000 calc(100% - 3.5px))}
+  #pad button.skill.cooling::after{opacity:1}
+  #pad button.soon{box-shadow:0 0 12px 1px color-mix(in srgb,var(--c) 70%,transparent),0 3px 12px rgba(0,0,0,.3)}
+  #pad button.soon .lbl{color:color-mix(in srgb,var(--c) 40%,white)}
+  #pad button.ready{animation:ready .55s ease-out}
+  @keyframes ready{0%{transform:scale(1);box-shadow:0 0 0 0 rgba(255,255,255,.95),0 0 20px 6px color-mix(in srgb,var(--c) 80%,transparent);filter:brightness(1.6)}
+    35%{transform:scale(1.13)}100%{transform:scale(1);box-shadow:0 0 0 18px rgba(255,255,255,0),0 3px 12px rgba(0,0,0,.3);filter:none}}
   #pad button.s2{right:128px;bottom:70px}
   #pad button.s3{right:78px;bottom:124px}
   #pad button.s4{right:8px;bottom:136px}
   #pad button.swap{display:none}
   #pad button.dodge{width:48px;height:48px;bottom:0;right:178px;font-size:9px;padding-bottom:4px;border-color:rgba(200,236,255,.5);
-    background:conic-gradient(rgba(8,12,22,.66) calc(var(--cool,0)*1turn),transparent 0),var(--icon) center 32%/40% no-repeat,linear-gradient(180deg,rgba(44,60,84,.8),rgba(16,22,36,.8))}
+    background:#0c1220}
+  #pad button.dodge::after{content:'';position:absolute;inset:0;border-radius:50%;pointer-events:none;background:conic-gradient(rgba(6,10,20,.6) calc(var(--cool,0)*1turn),transparent 0)}
   #pad button.dodge.right{right:122px}
   #pad button.dodge.cooling{font-size:16px;padding:0}
 
@@ -167,14 +192,42 @@
   #stick{position:fixed;left:calc(18px + env(safe-area-inset-left));bottom:calc(20px + env(safe-area-inset-bottom));width:130px;height:130px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.08),rgba(14,24,40,.6));border:2px solid rgba(255,255,255,.4);touch-action:none;transform-origin:bottom left}
   #stick i{position:absolute;left:37px;top:37px;width:52px;height:52px;border-radius:50%;background:linear-gradient(180deg,#fff,#cfe4f2);pointer-events:none}
 
-  #banner{position:fixed;top:34%;left:0;right:0;text-align:center;padding:14px 0 18px;background:linear-gradient(90deg,transparent,rgba(12,30,52,.9) 25%,rgba(12,30,52,.9) 75%,transparent)}
-  #banner div{font-size:44px;font-weight:800;letter-spacing:3px;margin-bottom:8px}
-  #banner button{background:linear-gradient(90deg,#2bbf8a,#2f9fe0);border:0;border-radius:30px;font-size:18px;font-weight:700;padding:9px 34px}
-  body.controller #menu button.focus,body.controller #banner button{outline:3px solid #ffe36a;outline-offset:2px}
+  /* result and pause screens: a glass card over the blurred battle, like the menu */
+  #banner,#pausebox{position:fixed;inset:0;z-index:4;display:flex;align-items:center;justify-content:center;padding:16px;
+    background:radial-gradient(circle at 50% 40%,rgba(20,40,70,.35),rgba(4,8,16,.72));-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px);animation:fadein .3s}
+  .card{width:min(400px,100%);padding:22px 18px 18px;border-radius:24px;display:flex;flex-direction:column;align-items:center;gap:14px;
+    background:linear-gradient(180deg,rgba(30,42,66,.92),rgba(14,20,34,.95));border:1px solid rgba(255,255,255,.12);box-shadow:0 20px 60px rgba(0,0,0,.5);animation:cardin .5s cubic-bezier(.2,1.35,.4,1)}
+  .card .kicker{font-size:13px;font-weight:600;letter-spacing:2px;text-transform:uppercase;color:#9fb6cc}
+  .card .title{margin-top:-6px;font-size:48px;font-weight:900;letter-spacing:6px;line-height:1.05;background:linear-gradient(180deg,#fff 30%,#9fe4ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+  #banner.win .title{background-image:linear-gradient(180deg,#fff7cf 15%,#ffc53d 65%,#e0870f);filter:drop-shadow(0 0 18px rgba(255,190,60,.5))}
+  #banner.win .card{border-color:rgba(255,205,90,.5);box-shadow:0 0 0 1px rgba(255,205,90,.2),0 0 60px rgba(255,180,50,.18),0 20px 60px rgba(0,0,0,.5)}
+  #banner.lose .title{background-image:linear-gradient(180deg,#fff 15%,#ff9db0 65%,#c2385a)}
+  .teams{display:flex;align-items:center;gap:8px}
+  .side{display:flex;gap:5px}
+  .pet{position:relative;width:50px;height:50px;border-radius:50%;overflow:hidden;background:radial-gradient(circle at 50% 35%,color-mix(in srgb,var(--c) 45%,white),color-mix(in srgb,var(--c) 70%,black));border:2px solid rgba(190,235,255,.8)}
+  .side.theirs .pet{border-color:rgba(255,110,140,.85)}
+  .pet img{width:100%;height:100%;object-fit:contain}
+  .pet i{position:absolute;left:9px;right:9px;bottom:5px;height:4px;border-radius:2px;background:linear-gradient(90deg,#4fdc62 calc(var(--hp)*100%),rgba(0,0,0,.55) 0)}
+  .pet.out img{filter:grayscale(1) brightness(.45)}
+  .pet.out::after{content:'KO';position:absolute;inset:0;display:grid;place-items:center;font-size:13px;font-weight:900;text-shadow:0 0 4px #000}
+  .pet.out i{display:none}
+  .vs{font-size:12px;font-weight:900;color:#9fb6cc}
+  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:100%}
+  .stats div{display:flex;flex-direction:column;align-items:center;gap:1px;padding:9px 4px;border-radius:14px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.07)}
+  .stats b{font-size:20px;font-weight:800}
+  .stats span{font-size:11px;color:#9fb6cc}
+  .actions{display:flex;flex-direction:column;gap:8px;width:100%}
+  .actions button{height:48px;border-radius:16px;font-size:15px;font-weight:700;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16)}
+  .actions button.primary{height:54px;border:0;font-size:18px;font-weight:800;letter-spacing:3px;background:linear-gradient(90deg,#24c08a,#2b9fe6);box-shadow:0 8px 24px rgba(30,170,210,.35),inset 0 1px 0 rgba(255,255,255,.35)}
+  .actions button:active{transform:scale(.98)}
+  @keyframes cardin{from{opacity:0;transform:scale(.86) translateY(24px)}}
+  @keyframes fadein{from{opacity:0}}
+  @media (max-width:420px){.pet{width:42px;height:42px}.pet i{left:7px;right:7px;bottom:4px}.card .title{font-size:40px}.teams{gap:6px}.side{gap:4px}}
+  body.controller #menu button.focus,body.controller .actions button.primary{outline:3px solid #ffe36a;outline-offset:2px}
   #ko{position:fixed;left:0;right:0;top:24%;text-align:center;font-weight:900;font-style:italic;font-size:min(104px,22vw);color:#fff;-webkit-text-stroke:8px #1d5f8a;paint-order:stroke fill;text-shadow:0 8px 18px rgba(0,0,0,.6);pointer-events:none;animation:kopop .35s cubic-bezier(.2,1.8,.4,1)}
   #ko.final{-webkit-text-stroke-color:#b02a55}
   @keyframes kopop{from{transform:scale(3) rotate(-12deg);opacity:0}to{transform:scale(1) rotate(-4deg);opacity:1}}
-  #toast{position:fixed;left:50%;bottom:45%;transform:translateX(-50%);white-space:nowrap;pointer-events:none;background:var(--glass);border-radius:24px;padding:8px 20px}
+  #toast{position:fixed;left:50%;bottom:45%;transform:translateX(-50%);white-space:nowrap;pointer-events:none;font-size:14px;font-weight:600;padding:9px 20px;border-radius:24px;background:rgba(12,18,32,.82);border:1px solid rgba(255,255,255,.16);box-shadow:0 6px 20px rgba(0,0,0,.35);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
   .float{position:fixed;transform:translate(-50%,-50%);font-weight:800;text-shadow:0 0 3px #000,0 2px 6px rgba(0,0,0,.7);pointer-events:none;white-space:nowrap}
 
   /* phones: your card moves to the top, out of the way of the thumbs */
@@ -201,7 +254,7 @@
     .mine .team{display:none}
     #pad{right:6px;height:272px}
     #pad button.swap{display:flex;width:56px;height:56px;bottom:214px;padding-bottom:4px;
-      background:conic-gradient(rgba(8,12,22,.66) calc(var(--cool,0)*1turn),transparent 0),var(--img) center 28%/76% no-repeat,linear-gradient(165deg,#bfeeff,#3c9fd0)}
+      background:conic-gradient(rgba(8,12,22,.66) calc(var(--cool,0)*1turn),transparent 0),var(--img) center/cover no-repeat,#0c1220}
     #pad button.swap.s5{right:72px}#pad button.swap.s6{right:8px}
     #pad button.swap.cooling{font-size:18px;padding:0}
     #pad button.swap.combo{animation:none;color:#ffe36a;border-color:#ffe36a;box-shadow:0 0 0 3px rgba(255,214,51,.35),0 0 14px rgba(255,214,51,.6)}
@@ -221,7 +274,16 @@
 <div id="tag" hidden></div>
 <div id="stick" hidden><i></i></div>
 <div id="pad" hidden></div>
-<div id="banner" hidden><div></div><button>Rematch</button></div>
+<div id="banner" hidden><div class="card">
+  <small class="kicker"></small><div class="title"></div>
+  <div class="teams"><div class="side mine"></div><span class="vs">VS</span><div class="side theirs"></div></div>
+  <div class="stats"></div>
+  <div class="actions"><button class="primary" id="rematch">REMATCH</button><button id="toMenu">Change team</button></div>
+</div></div>
+<div id="pausebox" hidden><div class="card">
+  <small class="kicker">Battle on hold</small><div class="title">PAUSED</div>
+  <div class="actions"><button class="primary" id="resume">RESUME</button><button id="quit">Quit to menu</button></div>
+</div></div>
 <div id="toast" hidden></div>
 <div id="ko" hidden></div>
 <div id="menu">
@@ -557,214 +619,98 @@ const camera = new THREE.PerspectiveCamera(55, innerWidth / innerHeight, .5, 500
 addEventListener('resize', () => { camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); });
 
 // ---------------------------------------------------------------- stage
-// A round arena built from simple shapes: a stone ring wall with pillars, and inside it five wedges of floor
-// that meet in the middle, one per element, painted and animated by a shader.
-const STAGE_RADIUS = 43, FLOOR_R = 46, WALL_H = 6.5, MID_R = 16, MID_H = .35;   // MID: the small neutral stone platform in the middle
-const TAU = Math.PI * 2, SPOKE0 = Math.PI / 2, WEDGE = TAU / 5;   // the first border points at +z; wedges go Water, Wood, Fire, Earth, Metal
-const WEDGES = ['Water', 'Wood', 'Fire', 'Earth', 'Metal'], ZONE_BONUS = 1.25, ZONE_DELAY = 10;
-let floorMat = null;
+// An open grass field under the sky, with trees and rocks out in the distance and a glowing forcefield
+// that keeps the battle inside a circle.
+const STAGE_RADIUS = 43, FLOOR_R = 46, FIELD_H = 14, START_GAP = 14;
 let stageModel = null, lift = 0, liftGoal = 0, liftCheck = 0;
 const sight = new THREE.Raycaster();
-function paint(w, h, draw, repeat) {
-  const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h);
-  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4;
-  if (repeat) t.repeat.set(...repeat);
-  return t;
-}
-const stoneGrey = (lo = 46, hue = 215, sat = 7) => `hsl(${hue},${sat}%,${lo + Math.random() * 14}%)`;
-function speckle(g, w, h, n = 1500) {
-  for (let i = 0; i < n; i++) { g.fillStyle = `rgba(${Math.random() < .5 ? '0,0,0' : '255,255,255'},${Math.random() * .07})`; g.fillRect(Math.random() * w, Math.random() * h, 2 + Math.random() * 3, 2 + Math.random() * 3); }
-}
-function block(g, x, y, w, h, fill) {   // one stone: a lit top edge and a shadowed bottom
-  g.fillStyle = fill; g.fillRect(x, y, w, h);
-  g.fillStyle = 'rgba(255,255,255,.13)'; g.fillRect(x, y, w, 3);
-  g.fillStyle = 'rgba(0,0,0,.22)'; g.fillRect(x, y + h - 4, w, 4);
-}
-function bricks(rows, repeat, lo) {
-  return paint(512, 256, (g, w, h) => {
-    g.fillStyle = '#34373d'; g.fillRect(0, 0, w, h);
-    const rh = h / rows;
-    for (let r = 0; r < rows; r++) for (let x = -Math.random() * 60; x < w;) {
-      const bw = 70 + Math.random() * 60, fill = stoneGrey(lo);
-      for (const o of [-w, 0, w]) block(g, x + o + 3, r * rh + 3, bw - 6, rh - 6, fill);
-      x += bw;
-    }
-    speckle(g, w, h);
-  }, repeat);
-}
-function slabs(repeat) {
-  return paint(256, 512, (g, w, h) => {
-    g.fillStyle = '#34373d'; g.fillRect(0, 0, w, h);
-    for (let c = 0; c < 2; c++) for (let y = c * 40; y < h + 120;) {
-      const sh = 70 + Math.random() * 50, fill = stoneGrey(50, 40, 6);
-      for (const o of [-h, 0]) block(g, c * w / 2 + 4, y + o + 4, w / 2 - 8, sh - 8, fill);
-      y += sh;
-    }
-    speckle(g, w, h);
-  }, repeat);
-}
-function cobbles(repeat) {   // packed, rounded stones of different sizes and greys, lit from the top left
-  return paint(256, 512, (g, w, h) => {
-    g.fillStyle = '#2e3035'; g.fillRect(0, 0, w, h);
-    const rowH = 34;
-    for (let r = 0, y = 0; y < h; r++, y += rowH) for (let x = (r % 2) * 17 - 17; x < w + 17;) {
-      const cw = 28 + Math.random() * 14, ch = rowH - 4 - Math.random() * 5;
-      const cx = x + cw / 2, cy = y + rowH / 2 + (Math.random() - .5) * 4, l = 40 + Math.random() * 22, hue = 25 + Math.random() * 25, turn = (Math.random() - .5) * .3;
-      for (const ox of [-w, 0, w]) for (const oy of [-h, 0, h]) {
-        const px = cx + ox, py = cy + oy;
-        if (px < -40 || px > w + 40 || py < -40 || py > h + 40) continue;
-        const grad = g.createRadialGradient(px - cw * .18, py - ch * .22, 1, px, py, cw * .62);
-        grad.addColorStop(0, `hsl(${hue},8%,${l + 14}%)`); grad.addColorStop(.6, `hsl(${hue},7%,${l}%)`); grad.addColorStop(1, `hsl(${hue},7%,${l - 14}%)`);
-        g.fillStyle = grad; g.beginPath();
-        g.ellipse(px, py, cw / 2 - 2, ch / 2, turn, 0, TAU); g.fill();
-      }
-      x += cw + 1;
-    }
-    speckle(g, w, h, 900);
-  }, repeat);
-}
-const pathPaving = repeat => paint(256, 256, (g, w, h) => {   // the centre's stones, laid in rows across the path
-  g.fillStyle = '#34373d'; g.fillRect(0, 0, w, h); g.lineWidth = 5; g.strokeStyle = '#34373d';
-  const cols = 4, cw = w / cols;
-  for (let c = 0; c < cols; c++) for (let y = -Math.random() * 90, n = 0; y < h; n++) {
-    const sh = 80 + Math.random() * 40, fill = stoneGrey(50, 40, 7);
-    for (const o of [-h, 0, h]) { g.fillStyle = fill; g.fillRect(c * cw, y + o, cw, sh); g.strokeRect(c * cw, y + o, cw, sh); }
-    y += sh;
-  }
-  speckle(g, w, h);
-}, repeat);
-const hubPaving = () => paint(512, 512, (g, w) => {
-  const c = w / 2;
-  g.fillStyle = '#34373d'; g.fillRect(0, 0, w, w); g.lineWidth = 5; g.strokeStyle = '#34373d';
-  for (let r0 = 0, i = 0; r0 < c - 1; i++) {
-    const r1 = Math.min(c, r0 + (i ? 27 : 36)), n = i ? Math.round(TAU * (r0 + r1) / 2 / 46) : 1, off = Math.random();
-    for (let k = 0; k < n; k++) {
-      const a0 = (k + off) / n * TAU, a1 = (k + 1 + off) / n * TAU;
-      g.beginPath(); g.arc(c, c, r1, a0, a1); if (r0) g.arc(c, c, r0, a1, a0, true); else g.lineTo(c, c); g.closePath();
-      g.fillStyle = r1 >= c ? stoneGrey(40, 40, 6) : stoneGrey(50, 40, 7); g.fill(); g.stroke();
-    }
-    r0 = r1;
-  }
-  speckle(g, w, w);
-});
-const planks = () => paint(128, 128, (g, w, h) => {
-  for (let i = 0; i < 4; i++) { g.fillStyle = `hsl(25,45%,${20 + Math.random() * 8}%)`; g.fillRect(i * 32, 0, 32, h); g.fillStyle = 'rgba(0,0,0,.45)'; g.fillRect(i * 32, 0, 3, h); }
-  g.fillStyle = '#2b2d33'; g.fillRect(0, 24, w, 9); g.fillRect(0, 92, w, 9);
-  speckle(g, w, h, 300);
-});
-
-const FLOOR_VERT = `varying vec2 p; void main() { vec4 w = modelMatrix * vec4(position, 1.0); p = w.xz; gl_Position = projectionMatrix * viewMatrix * w; }`;
-const FLOOR_FRAG = `
-uniform float time, power;
-varying vec2 p;
-#define TAU 6.28318
+const SKY = '#a8d8f0';
+const SHADER_NOISE = `
 float hash(vec2 q) { return fract(sin(dot(q, vec2(127.1, 311.7))) * 43758.5453); }
 vec2 hash2(vec2 q) { return vec2(hash(q), hash(q + 19.7)); }
 float noise(vec2 q) { vec2 i = floor(q), f = fract(q); f = f * f * (3.0 - 2.0 * f);
   return mix(mix(hash(i), hash(i + vec2(1,0)), f.x), mix(hash(i + vec2(0,1)), hash(i + vec2(1,1)), f.x), f.y); }
 float fbm(vec2 q) { return noise(q) * .55 + noise(q * 2.1) * .3 + noise(q * 4.3) * .15; }
-// cells: x = distance to the nearest edge, y = a random number per cell, z = distance to the cell's centre
 vec3 cells(vec2 q) { vec2 i = floor(q), f = fract(q), best = vec2(0.0); float a = 8.0, b = 8.0;
   for (int y = -1; y <= 1; y++) for (int x = -1; x <= 1; x++) { vec2 g = vec2(x, y); float d = length(g + hash2(i + g) - f);
     if (d < a) { b = a; a = d; best = i + g; } else if (d < b) b = d; }
-  return vec3(b - a, hash(best), a); }
+  return vec3(b - a, hash(best), a); }`;
+const GRASS_VERT = `varying vec2 p; void main() { vec4 w = modelMatrix * vec4(position, 1.0); p = w.xz; gl_Position = projectionMatrix * viewMatrix * w; }`;
+const GRASS_FRAG = `
+uniform float time; uniform vec3 haze;
+varying vec2 p;
+${SHADER_NOISE}
 void main() {
   float r = length(p), t = time;
-  float rel = mod(atan(p.y, p.x) - ${SPOKE0.toFixed(5)}, TAU), w = floor(rel / (TAU / 5.0));
-  float mid = ${SPOKE0.toFixed(5)} + (w + .5) * TAU / 5.0;
-  vec3 col;
-  if (w < .5) {            // water: drifting caustics over deep blue, lily pads, foam at the edges
-    vec2 q = p * .16;
-    col = mix(vec3(.06,.3,.6), vec3(.2,.62,.88), fbm(q + vec2(t * .05, -t * .04)));
-    vec2 warp = vec2(fbm(q * .7 + t * .07), fbm(q * .7 - t * .06 + 5.0)) * 1.4;
-    vec3 a = cells(q * 1.1 + warp + vec2(t * .1, t * .06)), b = cells(q * 1.5 - warp + vec2(-t * .08, t * .1));
-    col += vec3(.6,.88,1.0) * (smoothstep(.1, .0, a.x) * .5 + smoothstep(.08, .0, b.x) * .35) * .45 * (.5 + fbm(q * 2.0 + t * .1));
-    vec3 pad = cells(p * .09 + vec2(sin(t * .3) * .02, 0.0));
-    float onPad = step(pad.y, .28) * smoothstep(.13, .11, pad.z) * step(.03, abs(fract(atan(p.y, p.x) * 9.0 + pad.y * 5.0) - .5));
-    col = mix(col, vec3(.25,.56,.2) * (.8 + .4 * noise(p * 2.0)), onPad);
-    col += vec3(.8,.95,1.0) * smoothstep(44.0, 45.8, r) * .22 * (.5 + .5 * noise(p * 1.4 + t * .8));
-  } else if (w < 1.5) {    // wood: swaying grass, worn patches, little flowers
-    float sway = sin(t * 1.6 + p.x * .25 + p.y * .15) * .35;
-    float blades = noise(vec2((p.x + sway) * 2.2, p.y * .6)) * .5 + noise(vec2(p.x * 4.1 + sway * 2.0, p.y * 1.3 + 3.0)) * .5;
-    col = mix(vec3(.17,.42,.1), vec3(.47,.74,.22), blades * .7 + fbm(p * .08) * .5);
-    col = mix(col, vec3(.45,.38,.2), smoothstep(.6, .75, fbm(p * .06 + 7.0)) * .6);
-    vec3 f = cells(p * .35);
-    float bloom = step(f.y, .07);
-    col = mix(col, mix(vec3(1.0,.55,.75), vec3(1.0,.9,.9), f.y * 10.0), bloom * smoothstep(.24, .16, f.z));
-    col = mix(col, vec3(1.0,.85,.3), bloom * smoothstep(.08, .04, f.z));
-  } else if (w < 2.5) {    // fire: dark rock split by glowing lava that pulses and flows
-    vec3 v = cells(p * .22);
-    float pulse = .65 + .35 * sin(t * 2.2 + v.y * TAU), flow = fbm(p * .12 - vec2(t * .15, t * .08));
-    vec3 rock = vec3(.17,.08,.07) * (.7 + .6 * fbm(p * .5)) * (.75 + .5 * smoothstep(.0, .5, v.x));
-    col = mix(rock, mix(vec3(.95,.25,.04), vec3(1.0,.82,.32), flow * pulse) * 1.15, smoothstep(.16, .02, v.x) * (.6 + .4 * pulse));
-    col += vec3(.5,.1,.0) * smoothstep(.32, .0, v.x) * .25 * pulse;
-  } else if (w < 3.5) {    // earth: rounded golden cobbles with drifting dust
-    vec3 v = cells(p * .32);
-    vec3 stone = mix(vec3(.7,.48,.17), vec3(.95,.74,.32), v.y) * (.85 + .3 * fbm(p * .9)) * (.8 + .35 * smoothstep(.0, .45, v.x));
-    col = mix(vec3(.3,.19,.08), stone, smoothstep(.04, .14, v.x));
-    col += vec3(1.0,.85,.5) * smoothstep(.72, .95, fbm(p * .1 + vec2(t * .1, 0.0))) * .1;
-  } else {                 // metal: riveted steel and gold plates, a round shield, and a sheen that sweeps across
-    vec2 dir = vec2(cos(mid), sin(mid)), q = vec2(dot(p, dir), dot(p, vec2(-dir.y, dir.x)));
-    vec2 size = vec2(5.0, 4.0), cellId = floor(q / size), f = fract(q / size);
-    vec3 plate = hash(cellId) < .45 ? vec3(.6,.62,.67) : vec3(.86,.66,.26);
-    plate *= .85 + .2 * noise(q * .6) - .1 * (f.y - .5);
-    vec2 inSide = min(f, 1.0 - f) * size;
-    col = plate * mix(.45, 1.0, smoothstep(.05, .3, min(inSide.x, inSide.y)));
-    col += smoothstep(.2, .1, length(inSide - .45)) * .3;
-    vec2 c = dir * 28.5; float d = length(p - c);
-    col = mix(col, vec3(.55,.58,.64) * (.8 + .3 * noise(p * 1.5)), smoothstep(5.6, 5.4, d));
-    col = mix(col, vec3(.92,.7,.28), smoothstep(5.6, 5.4, d) * smoothstep(4.0, 4.2, d));
-    col = mix(col, vec3(.95,.72,.25) * (1.25 - d / 2.5 * .6), smoothstep(2.5, 2.3, d));
-    col += smoothstep(2.5, 2.3, d) * smoothstep(1.1, .2, length(p - c - vec2(-.7, .7))) * .4;
-    col += pow(max(0.0, sin(dot(p, vec2(.13, .09)) - t * 1.4)), 24.0) * .3;
-  }
-  // a soft shadow where the floor meets the wall
-  col *= mix(.55, 1.0, smoothstep(${FLOOR_R.toFixed(1)}, ${(FLOOR_R - 4).toFixed(1)}, r)) * mix(.65, 1.0, smoothstep(${MID_R.toFixed(1)}, ${(MID_R + 1.5).toFixed(1)}, r)) * .92;
-  // the zones sleep, a little grey and dim, until they wake 10 seconds in, then glow briefly
-  float grey = dot(col, vec3(.3, .55, .15));
-  col = mix(vec3(grey) * .8, col, .45 + .55 * min(power, 1.0)) + col * .35 * max(power - 1.0, 0.0);
+  float sway = sin(t * 1.6 + p.x * .25 + p.y * .15) * .35;
+  vec3 tuft = cells(p * .9 + vec2(sway * .3, 0.0));                                       // clumps of grass, darker between them
+  float blades = noise(p * 2.4 + sway) * .45 + noise(p * 5.1 + 3.0 + sway * 1.5) * .3 + smoothstep(.0, .35, tuft.x) * .35;
+  vec3 col = mix(vec3(.2,.45,.12), vec3(.5,.76,.25), blades * .6 + fbm(p * .05) * .45);
+  col = mix(col, vec3(.33,.5,.15), smoothstep(.55, .8, fbm(p * .02 + 3.0)) * .5);   // big darker patches
+  col = mix(col, vec3(.6,.72,.3), smoothstep(.65, .85, fbm(p * .03 + 9.0)) * .35);  // sunny patches
+  vec3 f = cells(p * .3);
+  float bloom = step(f.y, .035) * smoothstep(.22, .15, f.z);
+  vec3 petal = f.y < .012 ? vec3(1.0,.95,.95) : f.y < .024 ? vec3(1.0,.6,.78) : vec3(1.0,.88,.35);
+  col = mix(col, petal, bloom);
+  col = mix(col, vec3(1.0,.85,.3), step(f.y, .035) * smoothstep(.07, .04, f.z));
+  col += vec3(.25,.6,.8) * smoothstep(3.5, 0.0, abs(r - ${FLOOR_R.toFixed(1)})) * .25;     // the forcefield lights the grass at its foot
+  col = mix(col * .95, haze, smoothstep(70.0, 260.0, r));                                 // fades into the distance
   gl_FragColor = vec4(col, 1.0);
+}`;
+const FIELD_VERT = `varying vec2 vUv; varying vec3 vN, vView;
+void main() { vUv = uv; vN = normalize(normalMatrix * normal); vec4 mv = modelViewMatrix * vec4(position, 1.0); vView = normalize(-mv.xyz); gl_Position = projectionMatrix * mv; }`;
+const FIELD_FRAG = `
+uniform float time;
+varying vec2 vUv; varying vec3 vN, vView;
+${SHADER_NOISE}
+const vec2 S = vec2(1.0, 1.7320508);
+vec4 hexCell(vec2 q) { vec4 c = floor(vec4(q, q - vec2(.5, 1.0)) / S.xyxy) + .5; vec4 h = vec4(q - c.xy * S, q - (c.zw + .5) * S);
+  return dot(h.xy, h.xy) < dot(h.zw, h.zw) ? vec4(h.xy, c.xy) : vec4(h.zw, c.zw + .5); }
+void main() {
+  vec2 q = vec2(vUv.x * ${(2 * Math.PI * FLOOR_R / 2.6).toFixed(1)}, vUv.y * ${(FIELD_H / 2.6).toFixed(2)});
+  vec4 h = hexCell(q); vec2 a = abs(h.xy);
+  float edge = smoothstep(.40, .49, max(dot(a, S * .5), a.x));
+  float flick = smoothstep(.93, 1.0, sin(time * 1.7 + hash(h.zw) * 40.0));               // the odd cell lights up
+  float wave = smoothstep(.75, 1.0, sin(vUv.y * 9.0 - time * 2.2 + vUv.x * 30.0));        // shimmer running up the wall
+  float rim = pow(1.0 - abs(dot(normalize(vN), normalize(vView))), 2.0);
+  float foot = smoothstep(.25, .0, vUv.y), fade = 1.0 - smoothstep(.45, 1.0, vUv.y);
+  float alpha = (.05 + edge * .3 + flick * .25 + wave * .12 + rim * .3 + foot * .5) * fade;
+  gl_FragColor = vec4(mix(vec3(.35,.8,1.0), vec3(.85,.97,1.0), edge * .5 + foot * .5) * alpha, alpha);
 }`;
 
 function buildArena() {
   const arena = new THREE.Group();
-  const stone = (map, extra) => new THREE.MeshStandardMaterial({map, roughness: .95, color: '#a9adb6', ...extra});
-  const place = (mesh, theta, radius, y) => { mesh.position.set(Math.cos(theta) * radius, y, Math.sin(theta) * radius); mesh.rotation.y = -theta; arena.add(mesh); return mesh; };
-  // the world outside the wall
-  const outside = new THREE.Mesh(new THREE.CircleGeometry(400, 48), new THREE.MeshStandardMaterial({color: '#1c2131', roughness: 1}));
-  outside.rotation.x = -Math.PI / 2; outside.position.y = -.05; arena.add(outside);
-  // the five element floors, one mesh and one shader
-  floorMat = new THREE.ShaderMaterial({uniforms: {time: {value: 0}, power: {value: 1}}, vertexShader: FLOOR_VERT, fragmentShader: FLOOR_FRAG});
-  const floor = new THREE.Mesh(new THREE.CircleGeometry(FLOOR_R + .5, 160), floorMat);
-  floor.rotation.x = -Math.PI / 2; floor.onBeforeRender = () => { floorMat.uniforms.time.value = performance.now() / 1000 % 600; };
-  arena.add(floor);
-  // the small stone platform in the middle, where no element has power
-  const mid = new THREE.Mesh(new THREE.CylinderGeometry(MID_R, MID_R + .25, MID_H, 64), [stone(bricks(1, [18, 1], 40)), stone(hubPaving()), stone(null)]);
-  mid.position.y = MID_H / 2; arena.add(mid);
-  // the ring wall: inner and outer faces, a walkway on top, and a low step along its foot
-  const wallMat = stone(bricks(5, [34, 1]));
-  const inner = new THREE.Mesh(new THREE.CylinderGeometry(FLOOR_R, FLOOR_R, WALL_H, 120, 1, true), stone(wallMat.map, {side: THREE.BackSide}));
-  const outer = new THREE.Mesh(new THREE.CylinderGeometry(FLOOR_R + 4, FLOOR_R + 4.4, WALL_H, 120, 1, true), wallMat);
-  inner.position.y = outer.position.y = WALL_H / 2; arena.add(inner, outer);
-  const top = new THREE.Mesh(new THREE.RingGeometry(FLOOR_R, FLOOR_R + 4, 120, 1), stone(slabs([14, 7])));
-  top.rotation.x = -Math.PI / 2; top.position.y = WALL_H; arena.add(top);
-  const stepMat = stone(bricks(1, [40, 1], 38), {side: THREE.BackSide});
-  const step = new THREE.Mesh(new THREE.CylinderGeometry(FLOOR_R - .7, FLOOR_R - .7, .6, 120, 1, true), stepMat);
-  step.position.y = .3; arena.add(step);
-  const stepTop = new THREE.Mesh(new THREE.RingGeometry(FLOOR_R - .7, FLOOR_R, 120, 1), stone(null, {color: '#6d7179'}));
-  stepTop.rotation.x = -Math.PI / 2; stepTop.position.y = .6; arena.add(stepTop);
-  // pillars every 24 degrees (one at the end of each spoke) with caps, and battlements between them
-  const pillarMat = stone(bricks(6, [1, 1.3])), capMat = stone(null, {color: '#80848c'});
-  const pillars = new THREE.InstancedMesh(new THREE.BoxGeometry(5.6, WALL_H + 1.6, 2.6), pillarMat, 15);
-  const caps = new THREE.InstancedMesh(new THREE.BoxGeometry(6.2, .5, 3.2), capMat, 15);
-  const battlements = new THREE.InstancedMesh(new THREE.BoxGeometry(4.2, 1.1, 2), pillarMat, 60);
-  const m = new THREE.Object3D();
-  const put = (list, i, theta, radius, y) => { m.position.set(Math.cos(theta) * radius, y, Math.sin(theta) * radius); m.rotation.set(0, -theta, 0); m.updateMatrix(); list.setMatrixAt(i, m.matrix); };
-  for (let i = 0; i < 15; i++) { const a = SPOKE0 + i * TAU / 15; put(pillars, i, a, FLOOR_R + 2, (WALL_H + 1.6) / 2); put(caps, i, a, FLOOR_R + 2, WALL_H + 1.85); }
-  let n = 0;
-  for (let i = 0; i < 75; i++) { if (i % 5 === 0) continue; put(battlements, n++, SPOKE0 + i * TAU / 75, FLOOR_R + 2, WALL_H + .55); }
-  battlements.count = n;
-  arena.add(pillars, caps, battlements);
+  scene.background = new THREE.Color(SKY);
+  scene.fog = new THREE.Fog(SKY, 110, 300);
+  // the grass, out to the horizon
+  const grassMat = new THREE.ShaderMaterial({uniforms: {time: {value: 0}, haze: {value: new THREE.Color(SKY)}}, vertexShader: GRASS_VERT, fragmentShader: GRASS_FRAG});
+  const grass = new THREE.Mesh(new THREE.CircleGeometry(420, 96), grassMat);
+  grass.rotation.x = -Math.PI / 2; grass.onBeforeRender = () => { grassMat.uniforms.time.value = performance.now() / 1000 % 600; };
+  arena.add(grass);
+  // the forcefield: a glowing wall of hexagons that fades out above
+  const fieldMat = new THREE.ShaderMaterial({uniforms: {time: {value: 0}}, vertexShader: FIELD_VERT, fragmentShader: FIELD_FRAG,
+    transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending});
+  const field = new THREE.Mesh(new THREE.CylinderGeometry(FLOOR_R, FLOOR_R, FIELD_H, 128, 1, true), fieldMat);
+  field.position.y = FIELD_H / 2; field.raycast = () => {}; field.renderOrder = 2;
+  field.onBeforeRender = () => { fieldMat.uniforms.time.value = performance.now() / 1000 % 600; };
+  arena.add(field);
+  // trees and rocks scattered outside, never inside the field
+  const m = new THREE.Object3D(), spot = (min, max) => { const a = Math.random() * Math.PI * 2, r = min + Math.random() * (max - min); return [Math.cos(a) * r, Math.sin(a) * r]; };
+  const trunks = new THREE.InstancedMesh(new THREE.CylinderGeometry(.5, .8, 5, 7), new THREE.MeshStandardMaterial({color: '#6b4a2e', roughness: 1}), 70);
+  const crowns = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(4, 0), new THREE.MeshStandardMaterial({color: '#3f8a3a', roughness: .9, flatShading: true}), 70);
+  const shade = new THREE.Color();
+  for (let i = 0; i < 70; i++) {
+    const [x, z] = spot(82, 210), k = .8 + Math.random() * .8;
+    m.position.set(x, 2.5 * k, z); m.rotation.set(0, Math.random() * 6, 0); m.scale.setScalar(k); m.updateMatrix(); trunks.setMatrixAt(i, m.matrix);
+    m.position.set(x, 7 * k, z); m.scale.set(k, k * (1 + Math.random() * .5), k); m.updateMatrix(); crowns.setMatrixAt(i, m.matrix);
+    crowns.setColorAt(i, shade.setHSL(.29 + Math.random() * .06, .45, .3 + Math.random() * .12));
+  }
+  const rocks = new THREE.InstancedMesh(new THREE.DodecahedronGeometry(1.6, 0), new THREE.MeshStandardMaterial({color: '#8d939c', roughness: 1, flatShading: true}), 30);
+  for (let i = 0; i < 30; i++) {
+    const [x, z] = spot(80, 170), k = .5 + Math.random() * 1.4;
+    m.position.set(x, .5 * k, z); m.rotation.set(Math.random() * 6, Math.random() * 6, 0); m.scale.set(k * 1.3, k * .7, k); m.updateMatrix(); rocks.setMatrixAt(i, m.matrix);
+  }
+  arena.add(trunks, crowns, rocks);
   return arena;
 }
 async function loadStage() {
@@ -781,17 +727,12 @@ function liftNeeded(eye, target) {
   }
   return 30;
 }
-// the floor is flat apart from the low platform in the middle
-const groundAt = (x, z) => MID_H * (1 - THREE.MathUtils.smoothstep(Math.hypot(x, z), MID_R - .3, MID_R + .4));
-// which element's wedge a point stands in
-function zoneAt(p) { if (Math.hypot(p.x, p.z) < MID_R) return null; return WEDGES[Math.floor(((Math.atan2(p.z, p.x) - SPOKE0) % TAU + TAU) % TAU / WEDGE) % 5]; }
+// the field is flat
+const groundAt = () => 0;
 const blocked = (x, z) => Math.hypot(x, z) > FLOOR_R - .5;
 
 // ---------------------------------------------------------------- effects
-let clock = 0, paused = false, freeze = 0, shake = 0, battleAt = 0, zonesAwake = false;
-// after the first 10 seconds, a pet standing in its own element's wedge deals 25% more damage
-const zonesOn = () => zonesAwake && !over;
-const powered = f => zonesOn() && f.hp > 0 && zoneAt(f.pos) === f.def.type;
+let clock = 0, paused = false, freeze = 0, shake = 0;
 const timers = [], effects = [], floats = [], markers = [];
 const later = (s, fn) => timers.push({at: clock + s, fn});
 const ball = new THREE.SphereGeometry(.5, 12, 8);
@@ -1036,6 +977,8 @@ const ICONS = Object.fromEntries(Object.entries({
   left: "<path d='M22 8L5 24L22 40V30Q36 27 45 36Q42 18 22 18Z'/>",
   right: "<path d='M26 8L43 24L26 40V30Q12 27 3 36Q6 18 26 18Z'/>",
 }).map(([kind, body]) => [kind, svgIcon(body)]));
+// painted round icons for each move and the two dodges, in icons/ (named after the move)
+const iconOf = name => `url("icons/${name.toLowerCase().replace(/ /g, '-')}.jpg")`;
 let lit = {i:0, until:0}, tagLeft = 0;
 function showTag(text) { const el = $('#tag'); el.textContent = text; el.hidden = true; void el.offsetWidth; el.hidden = false; tagLeft = .9; }
 // things that stick to a pet: the rival's name plate and target marks, and the name of your move
@@ -1118,7 +1061,6 @@ function damage(att, def, move) {
   let n = move.power * (adv > 0 ? 1.5 : adv < 0 ? .67 : 1) * rand(.9, 1.1);
   if (now() < att.atkUntil) n *= 1.4;
   if (now() < att.comboUntil) n *= COMBO_BONUS;
-  if (powered(att)) n *= ZONE_BONUS;
   if (att.def.passive.key === 'rage' && att.hp < att.def.hp * .4) n *= 1.25;
   if (def.def.passive.key === 'shell') n *= .85;
   def.hitAt = now();
@@ -1173,8 +1115,7 @@ function knockOut(att, def) {
   over = true;
   cancel(att); att.dash = null;
   play(att, 'victory', 1e9);
-  $('#banner div').textContent = att.side === 0 ? 'You win!' : 'You lose';
-  later(1, () => { $('#banner').hidden = false; (att.side === 0 ? sfx.win : sfx.lose)(); sfx.call(att, 'cry', 1.1); });
+  later(1, () => { showResult(att.side === 0); (att.side === 0 ? sfx.win : sfx.lose)(); sfx.call(att, 'cry', 1.1); });
 }
 
 // ---------------------------------------------------------------- switching
@@ -1331,15 +1272,21 @@ function useMove(f, i, aim) {
 }
 
 // ---------------------------------------------------------------- battle setup
+// a soft shadow under each pet, so it sits on the ground
+const BLOB = new THREE.CircleGeometry(3.2, 32).rotateX(-Math.PI / 2).translate(0, .06, 0);
+const BLOB_MAT = new THREE.MeshBasicMaterial({transparent: true, depthWrite: false, opacity: .5, map: (() => {
+  const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'), r = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+  r.addColorStop(0, 'rgba(0,20,0,1)'); r.addColorStop(.55, 'rgba(0,20,0,.55)'); r.addColorStop(1, 'rgba(0,20,0,0)'); g.fillStyle = r; g.fillRect(0, 0, 64, 64);
+  return new THREE.CanvasTexture(c); })()});
 function newFighter(id, side) {
   const def = BY_ID[id], model = models[id];
   const root = new THREE.Group(), body = clone(model.scene), skins = [];
   body.scale.multiplyScalar(SCALE);
   body.position.y -= model.floor * SCALE;
   body.traverse(o => { if (o.isMesh) { o.material = o.material.clone(); if (o.material.emissive) skins.push({m:o.material, base:o.material.emissive.clone()}); } });
-  root.add(body); scene.add(root);
+  root.add(body, new THREE.Mesh(BLOB, BLOB_MAT)); scene.add(root);
   root.visible = false;
-  const f = {def, model, root, skins, side, mixer: new THREE.AnimationMixer(body), pos: new THREE.Vector3(0, 0, (side ? -1 : 1) * (MID_R - 2)), dir: new THREE.Vector3(0, 0, side ? 1 : -1),
+  const f = {def, model, root, skins, side, mixer: new THREE.AnimationMixer(body), pos: new THREE.Vector3(0, 0, (side ? -1 : 1) * START_GAP), dir: new THREE.Vector3(0, 0, side ? 1 : -1),
     hp: def.hp, pp: def.moves.map(m => m.pp * PP_SCALE), cd: def.moves.map(() => 0), busyUntil:0, stunUntil:0, atkUntil:0, defUntil:0,
     invulnUntil:0, dodge:null, dodgeUntil:0, dodgeCd:0, flee:null, flash:0, comboUntil:0, fleetUntil:0, hitAt:0, nextThink: now() + 1.5, strafe: 0};
   play(f, 'idle', null);
@@ -1358,14 +1305,26 @@ function clearBattle() {
   for (const b of bubbles) b.visible = false;
 }
 
+// the result card: who won, both teams with what health they kept, and a few numbers
+function showResult(win) {
+  const b = $('#banner'), t = Math.round(now() - matchStart);
+  b.className = win ? 'win' : 'lose';
+  b.querySelector('.kicker').textContent = win ? 'You win!' : 'You lose';
+  b.querySelector('.title').textContent = win ? 'VICTORY' : 'DEFEAT';
+  const row = s => s.team.map(f => `<div class="pet${f.hp <= 0 ? ' out' : ''}" style="--c:${f.def.color}"><img src="${portraits[f.def.id] || ''}" alt="${f.def.name}"><i style="--hp:${Math.max(0, f.hp / f.def.hp)}"></i></div>`).join('');
+  b.querySelector('.side.mine').innerHTML = row(sides[0]); b.querySelector('.side.theirs').innerHTML = row(sides[1]);
+  const kos = sides[1].team.filter(f => f.hp <= 0).length, left = sides[0].team.filter(f => f.hp > 0).length;
+  b.querySelector('.stats').innerHTML = [[`${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`, 'Time'], [kos, 'Knock outs'], [left, 'Pets left']].map(([v, k]) => `<div><b>${v}</b><span>${k}</span></div>`).join('');
+  b.hidden = false;
+}
+let matchStart = 0;
 function startBattle(mine, theirs) {
   clearBattle();
   lineup = [mine, theirs];
   sides = [mine, theirs].map((ids, side) => ({team: ids.map(id => newFighter(id, side)), i:0, switchAt:0, nextAt:0}));
   me = sides[0].team[0]; foe = sides[1].team[0];
   me.root.visible = foe.root.visible = true;
-  over = false; setPaused(false);
-  battleAt = now(); zonesAwake = false; if (floorMat) floorMat.uniforms.power.value = 0;
+  over = false; setPaused(false); matchStart = now();
   $('#log').replaceChildren(); note(`${foe.def.name} wants to battle!`, foe);
   teamButtons(); buildPad(); labels();
   $('#menu').hidden = true; $('#banner').hidden = true;
@@ -1374,11 +1333,10 @@ function startBattle(mine, theirs) {
 }
 function openMenu() {
   clearBattle();
-  if (floorMat) floorMat.uniforms.power.value = 1;
   $('#menu').hidden = false;
-  for (const id of ['#bars','#map','#top','#log','#stick','#pad','#banner']) $(id).hidden = true;
+  for (const id of ['#bars','#map','#top','#log','#stick','#pad','#banner','#pausebox']) $(id).hidden = true;
 }
-function setPaused(v) { paused = v; $('#pause').textContent = v ? 'Resume' : 'Pause'; $('#pause').classList.toggle('on', v); }
+function setPaused(v) { paused = v; $('#pause').textContent = v ? 'Resume' : 'Pause'; $('#pause').classList.toggle('on', v); $('#pausebox').hidden = !v || over || !$('#menu').hidden; }
 
 function pressable(el, press, release) {
   el.addEventListener('pointerdown', e => { e.preventDefault(); el.setPointerCapture?.(e.pointerId); press(); });
@@ -1421,6 +1379,7 @@ function buildPad() {
     [1,2,3,4].forEach(i => {
       const b = document.createElement('button');
       b.className = `skill s${i}`;
+      b.innerHTML = '<i class="ic"></i><span class="lbl"></span>';
       b.dataset.key = 'YXBA'[i - 1]; b.dataset.kbd = i;
       pad.append(b);
       b.addEventListener('pointerdown', e => {
@@ -1442,7 +1401,7 @@ function buildPad() {
       b.addEventListener('pointercancel', endAim);
     });
     [0,1].forEach(n => button(`swap s${5 + n}`, () => useSwitch(0, +pad.children[4 + n].dataset.k)).dataset.key = ['ZL', 'ZR'][n]);
-    [-1, 1].forEach((side, n) => Object.assign(button(n ? 'dodge right' : 'dodge', () => sidestep(side)).dataset, {key:'LR'[n], kbd:'QE'[n]}));
+    [-1, 1].forEach((side, n) => { const b = button(n ? 'dodge right' : 'dodge', () => sidestep(side)); Object.assign(b.dataset, {key:'LR'[n], kbd:'QE'[n]}); b.innerHTML = '<i class="ic"></i><span class="lbl"></span>'; b.style.setProperty('--icon', iconOf(n ? 'dodge right' : 'dodge left')); b.setAttribute('aria-label', n ? 'Dodge right' : 'Dodge left'); });
   }
   const s = sides[0];
   s.team.map((f, k) => k).filter(k => k !== s.i).forEach((k, n) => {
@@ -1575,7 +1534,7 @@ function pollController() {
     if (pressed(1)) { if (!focused) setFocus($('#start')); else focused.click(); }
     if (pressed(9) && !$('#start').disabled) $('#start').click();
   } else if (over) {
-    if ((pressed(1) || pressed(9)) && !$('#banner').hidden) $('#banner button').click();
+    if ((pressed(1) || pressed(9)) && !$('#banner').hidden) $('#rematch').click();
     if (pressed(8)) openMenu();
   } else {
     if (pressed(9)) setPaused(!paused);
@@ -1659,11 +1618,6 @@ function step(dt) {
   clock += dt;
   for (let i = timers.length - 1; i >= 0; i--) if (timers[i] && timers[i].at <= clock) timers.splice(i, 1)[0].fn();
 
-  if (!over && sides.length && floorMat) { // the element zones wake 10 seconds in: a bright flash that settles
-    const since = now() - battleAt - ZONE_DELAY;
-    if (since >= 0 && !zonesAwake) { zonesAwake = true; note('The element zones awaken! Fight in yours for 25% more damage', me); sfx.combo?.(); }
-    floorMat.uniforms.power.value = since < 0 ? 0 : since < .4 ? since / .4 * 2 : Math.max(1, 2 - (since - .4) / .8);
-  }
   sides.forEach((s, side) => {
     if (!over && s.nextAt && now() >= s.nextAt) { const k = bestBench(side); s.switchAt = now() + 1; if (k >= 0) bringIn(side, k); }
   });
@@ -1705,9 +1659,6 @@ function step(dt) {
       }
     }
     if (f.hp > 0 && !over && f.def.passive.key === 'song' && now() - f.hitAt > 4) f.hp = Math.min(f.def.hp, f.hp + f.def.hp * .02 * dt);
-    if (powered(f) && Math.random() < dt * 10) // standing in its element: sparks of it rise around the pet
-      mote(f.def.type, f.pos.clone().add(new THREE.Vector3(rand(-2.5, 2.5), .5, rand(-2.5, 2.5))), new THREE.Vector3(rand(-1, 1), rand(5, 8), rand(-1, 1)), {life: .7, size: rand(.8, 1.4)});
-    if (f === me && !over) { const on = powered(f); if (on !== f.wasPowered) { f.wasPowered = on; if (on) toast(`${HANZI[f.def.type]} In your element: 25% more damage`); } }
     if (now() < f.stunUntil && Math.random() < dt * 20)
       puff(f.pos.clone().add(new THREE.Vector3(Math.cos(clock*7)*2.5, 8, Math.sin(clock*7)*2.5)), '#fff05a', .8, .3, .35);
     if (f.dash && now() >= f.dash.start) // a charge tears along wrapped in its element
@@ -1772,9 +1723,9 @@ function cameraGoal() {
   if (back.length() > 1) back.normalize(); else back.set(0,0,1);
   const narrow = camera.aspect < 1 ? 1.45 : 1;
   const side = new THREE.Vector3(back.z, 0, -back.x); // off to one side, so your pet never hides the rival
-  const eye = me.pos.clone().addScaledVector(back, 19 * narrow).addScaledVector(side, 11 * narrow);
-  const edge = THREE.MathUtils.clamp((Math.hypot(eye.x, eye.z) - 28) / 18, 0, 1);
-  return {eye: eye.setY(Math.max(18 * narrow, 18 + edge * 18)), look: me.pos.clone().lerp(foe.pos, .5).setY(1)};
+  // low and behind, close to the ground, so the pets read as standing on the grass
+  const eye = me.pos.clone().addScaledVector(back, 18 * narrow).addScaledVector(side, 7 * narrow);
+  return {eye: eye.setY(9.5 * narrow), look: me.pos.clone().lerp(foe.pos, .45).setY(2.5)};
 }
 const eye = new THREE.Vector3(), lookAt = new THREE.Vector3(0, 3, 0);
 function snapCamera() { const g = cameraGoal(); lift = liftGoal = liftCheck = 0; eye.copy(g.eye); lookAt.copy(g.look); camera.position.copy(eye); camera.lookAt(lookAt); }
@@ -1805,25 +1756,33 @@ function hud() {
   });
   const buttons = $('#pad').children;
   const set = (b, text, cool, off) => {
-    if (b.textContent !== text) b.textContent = text;
+    const label = b.querySelector('.lbl') || b, was = b.classList.contains('cooling'), cooling = /^[\d.]+s?$/.test(text);
+    if (label.textContent !== text) label.textContent = text;
     b.style.setProperty('--cool', Math.max(0, Math.min(1, cool)).toFixed(3));
     b.classList.toggle('off', off);
-    b.classList.toggle('cooling', /^\d+s?$/.test(text));
+    b.classList.toggle('cooling', cooling);
+    b.classList.toggle('soon', cooling && cool < .25);
+    if (was && !cooling) { b.classList.remove('ready'); void b.offsetWidth; b.classList.add('ready'); clearTimeout(b.readyTimer); b.readyTimer = setTimeout(() => b.classList.remove('ready'), 600); } // ready again: a pop and a flash
   };
   me.def.moves.slice(1).forEach((m, k) => {
     const i = k + 1, wait = me.cd[i] - now(), empty = me.pp[i] <= 0;
-    set(buttons[k], wait > 0 ? `${Math.ceil(wait)}` : m.name.replace(' ', '\n'), empty ? 1 : wait / (m.cd * SKILL_CD), empty || wait > 0);
-    if (buttons[k].dataset.kind !== m.kind) { buttons[k].dataset.kind = m.kind; buttons[k].style.setProperty('--icon', ICONS[m.kind]); }
+    set(buttons[k], wait > 0 ? (wait < 1 ? wait.toFixed(1) : `${Math.ceil(wait)}`) : m.name.replace(' ', '\n'), empty ? 1 : wait / (m.cd * SKILL_CD), empty || wait > 0);
+    if (buttons[k].dataset.move !== m.name) {
+      const b = buttons[k], buff = m.kind === 'atkbuff' || m.kind === 'defbuff';
+      b.dataset.move = m.name; b.style.setProperty('--icon', iconOf(m.name)); b.setAttribute('aria-label', m.name);
+      b.classList.toggle('buff', buff);
+      if (buff) b.style.setProperty('--c', '#aeb9c8'); else b.style.removeProperty('--c');
+    }
     buttons[k].classList.toggle('lit', aiming?.i === i || (lit.i === i && now() < lit.until));
   });
   drawMap();
   const s = sides[0], wait = s.switchAt - now();
   const roll = me.dodgeCd - now();
-  [0, 1].forEach(n => { buttons[6 + n].style.setProperty('--icon', ICONS[n ? 'right' : 'left']); set(buttons[6 + n], roll > 0 ? `${Math.ceil(roll)}` : 'Dodge', roll / DODGE_COOLDOWN, roll > 0); });
+  [0, 1].forEach(n => { set(buttons[6 + n], roll > 0 ? `${Math.ceil(roll)}` : 'Dodge', roll / DODGE_COOLDOWN, roll > 0); });
   for (const b of [buttons[4], buttons[5]]) {
     const p = s.team[+b.dataset.k], dead = p.hp <= 0;
     const combo = !dead && GENERATES[me.def.type] === p.def.type;
-    set(b, dead ? 'KO' : wait > 0 ? `${Math.ceil(wait)}s` : combo ? 'COMBO' : p.def.short, dead ? 1 : wait / SWITCH_COOLDOWN, dead || wait > 0);
+    set(b, dead ? 'KO' : wait > 0 ? `${Math.ceil(wait)}s` : combo ? 'COMBO' : '', dead ? 1 : wait / SWITCH_COOLDOWN, dead || wait > 0);
     if (b.dataset.pet !== p.def.id) { b.dataset.pet = p.def.id; b.style.setProperty('--img', `url(${portraits[p.def.id]})`); b.setAttribute('aria-label', `Switch to ${p.def.name}`); }
     b.dataset.kbd = 'ZXC'[+b.dataset.k];
     b.classList.toggle('combo', combo && wait <= 0);
@@ -1933,7 +1892,6 @@ function teamInfo() {
   const team = chosen.map(id => BY_ID[id]);
   const lines = team.map(p => `<div><i>${HANZI[p.type]}</i><span>${p.short}: <b>${p.passive.name}</b>, ${p.passive.text}</span></div>`);
   const combos = team.flatMap(a => team.filter(b => GENERATES[a.type] === b.type).map(b => `${a.short} → ${b.short}`));
-  lines.push(`<div><i>◔</i><span>After 10s, stand in your element's zone for <b>25% more damage</b></span></div>`);
   lines.push(`<div><i>⇄</i><span>Switch combos: <b>${combos.join(', ') || 'none in this team'}</b></span></div>`);
   $('#teaminfo').innerHTML = lines.join('');
 }
@@ -1966,11 +1924,14 @@ $('#howto').onclick = () => { $('#guide').hidden = false; };
 $('#guideClose').onclick = $('#guide').onclick = e => { if (e.target === e.currentTarget || e.target.id === 'guideClose') $('#guide').hidden = true; };
 $('#pause').onclick = () => setPaused(!paused);
 $('#mute').onclick = () => { muted = !muted; $('#mute').textContent = muted ? 'Sound off' : 'Sound on'; $('#mute').classList.toggle('on', muted); };
-$('#banner button').onclick = () => startBattle(...lineup);
+$('#rematch').onclick = () => startBattle(...lineup);
+$('#toMenu').onclick = $('#quit').onclick = openMenu;
+$('#resume').onclick = () => setPaused(false);
 
 if (matchMedia('(pointer:fine)').matches) document.body.classList.add('kbd');
 Promise.all([loadPets(), loadStage()]).then(() => {
   makePictures();
+  for (const p of PETS) portraits[p.id] = `icons/pet-${p.id}.png`; // painted round portraits
   for (const row of [$('#pickMine'), $('#pickFoe')]) PETS.forEach((p, i) => row.children[i].querySelector('img').src = portraits[p.id]);
   loaded = true; startState();
 })
