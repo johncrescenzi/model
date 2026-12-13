@@ -1000,13 +1000,11 @@ void main() {
   float a = mix(.62, .93, flooded);
   col = mix(col * .82 + .1, col, flooded);                                           // still to come: a paler tone
   float frontLine = aim > .5 ? 0.0 : aa(.6 - abs(u - front));
-  col = mix(col, vec3(1.0), frontLine); a = max(a, frontLine * .95);
-  // a bold dark outline in the element's own colour, with a thin white line inside (the rival's is a little thicker)
+  col = mix(col, line, frontLine); a = max(a, frontLine * .95);                      // the sweep in the element's dark tone, not white
+  // a bold dark outline in the element's own colour (the rival's is a little thicker)
   float ow = hostile > .5 ? 1.1 : .75;
   float outline = aa(ow - edge);
   float dash = 1.0;
-  float inner = aa(.25 - abs(edge - ow - .25));
-  col = mix(col, vec3(1.0), inner); a = max(a, inner * .9);
   col = mix(col, line, outline * dash);
   a = mix(a, .95, outline * dash);
   a *= aa(edge);
