@@ -940,6 +940,18 @@ function ring(pos, color, radius) {
   m.rotation.x = -Math.PI / 2; m.position.set(pos.x, 1.6, pos.z); scene.add(m);
   effects.push({m, age:0, life:.5, size:1, goal:radius});
 }
+// the auto attack's strike: two crescent sweeps in the attacker's element and a spray of its bits
+const SLASH_COLORS = {Fire: ['#ff6a1a', '#ffd84a'], Water: ['#3fa9f5', '#e6f7ff'], Earth: ['#a5783f', '#f0d79a'], Wood: ['#4fae3f', '#d4f56e'], Metal: ['#8f9bb5', '#ffffff']};
+const SLASH_OUTER = new THREE.RingGeometry(3.1, 4.3, 28, 1, -.2, Math.PI * .9), SLASH_INNER = new THREE.RingGeometry(3.4, 3.95, 28, 1, -.05, Math.PI * .7);
+function slash(f, to) {
+  const [deep, light] = SLASH_COLORS[f.def.type], tilt = rand(-.9, .9), at = f.pos.clone().addScaledVector(to, 3.2).setY(3.4);
+  [[SLASH_OUTER, deep, 1], [SLASH_INNER, light, 1.02]].forEach(([geo, color, size]) => {
+    const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({color, transparent: true, side: THREE.DoubleSide, depthWrite: false}));
+    m.position.copy(at); m.lookAt(at.clone().add(to)); m.rotateZ(tilt); scene.add(m);
+    effects.push({m, age: 0, life: .26, size, goal: size * 1.3, tick: (e, k) => e.m.rotateZ(-.12)});
+  });
+  for (let i = 0; i < 6; i++) fling(f.def.type, {pos: at.clone().addScaledVector(to, 1.5), dir: to.clone()}, .6);
+}
 function floating(pos, height, text, color, big) {
   const el = document.createElement('div');
   el.className = 'float'; el.textContent = text; el.style.color = color; el.style.fontSize = big ? '30px' : '18px';
@@ -1000,7 +1012,7 @@ void main() {
   float a = mix(.62, .93, flooded);
   col = mix(col * .82 + .1, col, flooded);                                           // still to come: a paler tone
   float frontLine = aim > .5 ? 0.0 : aa(.6 - abs(u - front));
-  col = mix(col, line, frontLine); a = max(a, frontLine * .95);                      // the sweep in the element's dark tone, not white
+  col = mix(col, vec3(1.0), frontLine); a = max(a, frontLine * .95);                 // the white sweep shows when it lands
   // a bold dark outline in the element's own colour (the rival's is a little thicker)
   float ow = hostile > .5 ? 1.1 : .75;
   float outline = aa(ow - edge);
@@ -1362,6 +1374,7 @@ function resolve(f, move, from) {
   const t = other(f), to = gapVec(f, t), gap = to.length(), color = f.def.color;
   to.normalize();
   if (move.kind === 'melee') {
+    if (move === f.def.moves[0]) slash(f, to);
     if (gap <= move.range && f.dir.dot(to) > .2) damage(f, t, move);
     else floating(f.pos, 7, 'Missed', '#ffffff');
   } else if (move.kind === 'dash') {
@@ -1887,8 +1900,8 @@ function step(dt) {
     if (f.hp > 0 && !over) {
       let move = f === me ? inputDirection() : think(f);
       if (f !== me && f !== foe) continue; // it just switched out
-      if (f === me && move.lengthSq() > 0 && f.swinging && busy(f)) { cancel(f); f.busyUntil = 0; f.swinging = false; } // walking off stops the auto attack
-      if (busy(f)) move.set(0,0,0);
+      const swingingOnTheMove = f.swinging && busy(f) && !f.dash && !f.dodge;   // auto attacks keep going while you walk
+      if (busy(f) && !swingingOnTheMove) move.set(0,0,0);
       if (f.dodge) {
         const k = Math.min(1, (now() - f.dodge.start) / DODGE_TIME);
         f.pos.lerpVectors(f.dodge.from, f.dodge.to, k * (2 - k));
@@ -1906,8 +1919,15 @@ function step(dt) {
       }
       if (move.lengthSq() > 0) {
         clampField(f.pos.addScaledVector(move, f.def.speed * RUN_SPEED * (now() < f.fleetUntil ? 1.35 : 1) * dt));
-        f.dir.copy(move);
-        if (f.anim !== 'run') play(f, 'run', null);
+        if (swingingOnTheMove) face(f, other(f));                                   // keep facing the rival through the swing
+        else {
+          f.dir.copy(move);
+          if (f.anim !== 'run') play(f, 'run', null);
+          if (!busy(f) && other(f).hp > 0 && gapVec(f, other(f)).length() <= f.def.moves[0].range && (f === me || mode !== 'Practice')) {
+            const keep = f.dir.clone();
+            if (useMove(f, 0)) { if (f !== me && mode === 'Easy') f.cd[0] += .6; } else f.dir.copy(keep);   // swing as you pass
+          }
+        }
       } else {
         const finished = f.oneShot != null && now() - f.animStart >= f.oneShot;
         if (finished || (f.oneShot == null && f.anim !== 'idle')) play(f, 'idle', null);
@@ -1973,6 +1993,7 @@ function step(dt) {
       e.m.scale.setScalar(e.size + (e.goal - e.size) * k);
       if (e.to) e.m.position.lerpVectors(e.from, e.to, k);
       e.m.material.opacity = 1 - k;
+      if (e.tick) e.tick(e, k);
     }
     if (k >= 1) { scene.remove(e.m); e.m.material.dispose(); effects.splice(i, 1); }
   }
