@@ -13,24 +13,64 @@
   button:hover{filter:brightness(1.18)}
   [hidden]{display:none!important}
 
-  /* menu */
-  #menu{position:fixed;inset:0;overflow:auto;display:flex;flex-direction:column;align-items:center;gap:8px;padding:18px 12px;background:linear-gradient(180deg,rgba(14,30,52,.82),rgba(14,22,40,.55) 50%,rgba(20,44,58,.85))}
-  h1{margin:0;font-size:40px;font-weight:800;letter-spacing:8px;background:linear-gradient(180deg,#fff 40%,#8fe0ff);-webkit-background-clip:text;background-clip:text;color:transparent}
-  h2{margin:8px 0 0;font-size:13px;font-weight:600;letter-spacing:2px;text-transform:uppercase;color:#a8d8ee}
-  .row{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;max-width:900px}
-  .row button{min-width:118px;position:relative}
-  #pickMine button,#pickFoe button{width:112px;padding:8px 6px;display:flex;flex-direction:column;align-items:center;gap:2px;line-height:1.2;font-size:13px}
-  .row button img{width:64px;height:64px;border-radius:50%;background:radial-gradient(circle at 50% 35%,color-mix(in srgb,var(--c) 45%,white),var(--c))}
-  .row button small{display:block;font-size:11px;opacity:.75}
-  #pickMine button.on{border-color:#fff;background:linear-gradient(180deg,color-mix(in srgb,var(--c) 90%,white 10%),color-mix(in srgb,var(--c) 45%,#101826))}
-  #pickFoe button.on,#pickMode button.on{border-color:#fff;background:linear-gradient(180deg,var(--c),color-mix(in srgb,var(--c) 45%,#101826))}
-  .row button em{position:absolute;top:-6px;right:-6px;width:22px;height:22px;border-radius:50%;background:#fff;color:#123;font:800 12px/22px inherit;font-style:normal}
-  #start{background:linear-gradient(90deg,#2bbf8a,#2f9fe0);border:0;border-radius:30px;font-size:21px;font-weight:700;letter-spacing:2px;padding:12px 70px;margin-top:8px;box-shadow:0 6px 20px rgba(30,170,200,.4)}
-  #start:disabled{background:#3a4254;box-shadow:none}
-  #error{color:#ff9a9a}
-  #teaminfo,.help{text-align:center;font-size:12px;color:#c4d4e8;max-width:640px}
+  /* menu: a glass panel over the arena, with Start pinned to the bottom so it never needs scrolling */
+  #menu{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;
+    background:radial-gradient(120% 80% at 50% 0%,rgba(30,70,110,.55),rgba(8,12,24,.88) 70%);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+  #menu .panel{flex:1;min-height:0;width:100%;max-width:760px;overflow:auto;display:flex;flex-direction:column;gap:14px;
+    padding:calc(18px + env(safe-area-inset-top)) 16px 12px}
+  #menu header{display:flex;align-items:center;justify-content:space-between}
+  h1{margin:0;font-size:30px;font-weight:800;letter-spacing:5px;line-height:1;background:linear-gradient(180deg,#fff 45%,#9fe4ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+  #howto{font-size:13px;font-weight:600;padding:7px 14px;border-radius:20px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18)}
+  #menu section{background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.09);border-radius:18px;padding:12px}
+  h2{margin:0 0 10px;display:flex;align-items:baseline;justify-content:space-between;gap:8px;font-size:15px;font-weight:700;letter-spacing:.3px;color:#fff}
+  h2 span{font-size:12px;font-weight:500;color:#9fb6cc}
+  .pets{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+  .pets button{position:relative;display:flex;flex-direction:column;align-items:center;gap:3px;padding:10px 2px 8px;border-radius:14px;
+    background:rgba(10,16,30,.55);border:1.5px solid rgba(255,255,255,.08);font-size:13px;font-weight:600;line-height:1.15;transition:transform .12s,border-color .12s,background .12s}
+  .pets button:active{transform:scale(.96)}
+  .pets button img{width:64px;height:64px;max-width:100%;aspect-ratio:1;height:auto;border-radius:50%;margin-bottom:3px;
+    background:radial-gradient(circle at 50% 35%,color-mix(in srgb,var(--c) 40%,white),color-mix(in srgb,var(--c) 75%,black));box-shadow:0 3px 10px rgba(0,0,0,.35)}
+  .pets button span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+  .pets button small{font-size:11px;font-weight:500;color:color-mix(in srgb,var(--c) 70%,white)}
+  #pickMine button.on{border-color:var(--c);background:linear-gradient(180deg,color-mix(in srgb,var(--c) 38%,transparent),rgba(10,16,30,.6));box-shadow:0 0 0 1px var(--c),0 6px 18px color-mix(in srgb,var(--c) 30%,transparent)}
+  #pickFoe button.on{border-color:#ff5d7a;background:linear-gradient(180deg,rgba(255,80,110,.28),rgba(10,16,30,.6));box-shadow:0 0 0 1px #ff5d7a}
+  #pickFoe button img{width:48px;height:48px}
+  .pets button em{position:absolute;top:6px;right:6px;width:20px;height:20px;border-radius:50%;background:#fff;color:#0d1626;font:800 11px/20px inherit;font-style:normal}
+  #pickFoe button em{background:#ff5d7a;color:#fff}
+  .seg{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:4px;border-radius:14px;background:rgba(0,0,0,.3)}
+  .seg button{display:flex;flex-direction:column;align-items:center;gap:1px;border:0;border-radius:10px;background:transparent;padding:8px 4px;font-size:14px;font-weight:700;color:#cfe0ef}
+  .seg button small{font-size:11px;font-weight:500;opacity:.7;text-align:center}
+  .seg button.on{background:linear-gradient(180deg,color-mix(in srgb,var(--c) 85%,white 15%),var(--c));color:#fff;box-shadow:0 3px 10px rgba(0,0,0,.3)}
+  #teaminfo{display:flex;flex-direction:column;gap:5px;font-size:13px;color:#c9d8e6}
+  #teaminfo div{display:flex;gap:8px;align-items:baseline}
+  #teaminfo i{font-style:normal;flex:none;width:20px;text-align:center}
   #teaminfo b{color:#ffe36a;font-weight:700}
-  .help{opacity:.75}
+  .startbar{width:100%;max-width:760px;padding:10px 16px calc(14px + env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;
+    background:linear-gradient(180deg,transparent,rgba(8,12,24,.7) 40%)}
+  #start{width:100%;max-width:420px;height:56px;border:0;border-radius:18px;font-size:19px;font-weight:800;letter-spacing:3px;
+    background:linear-gradient(90deg,#24c08a,#2b9fe6);box-shadow:0 8px 24px rgba(30,170,210,.35),inset 0 1px 0 rgba(255,255,255,.35)}
+  #start:active{transform:scale(.98)}
+  #start:disabled{background:#323a4c;box-shadow:none;color:#aab6c6;letter-spacing:1px}
+  #error{color:#ff9a9a;font-size:12px}
+  #guide{position:fixed;inset:0;z-index:5;display:flex;align-items:flex-end;justify-content:center;background:rgba(4,8,16,.6)}
+  #guide > div{width:100%;max-width:560px;max-height:85%;overflow:auto;padding:18px 18px calc(18px + env(safe-area-inset-bottom));border-radius:22px 22px 0 0;
+    background:#141c2e;border:1px solid rgba(255,255,255,.1);display:flex;flex-direction:column;gap:10px}
+  #guide h3{margin:4px 0 0;font-size:13px;letter-spacing:1px;text-transform:uppercase;color:#9fb6cc}
+  #guide p{margin:0;font-size:14px;line-height:1.45;color:#dbe6f0}
+  #guide button{align-self:stretch;margin-top:6px;border-radius:14px;padding:12px;font-weight:700}
+  @media (max-width:520px){
+    #menu .panel{gap:10px;padding-left:12px;padding-right:12px}
+    h1{font-size:24px;letter-spacing:4px}
+    #menu section{padding:10px 8px;border-radius:16px}
+    h2{font-size:14px;margin-bottom:8px;padding:0 4px}
+    .pets{gap:5px}
+    .pets button{font-size:11px;padding:8px 1px 6px;border-radius:12px}
+    .pets button span{white-space:normal;text-align:center;min-height:2.3em;display:flex;align-items:center}
+    .pets button small{font-size:10px}
+    .pets button em{top:3px;right:3px;width:17px;height:17px;font-size:10px;line-height:17px}
+    #pickFoe button span{min-height:0}
+    #teaminfo{font-size:12px}
+  }
 
   /* your pet, bottom left */
   #bars{position:fixed;inset:0;pointer-events:none}
@@ -165,7 +205,6 @@
     #pad button.swap.s5{right:72px}#pad button.swap.s6{right:8px}
     #pad button.swap.cooling{font-size:18px;padding:0}
     #pad button.swap.combo{animation:none;color:#ffe36a;border-color:#ffe36a;box-shadow:0 0 0 3px rgba(255,214,51,.35),0 0 14px rgba(255,214,51,.6)}
-    #pickMine button,#pickFoe button{width:104px}
   }
   @media (max-height:450px){#pad{transform:scale(.82)}#stick{transform:scale(.75)}.bar.mine{top:8px;bottom:auto}#log{top:8px}.mine .team{margin-top:4px}}
 </style>
@@ -186,18 +225,25 @@
 <div id="toast" hidden></div>
 <div id="ko" hidden></div>
 <div id="menu">
-  <h1>PET ARENA</h1>
-  <h2>Your team · pick 3, first one starts</h2><div class="row" id="pickMine"></div>
-  <h2>Rival team · pick up to 3, the rest are random</h2><div class="row" id="pickFoe"></div>
-  <h2>Mode</h2><div class="row" id="pickMode"></div>
-  <div class="help">木 Wood beats 土 Earth beats 水 Water beats 火 Fire beats 金 Metal beats 木 Wood</div>
-  <div id="teaminfo"></div>
-  <button id="start" disabled>Loading pets...</button>
-  <div id="error"></div>
-  <div class="help">Joystick or WASD move · your pet attacks by itself when close</div>
-  <div class="help">Tap an attack to auto-aim, or drag it to aim · keys 1–4 aim at the mouse</div>
-  <div class="help">Q E dodge left and right · Z X C switch pet (6s cooldown, 1s invulnerable) · P pause</div>
-  <div class="help">Switch Pro controller: left stick move · right stick aim · Y X B A attacks · L R dodge · ZL ZR switch · − cancel aim · + pause</div>
+  <div class="panel">
+    <header><h1>PET ARENA</h1><button id="howto">How to play</button></header>
+    <section><h2>Your team <span>Pick 3 · first one starts</span></h2><div class="pets" id="pickMine"></div></section>
+    <section><h2>Rival <span>Pick up to 3 · rest random</span></h2><div class="pets" id="pickFoe"></div></section>
+    <section><h2>Mode</h2><div class="seg" id="pickMode"></div></section>
+    <div id="teaminfo"></div>
+  </div>
+  <div class="startbar"><button id="start" disabled>Loading pets...</button><div id="error"></div></div>
+  <div id="guide" hidden><div>
+    <h3>Elements</h3>
+    <p>木 Wood beats 土 Earth beats 水 Water beats 火 Fire beats 金 Metal beats 木 Wood</p>
+    <h3>Touch</h3>
+    <p>Joystick to move. Your pet attacks by itself when close. Tap an attack to auto-aim, or drag it to aim. Tap a teammate to switch (6s cooldown, 1s invulnerable).</p>
+    <h3>Keyboard</h3>
+    <p>WASD move · 1–4 attacks aim at the mouse · Q E dodge · Z X C switch · P pause</p>
+    <h3>Switch Pro controller</h3>
+    <p>Left stick move · right stick aim · Y X B A attacks · L R dodge · ZL ZR switch · − cancel aim · + pause</p>
+    <button id="guideClose">Got it</button>
+  </div></div>
 </div>
 <script type="importmap">
 {"imports":{
@@ -286,7 +332,7 @@ function initAudio() {
 addEventListener('pointerdown', initAudio, true);
 addEventListener('keydown', initAudio, true);
 // recorded sounds, grouped by name: punch0..punch4 are all 'punch', and one is picked at random each time
-const SAMPLE_FILES = ['bell0', 'blade0', 'blade1', 'bong', 'confirm', 'drip1', 'drip2', 'drip3', 'drip4', 'glint', 'heavy0', 'heavy1', 'heavy2', 'heavy3', 'heavy4', 'metal0', 'metal1', 'metal2', 'metalheavy0', 'metalheavy1', 'pluck', 'punch0', 'punch1', 'punch2', 'punch3', 'punch4', 'rock0', 'rock1', 'rock2', 'select', 'slice0', 'slice1', 'soft0', 'soft1', 'soft2', 'step0', 'step1', 'step2', 'step3', 'step4', 'swap', 'whoosh1', 'whoosh2', 'whoosh3', 'whoosh4', 'wood0', 'wood1', 'wood2', 'woodheavy0'];
+const SAMPLE_FILES = ['bell0', 'blade0', 'blade1', 'bong', 'confirm', 'drip1', 'drip2', 'drip3', 'drip4', 'glint', 'heavy0', 'heavy1', 'heavy2', 'heavy3', 'heavy4', 'metal0', 'metal1', 'metal2', 'metalheavy0', 'metalheavy1', 'pluck', 'punch0', 'punch1', 'punch2', 'punch3', 'punch4', 'rock0', 'rock1', 'rock2', 'select', 'soft0', 'soft1', 'soft2', 'step0', 'step1', 'step2', 'step3', 'step4', 'swap', 'whoosh1', 'whoosh2', 'whoosh3', 'whoosh4', 'wood0', 'wood1', 'wood2', 'woodheavy0'];
 const samples = {}, sampleData = Promise.all(SAMPLE_FILES.map(n => fetch(`sfx/${n}.mp3`).then(r => r.ok ? r.arrayBuffer() : null).then(b => [n, b]).catch(() => [n, null])));
 async function decodeSamples(ctx) {
   for (const [n, b] of await sampleData) {
@@ -380,6 +426,7 @@ const boing = (at = 0, f = 220, vol = .3, dur = .35) => osc(f, f * 2.1, dur, {at
 const pop = (at = 0, f = 380, vol = .35) => osc(f, f * 3, .07, {at, vol, attack:.003});
 const bonk = (at = 0, f = 560, vol = .4) => { const hit = smp(f < 420 ? 'heavy' : 'punch', {at, vol: vol * 1.9, rate: THREE.MathUtils.clamp(f / 480, .75, 1.3)}); osc(f, f * .5, .13, {type:'triangle', at, vol: hit ? vol * .3 : vol, attack:.002}); osc(f * 1.5, f * 1.45, .05, {at, vol: vol * (hit ? .15 : .5), attack:.002}); };
 const slide = (at, from, to, dur, vol = .22) => osc(from, to, dur, {at, vol, attack: dur * .15, hold: dur * .5, vib:[11, from * .03]});
+const zipSynth = (at, dur = .18, vol = .22) => { nz(700, 4200, dur, {q:3, vol, at, attack: dur * .5}); osc(350, 1100, dur, {at, vol: vol * .5, attack: dur * .4}); };
 const zip = (at, dur = .18, vol = .22) => { const air = smp('whoosh', {at: at - .05, vol: vol * 3.2, rate: THREE.MathUtils.clamp(.3 / dur, 1, 1.8)}); nz(700, 4200, dur, {q:3, vol: air ? vol * .35 : vol, at, attack: dur * .5}); osc(350, 1100, dur, {at, vol: vol * (air ? .2 : .5), attack: dur * .4}); };
 const sparkle = (at = 0, base = 1320, n = 5, vol = .13) => [1, 1.26, 1.5, 2, 2.52, 3].slice(0, n).forEach((r, i) => { osc(base * r, base * r, .22, {type:'triangle', at: at + i * .055, vol, attack:.004}); });
 const blip = (at, f, dur = .07, vol = .16) => osc(f, f * 1.04, dur, {type:'square', at, vol, attack:.004, lowpass:3200});
@@ -439,7 +486,7 @@ const call = (id, size = 'cry', at = 0) => CALLS[id](size, at);
 const MOVE_SOUNDS = {
   melee_headbutt(id, hit) { slide(hit - .28, 300, 800, .24); call(id, 'yelp', Math.max(0, hit - .4)); bonk(hit, 500, .45); },
   melee_backkick(id, hit) { zip(hit - .2, .2); boing(hit, 190, .3, .28); },
-  melee_claw_swipe(id, hit) { smp('slice', {at: hit - .1, vol:.55, rate:1.15}); zip(hit - .16, .12); blip(hit - .06, 1500, .05, .2); zip(hit - .03, .12); blip(hit + .07, 1900, .05, .2); },
+  melee_claw_swipe(id, hit) { zipSynth(hit - .16, .12); blip(hit - .06, 1500, .05, .2); zipSynth(hit - .03, .12); blip(hit + .07, 1900, .05, .2); },   // the original synthesised scratch
   melee_peck(id, hit) { pop(hit - .13, 700); pop(hit, 900); },
   melee_tail_slap(id, hit) { boing(hit - .25, 260, .2, .24); zip(hit - .1); pop(hit, 260, .4); sparkle(hit + .05, 1047, 3); },
   melee_pounce(id, hit) { call(id, 'yelp', 0); boing(hit - .42, 240, .3, .4); slide(hit - .2, 1200, 500, .2); poof(hit, .45); },
@@ -1872,7 +1919,7 @@ function teamRow(el, picks, onChange) {
   };
   for (const p of PETS) {
     const b = document.createElement('button');
-    b.innerHTML = `<img alt="">${p.name}<small>${HANZI[p.type]} ${p.type}</small>`;
+    b.innerHTML = `<img alt=""><span>${p.name}</span><small>${HANZI[p.type]} ${p.type}</small>`;
     b.style.setProperty('--c', p.color);
     b.onclick = () => {
       const n = picks.indexOf(p.id);
@@ -1887,10 +1934,10 @@ function teamRow(el, picks, onChange) {
 let loaded = false;
 function teamInfo() {
   const team = chosen.map(id => BY_ID[id]);
-  const lines = team.map(p => `${HANZI[p.type]} ${p.name}: <b>${p.passive.name}</b>, ${p.passive.text}`);
+  const lines = team.map(p => `<div><i>${HANZI[p.type]}</i><span>${p.short}: <b>${p.passive.name}</b>, ${p.passive.text}</span></div>`);
   const combos = team.flatMap(a => team.filter(b => GENERATES[a.type] === b.type).map(b => `${a.short} → ${b.short}`));
-  lines.push(`Switch combos: <b>${combos.join(', ') || 'none in this team'}</b>`);
-  $('#teaminfo').innerHTML = lines.join('<br>');
+  lines.push(`<div><i>⇄</i><span>Switch combos: <b>${combos.join(', ') || 'none in this team'}</b></span></div>`);
+  $('#teaminfo').innerHTML = lines.join('');
 }
 function startState() {
   teamInfo();
@@ -1900,12 +1947,12 @@ function startState() {
 teamRow($('#pickMine'), chosen, startState);
 teamRow($('#pickFoe'), chosenFoe);
 for (const o of [
-  {text:'Practice', sub:'a target that stays put', value:'Practice', color:'#3c6eaa'},
-  {text:'Easy AI', sub:'slow to react', value:'Easy', color:'#3c8c50'},
-  {text:'Hard AI', sub:'quick, moves out of danger', value:'Hard', color:'#aa3c3c'}]) {
+  {text:'Practice', sub:'still target', value:'Practice', color:'#3c6eaa'},
+  {text:'Easy', sub:'slow to react', value:'Easy', color:'#3c8c50'},
+  {text:'Hard', sub:'dodges, quick', value:'Hard', color:'#aa3c3c'}]) {
   const b = document.createElement('button');
-  b.innerHTML = `${o.text}<br><small>${o.sub}</small>`;
-  b.style.setProperty('--c', `color-mix(in srgb, ${o.color} 60%, black)`);
+  b.innerHTML = `${o.text}<small>${o.sub}</small>`;
+  b.style.setProperty('--c', o.color);
   b.classList.toggle('on', o.value === mode);
   b.onclick = () => { mode = o.value; for (const x of $('#pickMode').children) x.classList.toggle('on', x === b); };
   $('#pickMode').append(b);
@@ -1917,6 +1964,8 @@ function rivalTeam() {
 }
 $('#start').onclick = () => startBattle([...chosen], rivalTeam());
 $('#back').onclick = openMenu;
+$('#howto').onclick = () => { $('#guide').hidden = false; };
+$('#guideClose').onclick = $('#guide').onclick = e => { if (e.target === e.currentTarget || e.target.id === 'guideClose') $('#guide').hidden = true; };
 $('#pause').onclick = () => setPaused(!paused);
 $('#mute').onclick = () => { muted = !muted; $('#mute').textContent = muted ? 'Sound off' : 'Sound on'; $('#mute').classList.toggle('on', muted); };
 $('#banner button').onclick = () => startBattle(...lineup);
