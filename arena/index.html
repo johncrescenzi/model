@@ -22,6 +22,8 @@
   #start{background:#3ca050;font-size:22px;padding:12px 60px;margin-top:8px}
   #start:disabled{background:#444}
   #error{color:#ff9a9a}
+  #teaminfo{text-align:center;font-size:12px;color:#cdd3ee;max-width:640px}
+  #teaminfo b{color:#ffe36a}
   #bars{position:fixed;top:52px;left:12px;right:12px;display:flex;justify-content:space-between;gap:12px;pointer-events:none;align-items:flex-start}
   .bar{width:min(380px,48%)}
   .bar>span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -49,6 +51,8 @@
   #banner button{background:#3c8c50;font-size:20px;padding:10px 30px}
   body.controller #pad button::before{content:attr(data-key);display:block;font-weight:bold;font-size:13px;color:#ffe36a}
   body.controller #menu button.focus,body.controller #banner button{outline:3px solid #ffe36a;outline-offset:2px}
+  #pad button.swap.combo{animation:glow .7s infinite alternate;border-color:#ffe36a}
+  @keyframes glow{from{box-shadow:0 0 4px #ffd633}to{box-shadow:0 0 18px 5px #ffd633}}
   #toast{position:fixed;left:50%;bottom:45%;transform:translateX(-50%);white-space:nowrap;pointer-events:none}
   .float{position:fixed;transform:translate(-50%,-50%);font-weight:bold;text-shadow:0 0 4px #000,0 0 4px #000;pointer-events:none;white-space:nowrap}
   @media (max-width:430px){#stick{transform:scale(.84);left:10px}#pad{transform:scale(.9);right:8px}}
@@ -73,6 +77,7 @@
   <h2>Rival team (pick up to 3, the rest are random)</h2><div class="row" id="pickFoe"></div>
   <h2>Mode</h2><div class="row" id="pickMode"></div>
   <div>木 Wood beats 土 Earth beats 水 Water beats 火 Fire beats 金 Metal beats 木 Wood</div>
+  <div id="teaminfo"></div>
   <button id="start" disabled>Loading pets...</button>
   <div id="error"></div>
   <div>Joystick or WASD move · your pet attacks by itself when close</div>
@@ -96,38 +101,42 @@ const $ = s => document.querySelector(s);
 const SCALE = 3;
 const rand = (a, b) => a + Math.random() * (b - a);
 const SWITCH_COOLDOWN = 10, SWITCH_SHIELD = 1;
+const TAG_RADIUS = 12, TAG_POWER = 35, ZONE_BONUS = 1.25, COMBO_BONUS = 1.3, COMBO_TIME = 6;
 
 // ---------------------------------------------------------------- roster
 // the five elements (wu xing), overcoming cycle: Wood > Earth > Water > Fire > Metal > Wood
 const BEATS = {Wood:'Earth', Earth:'Water', Water:'Fire', Fire:'Metal', Metal:'Wood'};
+// generating cycle: switching from an element into the one it feeds is a combo
+const GENERATES = {Wood:'Fire', Fire:'Earth', Earth:'Metal', Metal:'Water', Water:'Wood'};
+const COLORS = {Wood:'#6ee06a', Fire:'#ff6a3d', Earth:'#ffc24d', Metal:'#f0f3ff', Water:'#52c8ff'};
 const HANZI = {Wood:'木', Fire:'火', Earth:'土', Metal:'金', Water:'水'};
 const M = (name, anim, kind, o) => ({name, anim, kind, ...o});
 const PETS = [
-  {id:'oxdillo', url:'../oxdillo.glb', name:'Oxdillo', short:'Ox', type:'Earth', hp:900, speed:15, color:'#be8246', moves:[
+  {id:'oxdillo', passive:{key:'shell', name:'Thick Shell', text:'takes 15% less damage'}, url:'../oxdillo.glb', name:'Oxdillo', short:'Ox', type:'Earth', hp:450, speed:15, color:'#be8246', moves:[
     M('Headbutt','melee_headbutt','melee',{power:38,range:10,pp:25,cd:1.2,hit:.5}),
     M('Roll Stun','special_roll_stun','dash',{power:45,range:28,pp:8,cd:7,hit:.54,stun:1.8}),
     M('Quake Stomp','special_quake_stomp','aoe',{power:60,range:15,pp:10,cd:6,hit:.68}),
     M('Rock Kick','melee_backkick','shot',{power:52,range:40,pp:12,cd:4,hit:.55,knock:14}),
     M('Iron Hide','boost_roar','defbuff',{pp:5,cd:10,hit:.5})]},
-  {id:'squirreldeer', name:'Squirrel Deer', short:'Deer', type:'Wood', hp:780, speed:21, color:'#78be50', moves:[
+  {id:'squirreldeer', passive:{key:'fleet', name:'Fleet Foot', text:'35% faster for 2s after an attack'}, name:'Squirrel Deer', short:'Deer', type:'Wood', hp:390, speed:21, color:'#78be50', moves:[
     M('Antler Jab','melee_headbutt','melee',{power:34,range:10,pp:25,cd:1.1,hit:.5}),
     M('Back Kick','melee_backkick','melee',{power:48,range:11,pp:15,cd:3.5,hit:.55,knock:14}),
     M('Seed Shot','special_charge_blast','shot',{power:55,range:60,pp:10,cd:5,hit:.66}),
     M('Spin Dash','special_spin_dash','dash',{power:50,range:28,pp:10,cd:6,hit:.6}),
     M('Forest Cry','boost_roar','atkbuff',{pp:5,cd:10,hit:.5})]},
-  {id:'catmander', name:'Catmander', short:'Cat', type:'Fire', hp:760, speed:20, color:'#f06e28', moves:[
+  {id:'catmander', passive:{key:'rage', name:'Burning Rage', text:'25% more damage below 40% health'}, name:'Catmander', short:'Cat', type:'Fire', hp:380, speed:20, color:'#f06e28', moves:[
     M('Claw Swipe','melee_claw_swipe','melee',{power:34,range:10,pp:25,cd:1,hit:.42}),
     M('Pounce','melee_pounce','dash',{power:46,range:24,pp:12,cd:5,hit:.68}),
     M('Fire Breath','special_fire_breath','cone',{power:62,range:24,pp:10,cd:6,hit:.6}),
     M('Fireball','melee_tail_slap','shot',{power:48,range:42,pp:12,cd:4.5,hit:.55,knock:10}),
     M('Blaze Roar','boost_roar','atkbuff',{pp:5,cd:10,hit:.5})]},
-  {id:'turtledove', name:'Turtle Dove', short:'Dove', type:'Water', hp:840, speed:17, color:'#6ec8dc', moves:[
+  {id:'turtledove', passive:{key:'song', name:'Healing Song', text:'heals after 4s without being hit'}, name:'Turtle Dove', short:'Dove', type:'Water', hp:420, speed:17, color:'#6ec8dc', moves:[
     M('Peck','melee_peck','melee',{power:32,range:9,pp:30,cd:.9,hit:.45}),
     M('Dive Bomb','special_dive_bomb','dash',{power:60,range:30,pp:8,cd:7,hit:.7}),
     M('Tide Gust','special_gust','shot',{power:44,range:55,pp:12,cd:4.5,hit:.4,knock:18}),
     M('Shell Spin','special_shell_spin','aoe',{power:52,range:12,pp:10,cd:6,hit:.6}),
     M('Shell Song','boost_roar','defbuff',{pp:5,cd:10,hit:.5})]},
-  {id:'tigerbeetle', name:'Tiger Beetle', short:'Tiger', type:'Metal', hp:860, speed:18, color:'#aab0c8', moves:[
+  {id:'tigerbeetle', passive:{key:'firm', name:'Unshakable', text:'cannot be stunned or knocked back'}, name:'Tiger Beetle', short:'Tiger', type:'Metal', hp:430, speed:18, color:'#aab0c8', moves:[
     M('Claw Swipe','melee_claw_swipe','melee',{power:36,range:10,pp:25,cd:1.1,hit:.42}),
     M('Horn Charge','special_horn_charge','dash',{power:55,range:30,pp:10,cd:6,hit:.62,knock:10}),
     M('Shell Slam','special_shell_slam','aoe',{power:62,range:14,pp:8,cd:7,hit:.66,stun:.8}),
@@ -137,51 +146,206 @@ const PETS = [
 const BY_ID = Object.fromEntries(PETS.map(p => [p.id, p]));
 
 // ---------------------------------------------------------------- sound (synthesised, no files)
-let ac = null, master = null, hiss = null, muted = false;
+let ac = null, master = null, verb = null, hiss = null, muted = false, dest = null, lead = 0; // lead delays everything, used when measuring
+function buildAudio(ctx) {
+  const comp = ctx.createDynamicsCompressor(); comp.threshold.value = -14; comp.ratio.value = 5; comp.release.value = .18; comp.connect(ctx.destination);
+  const main = ctx.createGain(); main.gain.value = .55; main.connect(comp);
+  const conv = ctx.createConvolver(), ir = ctx.createBuffer(2, ctx.sampleRate * 1.1, ctx.sampleRate);
+  for (let c = 0; c < 2; c++) { const d = ir.getChannelData(c); for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / d.length, 3.2); }
+  conv.buffer = ir;
+  const send = ctx.createGain(); send.gain.value = .16; main.connect(send); send.connect(conv); conv.connect(comp);
+  const noiseBuf = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate), d = noiseBuf.getChannelData(0);
+  for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+  ac = ctx; master = main; verb = conv; hiss = noiseBuf;
+}
 function initAudio() {
   if (!window.AudioContext) return;
-  if (!ac) {
-    ac = new AudioContext();
-    master = ac.createGain(); master.gain.value = .5; master.connect(ac.destination);
-    hiss = ac.createBuffer(1, ac.sampleRate * 2, ac.sampleRate);
-    const d = hiss.getChannelData(0);
-    for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
-  }
+  if (!ac) buildAudio(new AudioContext());
   if (ac.state === 'suspended') ac.resume();
 }
 addEventListener('pointerdown', initAudio, true);
 addEventListener('keydown', initAudio, true);
-function envelope(vol, t, dur) {
-  const g = ac.createGain();
-  g.gain.setValueAtTime(.001, t); g.gain.exponentialRampToValueAtTime(vol, t + .012); g.gain.exponentialRampToValueAtTime(.001, t + dur);
-  g.connect(master);
+const audible = () => ac && !muted && (ac.state === 'running' || ac instanceof OfflineAudioContext);
+
+// a group of sounds that can be panned to where it happens and cut off if the move is interrupted
+function makeBus(pos, vol = 1) {
+  if (!audible()) return null;
+  const g = ac.createGain(); g.gain.value = vol;
+  let pan = 0;
+  if (pos && typeof camera !== 'undefined') pan = THREE.MathUtils.clamp(pos.clone().project(camera).x, -1, 1) * .5;
+  if (ac.createStereoPanner) { const p = ac.createStereoPanner(); p.pan.value = pan || 0; g.connect(p); p.connect(master); }
+  else g.connect(master);
   return g;
 }
-function tone(from, to, dur, type = 'sine', vol = .3, delay = 0) {
-  if (!ac || muted || ac.state !== 'running') return;
-  const t = ac.currentTime + delay, o = ac.createOscillator();
+function onBus(bus, fn) { const before = dest; dest = bus; fn(); dest = before; return bus; }
+function hush(bus) { if (bus && ac) bus.gain.setTargetAtTime(0, ac.currentTime, .04); }
+
+function env(t, dur, vol, attack = .008, hold = 0) {
+  const g = ac.createGain();
+  g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(vol, t + attack);
+  if (hold) g.gain.setValueAtTime(vol, t + attack + hold);
+  g.gain.exponentialRampToValueAtTime(.0001, t + Math.max(dur, attack + hold + .02));
+  g.connect(dest || master);
+  return g;
+}
+function wobble(param, t, dur, rate, depth) {
+  const l = ac.createOscillator(), a = ac.createGain();
+  l.frequency.value = rate; a.gain.value = depth; l.connect(a); a.connect(param); l.start(t); l.stop(t + dur + .05);
+}
+// pitched sound: from one frequency to another, optionally with vibrato, tremolo or FM for grit
+function osc(from, to, dur, {type = 'sine', vol = .3, at = 0, attack, hold, vib, trem, fm, lowpass} = {}) {
+  if (!audible()) return;
+  const t = ac.currentTime + lead + at, o = ac.createOscillator();
   o.type = type; o.frequency.setValueAtTime(from, t); o.frequency.exponentialRampToValueAtTime(to, t + dur);
-  o.connect(envelope(vol, t, dur)); o.start(t); o.stop(t + dur);
+  if (vib) wobble(o.frequency, t, dur, vib[0], vib[1]);
+  if (fm) wobble(o.frequency, t, dur, fm[0], fm[1]);
+  let node = o;
+  if (lowpass) { const f = ac.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = lowpass; o.connect(f); node = f; }
+  const g = env(t, dur, vol, attack, hold);
+  if (trem) { const a = ac.createGain(); a.gain.value = 1 - trem[1] / 2; wobble(a.gain, t, dur, trem[0], trem[1] / 2); node.connect(a); a.connect(g); } else node.connect(g);
+  o.start(t); o.stop(t + dur + .05);
 }
-function noise(dur, from, to, vol = .3, kind = 'lowpass', delay = 0) {
-  if (!ac || muted || ac.state !== 'running') return;
-  const t = ac.currentTime + delay, s = ac.createBufferSource(), f = ac.createBiquadFilter();
+// filtered noise: wind, impacts, fire, water
+function nz(from, to, dur, {kind = 'bandpass', q = 1, vol = .3, at = 0, attack, hold, trem} = {}) {
+  if (!audible()) return;
+  const t = ac.currentTime + lead + at, s = ac.createBufferSource(), f = ac.createBiquadFilter();
   s.buffer = hiss; s.loop = true;
-  f.type = kind; f.frequency.setValueAtTime(from, t); f.frequency.exponentialRampToValueAtTime(to, t + dur);
-  s.connect(f); f.connect(envelope(vol, t, dur)); s.start(t); s.stop(t + dur);
+  f.type = kind; f.Q.value = q; f.frequency.setValueAtTime(from, t); f.frequency.exponentialRampToValueAtTime(to, t + dur);
+  s.connect(f);
+  const g = env(t, dur, vol, attack, hold);
+  if (trem) { const a = ac.createGain(); a.gain.value = 1 - trem[1] / 2; wobble(a.gain, t, dur, trem[0], trem[1] / 2); f.connect(a); a.connect(g); } else f.connect(g);
+  s.start(t, Math.random() * 1.5); s.stop(t + dur + .05);
 }
+// a throat: a buzzy source shaped by two moving resonances, like a vowel
+function voice(dur, pitch, from, to, {vol = .35, at = 0, rough, breath = .08, vib = [6, 4], type = 'sawtooth', attack = .04} = {}) {
+  if (!audible()) return;
+  const t = ac.currentTime + lead + at, o = ac.createOscillator(), mix = ac.createGain();
+  o.type = type; o.frequency.setValueAtTime(pitch[0], t);
+  pitch.slice(1).forEach((p, i) => o.frequency.exponentialRampToValueAtTime(p, t + dur * (i + 1) / (pitch.length - 1)));
+  wobble(o.frequency, t, dur, vib[0], vib[1]);
+  [0, 1].forEach(k => {
+    const f = ac.createBiquadFilter(), a = ac.createGain();
+    f.type = 'bandpass'; f.Q.value = k ? 9 : 5; f.frequency.setValueAtTime(from[k], t); f.frequency.exponentialRampToValueAtTime(to[k], t + dur);
+    a.gain.value = k ? 2.2 : 3.2; o.connect(f); f.connect(a); a.connect(mix);
+  });
+  const g = env(t, dur, vol, attack, dur * .45);
+  if (rough) { const a = ac.createGain(); a.gain.value = .65; wobble(a.gain, t, dur, rough, .35); mix.connect(a); a.connect(g); } else mix.connect(g);
+  o.start(t); o.stop(t + dur + .05);
+  if (breath) nz(from[1], to[1], dur, {q: 2, vol: vol * breath, at, attack});
+}
+
+// cartoon building blocks
+const boing = (at = 0, f = 220, vol = .3, dur = .35) => osc(f, f * 2.1, dur, {at, vol, vib:[22, f * .35]});
+const pop = (at = 0, f = 380, vol = .35) => osc(f, f * 3, .07, {at, vol, attack:.003});
+const bonk = (at = 0, f = 560, vol = .4) => { osc(f, f * .5, .13, {type:'triangle', at, vol, attack:.002}); osc(f * 1.5, f * 1.45, .05, {at, vol: vol * .5, attack:.002}); };
+const slide = (at, from, to, dur, vol = .22) => osc(from, to, dur, {at, vol, attack: dur * .15, hold: dur * .5, vib:[11, from * .03]});
+const zip = (at, dur = .18, vol = .22) => { nz(700, 4200, dur, {q:3, vol, at, attack: dur * .5}); osc(350, 1100, dur, {at, vol: vol * .5, attack: dur * .4}); };
+const sparkle = (at = 0, base = 1320, n = 5, vol = .13) => [1, 1.26, 1.5, 2, 2.52, 3].slice(0, n).forEach((r, i) => { osc(base * r, base * r, .22, {type:'triangle', at: at + i * .055, vol, attack:.004}); });
+const blip = (at, f, dur = .07, vol = .16) => osc(f, f * 1.04, dur, {type:'square', at, vol, attack:.004, lowpass:3200});
+const bubble = (at, f = 420, vol = .25) => osc(f, f * 2.6, .09, {at, vol, attack:.01});
+const poof = (at = 0, vol = .3) => { nz(1400, 300, .22, {kind:'lowpass', at, vol, attack:.012}); osc(200, 90, .16, {at, vol: vol * .8}); };
+
+// one syllable of a little monster's voice: a vowel-shaped buzz with a pure tone on top to keep it sweet
+function say(at, dur, pitch, from, to, {vol = .3, vib = [9, 10]} = {}) {
+  voice(dur, pitch, from, to, {at, vol, vib, type:'square', breath:0, attack:.015});
+  if (!audible()) return;
+  const step_ = dur / (pitch.length - 1);
+  pitch.slice(1).forEach((p, i) => osc(pitch[i] * 2, p * 2, step_, {at: at + i * step_, vol: vol * .18, attack:.012, hold: step_ * .4}));
+}
+const OO = [380, 850], AH = [900, 1500], EE = [450, 2600], MM = [300, 1100];
+
+// each pet's own cry; 'yelp' when hurt, 'cry' normally, 'roar' for boosts, 'faint' when beaten
+const CALLS = {
+  oxdillo(size, at) { // "mu-mooo!"
+    if (size === 'yelp') return say(at, .2, [330, 440, 260], OO, AH, {vol:.34});
+    if (size === 'faint') { say(at, .35, [300, 260], AH, OO); return say(at + .38, .7, [250, 140], OO, MM, {vib:[7, 16]}); }
+    say(at, .14, [230, 300], MM, OO);
+    say(at + .17, size === 'roar' ? .8 : .36, [270, 390, 310], OO, AH, {vol:.36});
+    if (size === 'roar') sparkle(at + .45, 880);
+  },
+  squirreldeer(size, at) { // "pi-ri-lii!"
+    if (size === 'yelp') return say(at, .18, [1000, 1300, 750], EE, AH, {vol:.55});
+    if (size === 'faint') return [[950, 0], [780, .24], [520, .5]].forEach(([p, s], i) => say(at + s, i === 2 ? .55 : .2, [p, p * .7], EE, OO, {vib:[12, 40]}));
+    [[780, 0], [990, .1], [1320, .2]].forEach(([p, s], i) => say(at + s, i === 2 ? (size === 'roar' ? .6 : .24) : .09, [p, p * 1.15], EE, EE, {vib: i === 2 ? [24, 70] : [9, 10]}));
+    if (size === 'roar') sparkle(at + .5, 1568);
+  },
+  catmander(size, at) { // "mya-ow!"
+    if (size === 'yelp') return say(at, .16, [700, 1200, 800], EE, AH);
+    if (size === 'faint') return say(at, .9, [760, 640, 300], EE, OO, {vib:[8, 34]});
+    say(at, .13, [520, 820], MM, EE);
+    say(at + .14, size === 'roar' ? .75 : .3, [880, 1040, 560], AH, OO, {vol:.32, vib: size === 'roar' ? [20, 60] : [9, 14]});
+    if (size === 'roar') { zip(at + .6); sparkle(at + .7, 1175); }
+  },
+  turtledove(size, at) { // "coo-roo, pip!"
+    const note = (s, p, d) => { osc(p * .8, p, d, {at: at + s, vol:.3, attack:.03, hold: d * .4, vib:[18, p * .03]}); say(at + s, d, [p * .8, p], OO, OO, {vol:.14}); };
+    if (size === 'yelp') { bubble(at, 800, .3); return bubble(at + .07, 620, .25); }
+    if (size === 'faint') return [[0, 600, .3], [.34, 480, .3], [.7, 330, .55]].forEach(n => note(...n));
+    note(0, 620, .2); note(.23, 780, .26);
+    if (size === 'roar') { note(.52, 930, .6); sparkle(at + .65, 1400); } else bubble(at + .55, 900, .2);
+  },
+  tigerbeetle(size, at) { // a kitten-sized "grr-chi!" with beetle chirps
+    const chirps = (s, n) => { for (let i = 0; i < n; i++) blip(at + s + i * .045, 1900 + (i % 2) * 500, .03, .08); };
+    if (size === 'yelp') { say(at, .14, [480, 760, 520], AH, EE); return chirps(.1, 3); }
+    if (size === 'faint') { say(at, .8, [430, 360, 170], AH, MM, {vib:[14, 26]}); return chirps(.75, 3); }
+    const d = size === 'roar' ? .7 : .28;
+    voice(d, [260, 330, 290], AH, EE, {at, vol:.34, vib:[31, 45], type:'square', breath:.05});
+    say(at + d, .18, [560, 900], AH, EE); chirps(d + .2, size === 'roar' ? 8 : 4);
+  },
+};
+const call = (id, size = 'cry', at = 0) => CALLS[id](size, at);
+
+// what each animation sounds like; hit = seconds until it lands, len = length of the animation
+const MOVE_SOUNDS = {
+  melee_headbutt(id, hit) { slide(hit - .28, 300, 800, .24); call(id, 'yelp', Math.max(0, hit - .4)); bonk(hit, 500, .45); },
+  melee_backkick(id, hit) { zip(hit - .2, .2); boing(hit, 190, .3, .28); },
+  melee_claw_swipe(id, hit) { zip(hit - .16, .12); blip(hit - .06, 1500, .05, .2); zip(hit - .03, .12); blip(hit + .07, 1900, .05, .2); },
+  melee_peck(id, hit) { pop(hit - .13, 700); pop(hit, 900); },
+  melee_tail_slap(id, hit) { boing(hit - .25, 260, .2, .24); zip(hit - .1); pop(hit, 260, .4); sparkle(hit + .05, 1047, 3); },
+  melee_pounce(id, hit) { call(id, 'yelp', 0); boing(hit - .42, 240, .3, .4); slide(hit - .2, 1200, 500, .2); poof(hit, .45); },
+  melee_horn_toss(id, hit) { zip(hit - .25, .25); osc(1568, 1560, .5, {at: hit, vol:.28, attack:.003}); osc(2350, 2340, .35, {at: hit, vol:.14, attack:.003}); sparkle(hit + .08, 1760, 3); },
+  special_roll_stun(id, hit) { call(id, 'yelp', 0); for (let t = .2, gap = .22, f = 220; t < hit - .05; t += gap, gap = Math.max(.065, gap * .83), f *= 1.09) boing(t, f, .2, gap * .9); poof(hit, .55); bonk(hit, 300, .45); sparkle(hit + .12, 1319, 6); },
+  special_quake_stomp(id, hit) { call(id, 'cry', 0); slide(hit - .6, 250, 900, .42); slide(hit - .18, 900, 200, .18); poof(hit, .6); for (let i = 0; i < 6; i++) boing(hit + i * .09, 150 - i * 12, .26 - i * .035, .12); },
+  special_charge_blast(id, hit) { for (let i = 0, t = 0, gap = .13; t < hit - .08; i++, t += gap, gap = Math.max(.045, gap * .9)) blip(t, 440 * Math.pow(1.09, i), gap * .8, .1); slide(0, 300, 1500, hit, .12); pop(hit, 500, .45); zip(hit, .3, .28); sparkle(hit + .05, 1568, 4); },
+  special_spin_dash(id, hit) { for (let t = 0, gap = .17, f = 400; t < hit; t += gap, gap = Math.max(.06, gap * .86), f *= 1.08) slide(t, f, f * 1.7, gap * .9, .16); zip(hit - .1, .3, .3); poof(hit, .4); sparkle(hit + .1, 1760, 4); },
+  special_fire_breath(id, hit, len) { slide(0, 300, 700, hit, .16); call(id, 'cry', Math.max(0, hit - .3)); nz(900, 1700, len - hit, {q:.8, vol:.26, at: hit, attack:.06, hold:(len - hit) * .5, trem:[16, .7]}); for (let t = hit, i = 0; t < len - .1; t += .075, i++) bubble(t, 340 + (i % 3) * 140, .14); },
+  special_dive_bomb(id, hit) { call(id, 'cry', 0); slide(hit * .3, 2000, 380, hit * .7, .24); poof(hit, .45); [0, .06, .13, .21, .3].forEach((s, i) => bubble(hit + s, 420 + i * 130, .3 - i * .04)); },
+  special_gust(id, hit) { [0, .16, .32].forEach(s => zip(Math.max(0, hit - .4 + s), .15, .2)); slide(hit, 700, 1500, .45, .2); slide(hit + .3, 1400, 900, .45, .14); nz(900, 2600, .8, {q:5, vol:.3, at: hit, attack:.2}); sparkle(hit + .2, 1397, 4); },
+  special_shell_spin(id, hit, len) { for (let t = .08, i = 0; t < len - .3; t += .12, i++) slide(t, i % 2 ? 900 : 600, i % 2 ? 600 : 900, .11, .16); [0, .05, .11, .18].forEach((s, i) => bubble(hit + s, 500 + i * 160)); poof(hit, .3); },
+  special_horn_charge(id, hit) { call(id, 'yelp', 0); for (let t = .25, i = 0; t < hit - .08; t += .09, i++) blip(t, i % 2 ? 390 : 310, .05, .15); slide(hit - .45, 400, 1400, .4, .18); bonk(hit, 420, .5); osc(1760, 1750, .5, {at: hit, vol:.2}); sparkle(hit + .1, 1319, 5); },
+  special_shell_slam(id, hit) { boing(.1, 170, .3, Math.min(.6, hit * .5)); slide(hit * .45, 1500, 260, hit * .55, .22); call(id, 'yelp', hit * .3); poof(hit, .6); bonk(hit, 300, .45); for (let i = 1; i < 5; i++) boing(hit + i * .1, 160 - i * 14, .24 - i * .04, .12); },
+  boost_roar(id, hit, len, move) { call(id, 'roar', Math.max(0, hit - .4)); sparkle(hit + .1, move.kind === 'atkbuff' ? 880 : 660, 6, .16); },
+};
+// the sound a hit makes comes from the attacker's element, with stars for a big one
+const IMPACTS = {
+  Wood(heavy) { bonk(0, 660); bonk(.07, 880, .3); if (heavy) { poof(0); sparkle(.1, 1568); } },
+  Fire(heavy) { pop(0, 300, .4); nz(2600, 900, .2, {q:1.2, vol:.35, attack:.01}); bubble(.05, 600); if (heavy) { poof(0, .45); sparkle(.1, 1319); } },
+  Earth(heavy) { poof(0, .45); bonk(0, 320); if (heavy) { boing(.05, 120, .4, .3); sparkle(.15, 1047); } },
+  Metal(heavy) { bonk(0, 500, .25); osc(2093, 2085, .4, {vol:.26, attack:.002}); osc(3136, 3120, .25, {vol:.12, attack:.002}); if (heavy) { poof(0); sparkle(.08, 2093); } },
+  Water(heavy) { bubble(0, 380, .45); bubble(.06, 560, .3); poof(0, .25); if (heavy) { [.12, .18, .25].forEach((s, i) => bubble(s, 500 + i * 180)); sparkle(.2, 1175); } },
+};
+const STEPS = {
+  oxdillo: (at = 0) => osc(190, 110, .08, {at, vol:.28, attack:.004}),
+  squirreldeer: (at = 0) => osc(720, 980, .045, {type:'triangle', at, vol:.16, attack:.003}),
+  catmander: (at = 0) => osc(430, 620, .05, {at, vol:.17, attack:.008}),
+  turtledove: (at = 0) => { osc(520, 380, .06, {at, vol:.15, attack:.01}); nz(1300, 700, .07, {q:1.5, at, vol:.08, attack:.02}); },
+  tigerbeetle: (at = 0) => [0, .05].forEach((d, i) => osc(1250 + i * 250, 1150 + i * 250, .025, {type:'triangle', at: at + d, vol:.13, attack:.002})),
+};
+// levels that even the sounds out, from measuring each one
+const LOUDER = {melee_claw_swipe:2.2, melee_backkick:2, melee_tail_slap:1.8, melee_peck:1.5, melee_horn_toss:1.4};
 const sfx = {
-  swing: () => noise(.14, 600, 2400, .18, 'bandpass'),
-  hit: () => { noise(.12, 2400, 300, .45); tone(170, 60, .14, 'square', .22); },
-  heavy: () => { noise(.35, 1800, 80, .7); tone(120, 35, .4, 'sine', .7); tone(300, 60, .2, 'sawtooth', .2); },
-  roar: () => { tone(190, 80, .9, 'sawtooth', .28); tone(140, 62, .9, 'square', .14); noise(.9, 900, 250, .3); },
-  fire: () => noise(.8, 1400, 300, .45),
-  shot: () => tone(700, 180, .3, 'triangle', .3),
-  stomp: () => { tone(90, 30, .5, 'sine', .8); noise(.4, 500, 60, .5); },
-  swap: () => { tone(350, 700, .12, 'square', .15); tone(520, 1040, .14, 'square', .15, .09); },
-  ko: () => [440, 330, 220].forEach((f, i) => tone(f, f * .9, .25, 'square', .18, i * .16)),
-  win: () => [523, 659, 784, 1046].forEach((f, i) => tone(f, f, .28, 'square', .16, i * .13)),
-  lose: () => [392, 330, 262, 196].forEach((f, i) => tone(f, f, .34, 'triangle', .25, i * .18)),
+  move(f, move, len) {
+    const bus = f.moveBus = makeBus(f.pos, (f.side ? .75 : 1) * (LOUDER[move.anim] || 1));
+    if (bus) onBus(bus, () => MOVE_SOUNDS[move.anim](f.def.id, len * move.hit, len, move));
+  },
+  impact(type, heavy, pos) { const bus = makeBus(pos, 1.2); if (bus) onBus(bus, () => IMPACTS[type](heavy)); },
+  call(f, size, at = 0) { const bus = makeBus(f.pos, f.side ? .75 : 1); if (bus) onBus(bus, () => call(f.def.id, size, at)); },
+  step(f) { const bus = makeBus(f.pos, f.side ? .5 : 1); if (bus) onBus(bus, STEPS[f.def.id]); },
+  swap(f) { poof(0, .35); slide(0, 500, 1500, .18); sparkle(.12, 1047, 4); sfx.call(f, 'cry', .28); },
+  tag(type, combo) { poof(0, .5); boing(0, 130, .35, .3); IMPACTS[type](true); if (combo) sparkle(.1, 1760, 6); },
+  combo() { [523, 659, 784, 1046, 1318, 1568].forEach((f, i) => blip(i * .055, f, .12, .26)); sparkle(.34, 1568, 5, .2); },
+  ko(f) { sfx.call(f, 'faint'); slide(.2, 900, 200, .8, .18); poof(1.05, .4); sparkle(1.15, 1319, 4, .08); },
+  win() { [[523, 0, .1], [523, .11, .1], [523, .22, .1], [659, .34, .24], [587, .6, .12], [659, .74, .12], [784, .88, .7]].forEach(([f, at, d]) => { blip(at, f, d, .17); osc(f * 2, f * 2, d, {type:'triangle', at, vol:.12}); osc(f / 4, f / 4, d, {type:'triangle', at, vol:.2}); }); sparkle(1.05, 1568, 6); },
+  lose() { [[370, 0, .3], [349, .34, .3], [330, .68, .3], [311, 1.02, .9]].forEach(([f, at, d], i) => osc(f * 1.06, f * (i === 3 ? .9 : .96), d, {type:'square', at, vol:.2, attack:.04, hold: d * .5, lowpass:900, vib:[6, i === 3 ? 12 : 3]})); },
 };
 
 // ---------------------------------------------------------------- scene
@@ -222,6 +386,25 @@ function liftNeeded(eye, target) {
   }
   return 30;
 }
+// each section of the stage feeds one element: greenery, lava, water, golden rocks, and the carved centre
+function zoneAt(p) {
+  const r = Math.hypot(p.x, p.z);
+  if (r < 11) return 'Earth';
+  if (r < 19 || Math.abs(p.x) < 6 || Math.abs(p.z) < 6) return null; // the stone paths are neutral
+  return p.z < 0 ? (p.x < 0 ? 'Wood' : 'Fire') : (p.x < 0 ? 'Water' : 'Metal');
+}
+const powered = f => zoneAt(f.pos) === f.def.type;
+function zoneSigns() {
+  for (const [type, x, z] of [['Wood',-18,-18],['Fire',18,-18],['Water',-18,18],['Metal',18,18],['Earth',0,0]]) {
+    const c = document.createElement('canvas'); c.width = c.height = 128;
+    const g = c.getContext('2d');
+    g.font = 'bold 96px serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.lineWidth = 10; g.strokeStyle = '#000'; g.strokeText(HANZI[type], 64, 68); g.fillStyle = COLORS[type]; g.fillText(HANZI[type], 64, 68);
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(7, 7), new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c), transparent:true, opacity:.75, depthWrite:false}));
+    m.rotation.x = -Math.PI / 2; m.position.set(x, 1, z); scene.add(m);
+  }
+}
+zoneSigns();
 // where the rocks, pillars and walls stand, as a 64 x 64 grid of bits measured from the model
 const BLOCKED = 'fffffffffffffffffffffffffffffffffffff87ff83fffffffffc3ffff8fffffffff0fffffe3fffffffe3ffffff8fffffff8fc3ff87e7ffffff3e030100f1fffffef83800007cfffffdf0780000fe7ffffbe4780000ff3ffff7fc100003ffdfffeff800003bffefffcff8000039ffe7ff9ff0000038fff7ffbff8000018fdf3ff3ff8000001fbf9fe77e00000018ff9fe77e00000001efcfce7c00000001fecfcee000000003f4e7dce000000002c0679c400000000000779c000000000000739800000000000073b800000000000033fe000000000000ffff000000000001ffff000000000001fffe000000000001fffe000000000001fffe000000000001fffe000000000001ffff000000000001ffff000000000001fffe000000000000fffe000000000000ff980000000000003398000000000000739c000000000000739c00000000006067cc000000001de6e7ce01c000001ff6efe681c0000003f0cfe7c3c0000007f1cff3c3e0000007e19ff3808000007fe39ffbc00000007ff73ff9e00000007fff7ffcec000001ffff7ffefe000003fffeffff3f000007eff9ffff9f000003f3fbffffcf00000479e7ffffe7c0000207cffffff1f03ff81f1ffffffcfc3ff87c7ffffffe3ffffff0ffffffff87ffffc3ffffffffe1ffff0ffffffffffc7ff87fffffffffffffffffffffffffffffffffffffffffffffffffffff';
 const blocked = (x, z) => {
@@ -339,7 +522,7 @@ function play(f, anim, duration) {
   f.action = next; f.anim = anim; f.animStart = now(); f.oneShot = duration;
 }
 const animLength = (f, anim) => f.model.clips[anim].duration;
-const cancel = f => { f.pending = f.dash = null; };
+const cancel = f => { f.pending = f.dash = null; hush(f.moveBus); f.moveBus = null; };
 
 function damage(att, def, move) {
   if (def.hp <= 0 || over) return;
@@ -347,6 +530,11 @@ function damage(att, def, move) {
   const adv = advantage(att, def);
   let n = move.power * (adv > 0 ? 1.5 : adv < 0 ? .67 : 1) * rand(.9, 1.1);
   if (now() < att.atkUntil) n *= 1.4;
+  if (powered(att)) n *= ZONE_BONUS;
+  if (now() < att.comboUntil) n *= COMBO_BONUS;
+  if (att.def.passive.key === 'rage' && att.hp < att.def.hp * .4) n *= 1.25;
+  if (def.def.passive.key === 'shell') n *= .85;
+  def.hitAt = now();
   if (now() < def.defUntil) n *= .6;
   n = Math.floor(n);
   def.hp = Math.max(0, def.hp - n);
@@ -360,13 +548,15 @@ function damage(att, def, move) {
   def.flash = 1;
   freeze = heavy ? .1 : .05;
   shake = Math.max(shake, heavy ? 1 : .4);
-  (heavy ? sfx.heavy : sfx.hit)();
+  sfx.impact(att.def.type, heavy, def.pos);
+  if (heavy && def.hp > 0) sfx.call(def, 'yelp', .06);
   burst(def.pos.clone().setY(3.5), att.def.color, heavy ? 14 : 6, heavy ? 7 : 4);
   puff(def.pos.clone().setY(3), '#ffffff', 2, heavy ? 8 : 5, .18);
-  def.push = gapVec(att, def).normalize().multiplyScalar((move.knock || (heavy ? 7 : 2.5)) * 4);
+  const firm = def.def.passive.key === 'firm';
+  if (!firm) def.push = gapVec(att, def).normalize().multiplyScalar((move.knock || (heavy ? 7 : 2.5)) * 4);
 
   if (def.hp <= 0) return knockOut(att, def);
-  if (move.stun) {
+  if (move.stun && !firm) {
     def.stunUntil = now() + move.stun;
     def.busyUntil = 0; def.swinging = false; cancel(def);
     floating(def.pos, 11, 'Stunned!', '#ffff78');
@@ -382,18 +572,18 @@ function knockOut(att, def) {
   play(def, 'faint', 1e9);
   floating(def.pos, 8, `${def.def.name} fainted!`, '#ff8a80', true);
   log(`${def.def.name} fainted`);
-  sfx.ko();
+  sfx.ko(def);
   const side = sides[def.side];
   if (side.team.some(f => f.hp > 0)) { side.nextAt = now() + 1.4; return; }
   over = true;
   cancel(att); att.dash = null;
   play(att, 'victory', 1e9);
   $('#banner div').textContent = att.side === 0 ? 'You win!' : 'You lose';
-  later(1, () => { $('#banner').hidden = false; (att.side === 0 ? sfx.win : sfx.lose)(); });
+  later(1, () => { $('#banner').hidden = false; (att.side === 0 ? sfx.win : sfx.lose)(); sfx.call(att, 'cry', 1.1); });
 }
 
 // ---------------------------------------------------------------- switching
-function bringIn(side, k) {
+function bringIn(side, k, tagged) {
   const s = sides[side], out = s.team[s.i], f = s.team[k];
   cancel(out); out.root.visible = false;
   s.i = k; s.nextAt = 0;
@@ -405,10 +595,30 @@ function bringIn(side, k) {
   ring(f.pos, f.def.color, 8);
   burst(f.pos.clone().setY(3), f.def.color, 10, 5);
   floating(f.pos, 8, `Go, ${f.def.name}!`, '#ffffff');
-  sfx.swap();
+  sfx.swap(f);
   f.flee = null;
   if (!side) { endAim(); buildPad(); }
   labels();
+  if (tagged) tagIn(f, GENERATES[out.def.type] === f.def.type);
+}
+// a chosen switch crashes in with a blast; in generating order it hits twice as hard and powers the newcomer up
+function tagIn(f, combo) {
+  const at = f.pos.clone(), token = f.pending = {}, r = combo ? TAG_RADIUS + 3 : TAG_RADIUS;
+  warn(f, {type:'circle', at, r}, .35, token);
+  if (combo) {
+    f.comboUntil = now() + COMBO_TIME;
+    floating(f.pos, 11, 'ELEMENT COMBO!', COLORS[f.def.type], true);
+    log(`${f.def.name} made an element combo`);
+    sfx.combo();
+  }
+  later(.35, () => {
+    if (over || sides[f.side]?.team[sides[f.side].i] !== f) return;
+    ring(at, COLORS[f.def.type], r); later(.1, () => ring(at, '#ffffff', r));
+    burst(at.clone().setY(2), COLORS[f.def.type], combo ? 30 : 16, r);
+    shake = Math.max(shake, combo ? 1.4 : .8); sfx.tag(f.def.type, combo);
+    const t = other(f);
+    if (gapVec(f, t).length() <= r) damage(f, t, {name:'Tag-in', power:TAG_POWER * (combo ? 2 : 1), knock:14});
+  });
 }
 const dashLength = (f, move, aim) => aim ? move.range * THREE.MathUtils.clamp(aim.length(), .4, 1) : THREE.MathUtils.clamp(gapVec(f, other(f)).length() - 4, 0, move.range);
 function useSwitch(side, k) {
@@ -417,7 +627,7 @@ function useSwitch(side, k) {
   const f = s.team[s.i], next = s.team[k];
   if (!next || k === s.i || next.hp <= 0 || f.hp <= 0 || now() < f.stunUntil || now() < s.switchAt) return false; // switching may cut an attack short
   s.switchAt = now() + SWITCH_COOLDOWN;
-  bringIn(side, k);
+  bringIn(side, k, true);
   return true;
 }
 function bestBench(side) {
@@ -439,11 +649,11 @@ function resolve(f, move, from) {
     if (gap <= move.range && f.dir.dot(to) > .2) damage(f, t, move);
     else floating(f.pos, 7, 'Missed', '#ffffff');
   } else if (move.kind === 'dash') {
-    ring(f.pos, color, 7); sfx.stomp();
+    ring(f.pos, color, 7);
     const path = f.pos.clone().sub(from), along = THREE.MathUtils.clamp(t.pos.clone().sub(from).dot(path) / (path.lengthSq() || 1), 0, 1);
     if (from.clone().addScaledVector(path, along).distanceTo(t.pos) <= 7) damage(f, t, move); else floating(f.pos, 7, 'Missed', '#ffffff'); // hits anything along the way
   } else if (move.kind === 'aoe') {
-    ring(f.pos, color, move.range); sfx.stomp(); shake = Math.max(shake, .6);
+    ring(f.pos, color, move.range); shake = Math.max(shake, .6);
     for (let i = 0; i < 14; i++) {
       const a = rand(0, 6.28), r = rand(2, move.range);
       puff(new THREE.Vector3(f.pos.x + Math.cos(a)*r, 1, f.pos.z + Math.sin(a)*r), '#967850', 1.5, 3, .5);
@@ -454,11 +664,9 @@ function resolve(f, move, from) {
     mesh.scale.setScalar(2.4);
     mesh.position.copy(f.pos).addScaledVector(f.dir, 4).setY(3.5);
     scene.add(mesh);
-    sfx.shot();
     shots.push({mesh, from:f, move, vel: f.dir.clone().multiplyScalar(55), left: move.range});
   } else if (move.kind === 'cone') {
     const dir = f.dir.clone(), from = f.pos.clone();
-    sfx.fire();
     for (let i = 0; i < 28; i++) later(i * .012, () => {
       const d = dir.clone().applyAxisAngle(THREE.Object3D.DEFAULT_UP, rand(-.4, .4));
       puff(from.clone().addScaledVector(dir, 3).setY(3), new THREE.Color().setHSL(rand(.02,.12), 1, .55), 1.2, 4, .45,
@@ -487,6 +695,7 @@ function useMove(f, i, aim) {
   const len = animLength(f, move.anim);
   play(f, move.anim, len);
   f.busyUntil = now() + len; f.swinging = i === 0;
+  if (i > 0 && f.def.passive.key === 'fleet') f.fleetUntil = now() + len + 2;
   const token = f.pending = {};
   if (move.kind === 'dash') {
     const travel = dashLength(f, move, aim);
@@ -497,7 +706,7 @@ function useMove(f, i, aim) {
     const shape = shapeFor(move, at, dir, move.kind === 'dash' ? f.dash.to.distanceTo(at) : 0);
     if (shape) warn(f, shape, delay, token);
   }
-  if (move.kind === 'atkbuff' || move.kind === 'defbuff') sfx.roar(); else sfx.swing();
+  sfx.move(f, move, len);
   later(delay, () => { if (f.pending === token && !over) resolve(f, move, at); });
   return true;
 }
@@ -513,7 +722,7 @@ function newFighter(id, side) {
   root.visible = false;
   const f = {def, model, root, skins, side, mixer: new THREE.AnimationMixer(body), pos: new THREE.Vector3(0, 0, side ? -22 : 22), dir: new THREE.Vector3(0, 0, side ? 1 : -1),
     hp: def.hp, pp: def.moves.map(m => m.pp), cd: def.moves.map(() => 0), busyUntil:0, stunUntil:0, atkUntil:0, defUntil:0,
-    invulnUntil:0, flee:null, flash:0, nextThink: now() + 1.5, strafe: 0};
+    invulnUntil:0, flee:null, flash:0, comboUntil:0, fleetUntil:0, hitAt:0, nextThink: now() + 1.5, strafe: 0};
   play(f, 'idle', null);
   return f;
 }
@@ -836,7 +1045,7 @@ function step(dt) {
         if (f.push.length() < 1) f.push = null;
       }
       if (move.lengthSq() > 0) {
-        clampField(f.pos.addScaledVector(move, f.def.speed * dt));
+        clampField(f.pos.addScaledVector(move, f.def.speed * (now() < f.fleetUntil ? 1.35 : 1) * dt));
         f.dir.copy(move);
         const gait = f.def.speed >= 20 ? 'run' : 'walk';
         if (f.anim !== gait) play(f, gait, null);
@@ -850,9 +1059,16 @@ function step(dt) {
         }
       }
     }
+    if (f.hp > 0 && !over && f.def.passive.key === 'song' && now() - f.hitAt > 4) f.hp = Math.min(f.def.hp, f.hp + f.def.hp * .02 * dt);
+    if (powered(f) && f.hp > 0 && Math.random() < dt * 12)
+      puff(f.pos.clone().add(new THREE.Vector3(rand(-2.5, 2.5), .5, rand(-2.5, 2.5))), COLORS[f.def.type], .9, .2, .6, f.pos.clone().add(new THREE.Vector3(rand(-2, 2), 7, rand(-2, 2))));
     if (now() < f.stunUntil && Math.random() < dt * 20)
       puff(f.pos.clone().add(new THREE.Vector3(Math.cos(clock*7)*2.5, 8, Math.sin(clock*7)*2.5)), '#fff05a', .8, .3, .35);
     f.mixer.update(dt);
+    if (f.hp > 0 && (f.anim === 'walk' || f.anim === 'run')) { // two footfalls each stride
+      const beat = Math.floor(f.action.time / f.action.getClip().duration * 2);
+      if (beat !== f.beat) { f.beat = beat; sfx.step(f); }
+    }
   }
   if (me && !over && me.hp > 0 && foe.hp > 0) { // keep the two pets from overlapping
     const apart = me.pos.clone().sub(foe.pos), d = apart.length();
@@ -905,7 +1121,7 @@ function hud() {
   sides.forEach((s, side) => {
     const f = s.team[s.i], bar = $('#bars').children[side];
     bar.querySelector('.hp i').style.width = `${f.hp / f.def.hp * 100}%`;
-    bar.querySelector('.hp b').textContent = `${f.hp} / ${f.def.hp}${now() < f.atkUntil ? '  ATK+' : ''}${now() < f.defUntil ? '  DEF+' : ''}`;
+    bar.querySelector('.hp b').textContent = `${Math.ceil(f.hp)} / ${f.def.hp}${powered(f) ? ' ▲' : ''}${now() < f.comboUntil ? ' COMBO' : ''}${now() < f.atkUntil ? ' ATK+' : ''}${now() < f.defUntil ? ' DEF+' : ''}`;
     [...bar.querySelector('.team').children].forEach((b, k) => {
       const p = s.team[k];
       b.classList.toggle('on', k === s.i);
@@ -928,7 +1144,9 @@ function hud() {
   const s = sides[0], wait = s.switchAt - now();
   for (const b of [buttons[4], buttons[5]]) {
     const p = s.team[+b.dataset.k], dead = p.hp <= 0;
-    set(b, `${HANZI[p.def.type]} ${p.def.short}\n${dead ? 'KO' : wait > 0 ? `${Math.ceil(wait)}s` : `${Math.ceil(p.hp / p.def.hp * 100)}%`}`, dead ? 1 : wait / SWITCH_COOLDOWN, dead || wait > 0);
+    const combo = !dead && GENERATES[me.def.type] === p.def.type;
+    set(b, `${HANZI[p.def.type]} ${p.def.short}\n${dead ? 'KO' : wait > 0 ? `${Math.ceil(wait)}s` : combo ? 'COMBO' : `${Math.ceil(p.hp / p.def.hp * 100)}%`}`, dead ? 1 : wait / SWITCH_COOLDOWN, dead || wait > 0);
+    b.classList.toggle('combo', combo && wait <= 0);
   }
 }
 
@@ -1015,7 +1233,16 @@ function teamRow(el, picks, onChange) {
   show();
 }
 let loaded = false;
+function teamInfo() {
+  const team = chosen.map(id => BY_ID[id]);
+  const lines = team.map(p => `${HANZI[p.type]} ${p.name}: <b>${p.passive.name}</b>, ${p.passive.text}`);
+  const combos = team.flatMap(a => team.filter(b => GENERATES[a.type] === b.type).map(b => `${a.short} → ${b.short}`));
+  lines.push(`Switch combos: <b>${combos.join(', ') || 'none in this team'}</b>`);
+  lines.push('Fight in your element\'s section of the stage for 25% more damage');
+  $('#teaminfo').innerHTML = lines.join('<br>');
+}
 function startState() {
+  teamInfo();
   $('#start').disabled = !loaded || chosen.length !== 3;
   $('#start').textContent = !loaded ? 'Loading pets...' : chosen.length === 3 ? 'START' : `Pick ${3 - chosen.length} more`;
 }
@@ -1047,7 +1274,42 @@ Promise.all([loadPets(), loadStage()]).then(() => { loaded = true; startState();
   .catch(e => { $('#start').textContent = 'Could not load'; $('#error').textContent = e.message; console.error(e); });
 
 // used for automated play-testing
-window.arena = {pollController, PETS, startBattle, step, useMove, useSwitch, setMode: m => mode = m,
+// renders sounds silently and reports their loudness, for testing
+async function audition() {
+  const saved = [ac, master, verb, hiss, muted], out = {};
+  for (const [name, play_] of soundList()) {
+    const off = new OfflineAudioContext(2, 44100 * 4, 44100);
+    buildAudio(off); muted = false; lead = .3; play_(); lead = 0;
+    const data = (await off.startRendering()).getChannelData(0);
+    let peak = 0, last = 0;
+    for (let i = 0; i < data.length; i++) { const v = Math.abs(data[i]); if (v > peak) peak = v; if (v > .005) last = i; }
+    out[name] = [+peak.toFixed(2), +(last / 44100 - .3).toFixed(1)];
+  }
+  [ac, master, verb, hiss, muted] = saved;
+  return out;
+}
+function soundList() {
+  const list = [];
+  for (const def of PETS) {
+    const f = {def, side:0, pos:new THREE.Vector3()};
+    for (const move of def.moves) {
+      const lengths = {boost_roar:2, melee_headbutt:1, melee_backkick:1.2, melee_claw_swipe:1, melee_peck:1, melee_tail_slap:1.2, melee_pounce:1.5, melee_horn_toss:1.13, special_roll_stun:2.6, special_quake_stomp:1.6, special_charge_blast:1.6, special_spin_dash:1.8, special_fire_breath:2, special_dive_bomb:1.8, special_gust:2.2, special_shell_spin:1.8, special_horn_charge:2.2, special_shell_slam:1.9};
+      list.push([`${def.short}: ${move.name}`, () => sfx.move(f, move, lengths[move.anim])]);
+    }
+    for (const size of ['cry', 'yelp', 'faint']) list.push([`${def.short}: ${size}`, () => sfx.call(f, size)]);
+    list.push([`${def.short}: footsteps`, () => { const bus = makeBus(); if (bus) onBus(bus, () => [0, .3, .6, .9].forEach(at => STEPS[def.id](at))); }]);
+  }
+  for (const type of Object.keys(IMPACTS)) list.push([`${type} hit`, () => sfx.impact(type, false)], [`${type} heavy hit`, () => sfx.impact(type, true)]);
+  list.push(['Combo', () => sfx.combo()], ['Win', () => sfx.win()], ['Lose', () => sfx.lose()]);
+  return list;
+}
+if (new URLSearchParams(location.search).has('sounds')) {
+  const board = document.createElement('div');
+  board.style.cssText = 'position:fixed;inset:0;z-index:99;background:#141728;overflow:auto;padding:16px;display:flex;flex-wrap:wrap;gap:8px;align-content:flex-start';
+  for (const [name, play_] of soundList()) { const b = document.createElement('button'); b.textContent = name; b.onclick = () => { initAudio(); setTimeout(play_, 30); }; board.appendChild(b); }
+  document.body.appendChild(board);
+}
+window.arena = {audition, pollController, PETS, startBattle, step, useMove, useSwitch, setMode: m => mode = m,
   state: () => ({me, foe, over, clock, sides, markers, mode}), setPaused, draw};
 </script>
 </body>
