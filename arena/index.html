@@ -47,6 +47,9 @@
   #banner{position:fixed;top:32%;left:0;right:0;text-align:center}
   #banner div{font-size:44px;text-shadow:0 3px 8px #000;margin-bottom:10px}
   #banner button{background:#3c8c50;font-size:20px;padding:10px 30px}
+  body.controller #pad button::before{content:attr(data-key);display:block;font-weight:bold;font-size:13px;color:#ffe36a}
+  body.controller #menu button.focus,body.controller #banner button{outline:3px solid #ffe36a;outline-offset:2px}
+  #toast{position:fixed;left:50%;bottom:45%;transform:translateX(-50%);white-space:nowrap;pointer-events:none}
   .float{position:fixed;transform:translate(-50%,-50%);font-weight:bold;text-shadow:0 0 4px #000,0 0 4px #000;pointer-events:none;white-space:nowrap}
   @media (max-width:430px){#stick{transform:scale(.84);left:10px}#pad{transform:scale(.9);right:8px}}
   @media (max-height:450px){#log{display:none}#bars{top:46px}#pad{transform:scale(.88)}#stick{transform:scale(.85)}.team button{font-size:10px}.bar{font-size:13px;padding:5px 8px}}
@@ -63,6 +66,7 @@
 <div id="stick" hidden><i></i></div>
 <div id="pad" hidden></div>
 <div id="banner" hidden><div></div><button>Rematch</button></div>
+<div id="toast" class="panel" hidden></div>
 <div id="menu">
   <h1>PET ARENA</h1>
   <h2>Your team (pick 3, first one starts)</h2><div class="row" id="pickMine"></div>
@@ -74,6 +78,7 @@
   <div>Joystick or WASD move · your pet attacks by itself when close</div>
   <div>Tap an attack to auto-aim, or drag it to aim · keys 1–4 aim at the mouse</div>
   <div>Z X C switch pet (10s cooldown, 1s invulnerable) · P pause</div>
+  <div>Switch Pro controller: left stick move · right stick aim · Y X B A attacks · L R switch · + pause</div>
 </div>
 <script type="importmap">
 {"imports":{
@@ -579,6 +584,7 @@ function buildPad() {
     [1,2,3,4].forEach(i => {
       const b = document.createElement('button');
       b.className = 'skill';
+      b.dataset.key = 'YXBA'[i - 1];
       pad.append(b);
       b.addEventListener('pointerdown', e => {
         e.preventDefault(); b.setPointerCapture?.(e.pointerId);
@@ -598,7 +604,7 @@ function buildPad() {
       });
       b.addEventListener('pointercancel', endAim);
     });
-    [0,1].forEach(n => button('swap', () => useSwitch(0, +pad.children[4 + n].dataset.k)));
+    [0,1].forEach(n => button('swap', () => useSwitch(0, +pad.children[4 + n].dataset.k)).dataset.key = 'LR'[n]);
     [[80, 80], [0, 80], [80, 0], [0, 0]].forEach(([right, bottom], k) => { pad.children[k].style.right = `${right}px`; pad.children[k].style.bottom = `${bottom}px`; });
     [86, 6].forEach((bottom, n) => { pad.children[4 + n].style.right = '166px'; pad.children[4 + n].style.bottom = `${bottom}px`; });
   }
@@ -630,7 +636,7 @@ function drawGuide() {
   if (!aiming || !me || over) return;
   const move = me.def.moves[aiming.i];
   if (aiming.key) aiming.vec = mouseAim(move);
-  if (!aiming.vec && !aiming.key) return;
+  if (!aiming.vec && !aiming.key && aiming.button === undefined) return;
   if (me.pp[aiming.i] <= 0 || now() < me.cd[aiming.i]) return;
   const dir = aiming.vec ? aiming.vec.clone().normalize() : gapVec(me, foe).setY(0).normalize();
   const shape = shapeFor(move, me.pos.clone(), dir, move.kind === 'dash' ? dashLength(me, move, aiming.vec) : 0);
@@ -687,12 +693,71 @@ function inputDirection() {
   if (is('KeyD','ArrowRight')) d.add(right);
   if (is('KeyA','ArrowLeft')) d.sub(right);
   if (d.lengthSq() > 0) { clickTarget = null; return d.normalize(); }
+  if (leftStick.length() > 0) { clickTarget = null; return d.addScaledVector(right, leftStick.x).addScaledVector(look, -leftStick.y); }
   if (tilt.length() > .18) return d.addScaledVector(right, tilt.x).addScaledVector(look, -tilt.y); // a small tilt walks slowly
   if (clickTarget) {
     const to = clickTarget.clone().sub(me.pos);
     if (to.length() < 1) clickTarget = null; else return to.normalize();
   }
   return d;
+}
+
+// ---------------------------------------------------------------- game controller
+// standard layout on a Switch Pro: 0 B, 1 A, 2 Y, 3 X, 4 L, 5 R, 6 ZL, 7 ZR, 8 -, 9 +, 12-15 d-pad
+const MOVE_BUTTONS = {2:1, 3:2, 0:3, 1:4};
+const leftStick = new THREE.Vector2();
+let held = [], steer = '', focused = null;
+const stickValue = (x = 0, y = 0) => { const v = new THREE.Vector2(x, y); return v.length() < .2 ? v.set(0, 0) : v.length() > 1 ? v.normalize() : v; };
+function toast(text) { const el = $('#toast'); el.textContent = text; el.hidden = false; clearTimeout(el.timer); el.timer = setTimeout(() => el.hidden = true, 2500); }
+addEventListener('gamepadconnected', () => { document.body.classList.add('controller'); toast('Controller connected'); });
+addEventListener('gamepaddisconnected', () => { document.body.classList.remove('controller'); leftStick.set(0, 0); held = []; endAim(); toast('Controller disconnected'); });
+function setFocus(b) { focused?.classList.remove('focus'); focused = b; b?.classList.add('focus'); b?.scrollIntoView({block:'nearest'}); }
+function moveFocus(dx, dy) { // to the nearest menu button in that direction
+  const all = [...$('#menu').querySelectorAll('button')];
+  if (!all.includes(focused)) return setFocus($('#start'));
+  const centre = b => { const r = b.getBoundingClientRect(); return [r.x + r.width/2, r.y + r.height/2]; };
+  const [x, y] = centre(focused);
+  let best = null, score = 1e9;
+  for (const b of all) {
+    const [bx, by] = centre(b), ahead = (bx - x) * dx + (by - y) * dy, aside = Math.abs((bx - x) * dy - (by - y) * dx);
+    if (ahead > 8 && ahead + aside * 2 < score) { score = ahead + aside * 2; best = b; }
+  }
+  if (best) setFocus(best);
+}
+function pollController() {
+  const c = [...(navigator.getGamepads?.() || [])].find(g => g && g.connected);
+  if (!c) { leftStick.set(0, 0); return; }
+  document.body.classList.add('controller');
+  const now_ = c.buttons.map(b => b.pressed);
+  const pressed = i => now_[i] && !held[i], released = i => !now_[i] && held[i];
+  leftStick.copy(stickValue(c.axes[0], c.axes[1]));
+  const direction = now_[12] ? 'u' : now_[13] ? 'd' : now_[14] ? 'l' : now_[15] ? 'r'
+    : Math.abs(leftStick.x) > .6 ? (leftStick.x > 0 ? 'r' : 'l') : Math.abs(leftStick.y) > .6 ? (leftStick.y > 0 ? 'd' : 'u') : '';
+  if (!me) { // team menu
+    if (direction && direction !== steer) moveFocus(...{u:[0,-1], d:[0,1], l:[-1,0], r:[1,0]}[direction]);
+    if (pressed(1)) { if (!focused) setFocus($('#start')); else focused.click(); }
+    if (pressed(9) && !$('#start').disabled) $('#start').click();
+  } else if (over) {
+    if ((pressed(1) || pressed(9)) && !$('#banner').hidden) $('#banner button').click();
+    if (pressed(8)) openMenu();
+  } else {
+    if (pressed(9)) setPaused(!paused);
+    if (paused) { if (pressed(8)) openMenu(); }
+    else {
+      for (const [button, i] of Object.entries(MOVE_BUTTONS)) {
+        if (pressed(+button) && !aiming) aiming = {i, button:+button, vec:null};
+        if (released(+button) && aiming?.button === +button) { const {vec} = aiming; endAim(); useMove(me, i, vec); }
+      }
+      if (aiming?.button !== undefined) { // the right stick aims; letting it go keeps the last aim
+        const aim = stickValue(c.axes[2], c.axes[3]);
+        if (aim.length() > 0) aiming.vec = screenToGround(aim.x, aim.y).normalize().multiplyScalar(aim.length());
+        if (pressed(7) || pressed(6)) endAim(); // ZL or ZR cancels
+      }
+      [4, 5].forEach((button, n) => { if (pressed(button)) useSwitch(0, +$('#pad').children[4 + n].dataset.k); });
+    }
+  }
+  steer = direction;
+  held = now_;
 }
 
 // ---------------------------------------------------------------- AI
@@ -918,6 +983,7 @@ let last = performance.now();
 renderer.setAnimationLoop(() => {
   const t = performance.now(), dt = Math.min(.05, (t - last) / 1000);
   last = t;
+  pollController();
   if (!paused) step(dt);
   draw(dt);
 });
@@ -981,7 +1047,7 @@ Promise.all([loadPets(), loadStage()]).then(() => { loaded = true; startState();
   .catch(e => { $('#start').textContent = 'Could not load'; $('#error').textContent = e.message; console.error(e); });
 
 // used for automated play-testing
-window.arena = {PETS, startBattle, step, useMove, useSwitch, setMode: m => mode = m,
+window.arena = {pollController, PETS, startBattle, step, useMove, useSwitch, setMode: m => mode = m,
   state: () => ({me, foe, over, clock, sides, markers, mode}), setPaused, draw};
 </script>
 </body>
