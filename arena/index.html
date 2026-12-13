@@ -395,7 +395,7 @@ function initAudio() {
 addEventListener('pointerdown', initAudio, true);
 addEventListener('keydown', initAudio, true);
 // recorded sounds, grouped by name: punch0..punch4 are all 'punch', and one is picked at random each time
-const SAMPLE_FILES = ['bell0', 'blade0', 'blade1', 'bong', 'confirm', 'drip1', 'drip2', 'drip3', 'drip4', 'glint', 'heavy0', 'heavy1', 'heavy2', 'heavy3', 'heavy4', 'metal0', 'metal1', 'metal2', 'metalheavy0', 'metalheavy1', 'pluck', 'punch0', 'punch1', 'punch2', 'punch3', 'punch4', 'rock0', 'rock1', 'rock2', 'select', 'soft0', 'soft1', 'soft2', 'step0', 'step1', 'step2', 'step3', 'step4', 'swap', 'whoosh1', 'whoosh2', 'whoosh3', 'whoosh4', 'wood0', 'wood1', 'wood2', 'woodheavy0'];
+const SAMPLE_FILES = ['slice0', 'slice1', 'chop0', 'cloth0', 'cloth1', 'cloth2', 'cloth3', 'crack0', 'crack1', 'crack2', 'crack3', 'grass0', 'grass1', 'grass2', 'grass3', 'grass4', 'bell0', 'blade0', 'blade1', 'bong', 'confirm', 'drip1', 'drip2', 'drip3', 'drip4', 'glint', 'heavy0', 'heavy1', 'heavy2', 'heavy3', 'heavy4', 'metal0', 'metal1', 'metal2', 'metalheavy0', 'metalheavy1', 'pluck', 'punch0', 'punch1', 'punch2', 'punch3', 'punch4', 'rock0', 'rock1', 'rock2', 'select', 'soft0', 'soft1', 'soft2', 'step0', 'step1', 'step2', 'step3', 'step4', 'swap', 'whoosh1', 'whoosh2', 'whoosh3', 'whoosh4', 'wood0', 'wood1', 'wood2', 'woodheavy0'];
 const samples = {}, sampleData = Promise.all(SAMPLE_FILES.map(n => fetch(`sfx/${n}.mp3`).then(r => r.ok ? r.arrayBuffer() : null).then(b => [n, b]).catch(() => [n, null])));
 async function decodeSamples(ctx) {
   for (const [n, b] of await sampleData) {
@@ -545,7 +545,50 @@ const CALLS = {
 };
 const call = (id, size = 'cry', at = 0) => CALLS[id](size, at);
 
-// what each animation sounds like; hit = seconds until it lands, len = length of the animation
+// natural building blocks: air, cloth, claws, fire, water and earth, with no beeps or cartoon pitch slides
+const air = (at, dur = .25, vol = .3, hi = 2600) => { smp('whoosh', {at: at - .04, vol: vol * 2.2, rate: THREE.MathUtils.clamp(.32 / dur, .8, 1.6)}); nz(hi * .35, hi, dur, {kind:'bandpass', q:.7, at, vol: vol * .35, attack: dur * .55}); };
+const flap = (at, vol = .4) => smp('cloth', {at, vol, rate: 1.1});
+const rake = (at, vol = .3) => { for (let i = 0; i < 3; i++) nz(5200, 2200, .075, {kind:'bandpass', q:1.6, at: at + i * .038, vol: vol * (1 - i * .15), attack:.004, trem:[90, .9]}); smp('slice', {at: at - .01, vol: vol * 1.3, rate: 1.25}); };
+const crackle = (at, dur, vol = .2) => { for (let t = 0; t < dur; t += .025 + Math.random() * .05) nz(2500 + Math.random() * 3500, 1500, .02, {kind:'bandpass', q:2, at: at + t, vol: vol * (.4 + Math.random() * .6), attack:.002}); nz(180, 420, dur, {kind:'lowpass', at, vol: vol * 1.2, attack: dur * .3, hold: dur * .4}); };
+const whoomp = (at, vol = .35) => { nz(150, 1300, .3, {kind:'lowpass', at, vol, attack:.03}); nz(900, 2600, .35, {kind:'bandpass', q:.6, at: at + .05, vol: vol * .4, attack:.1}); };
+const splash = (at, vol = .35) => { smp('soft', {at, vol: vol * 1.6, rate: 1.2}); nz(3200, 700, .35, {kind:'lowpass', at, vol: vol * .7, attack:.01}); [.05, .11, .19, .26].forEach((s, i) => smp('drip', {at: at + s, vol: vol * (1 - i * .18), rate: 1 + Math.random() * .4})); };
+const rumble = (at, dur = .6, vol = .35) => nz(160, 60, dur, {kind:'lowpass', at, vol, attack:.02, hold: dur * .3});
+const rocks = (at, vol = .4) => { smp('crack', {at, vol: vol * 1.4, rate: .9}); smp('rock', {at: at + .04, vol, rate: .8}); };
+const leaves = (at, dur = .35, vol = .22) => { nz(6000, 3000, dur, {kind:'highpass', at, vol: vol * .5, attack: dur * .3, trem:[34, .8]}); smp('grass', {at, vol: vol * 1.6, rate: 1.2}); };
+const chime = (at, base = 880, vol = .1) => [1, 1.5, 2].forEach((r, i) => osc(base * r, base * r, .9, {at: at + i * .07, vol: vol * (1 - i * .25), attack:.01}));
+// what each move sounds like, by name; hit = seconds until it lands, len = length of the animation
+const MOVE_FX = {
+  // Oxdillo (Earth)
+  'Headbutt': (id, hit) => { const a = Math.max(0, hit - .2); flap(a, .4); air(a + .02, .2, .3, 1400); rumble(a, .3, .3); },
+  'Roll Stun': (id, hit) => { call(id, 'yelp', 0); for (let t = .15, gap = .2; t < hit - .05; t += gap, gap = Math.max(.06, gap * .85)) smp('grass', {at: t, vol: .35, rate: .8}); rumble(.1, hit, .3); air(hit - .2, .25, .25, 1200); },
+  'Quake Stomp': (id, hit) => { call(id, 'cry', 0); air(hit - .35, .3, .18, 1000); rumble(hit, 1.0, .55); rocks(hit, .55); rocks(hit + .18, .3); },
+  'Rock Kick': (id, hit) => { flap(hit - .25, .3); rocks(hit - .05, .35); air(hit, .4, .3, 1600); },
+  'Iron Hide': (id, hit, len, move) => { call(id, 'roar', Math.max(0, hit - .4)); smp('metal', {at: hit, vol: .35, rate: .7}); chime(hit + .08, 523, .07); },
+  // Squirrel Deer (Wood)
+  'Antler Jab': (id, hit) => { leaves(hit - .2, .2, .15); air(hit - .12, .15, .22, 2200); smp('wood', {at: hit - .02, vol: .3, rate: 1.3}); },
+  'Back Kick': (id, hit) => { flap(hit - .3, .35); air(hit - .15, .18, .3, 2000); },
+  'Seed Shot': (id, hit) => { leaves(0, hit, .14); [0, .07, .14].forEach(s => smp('wood', {at: hit + s, vol: .3, rate: 1.7})); air(hit, .3, .2, 3000); },
+  'Spin Dash': (id, hit) => { for (let t = 0, gap = .18; t < hit; t += gap, gap = Math.max(.08, gap * .85)) air(t, gap * .9, .16, 1800); leaves(0, hit + .2, .18); },
+  'Forest Cry': (id, hit, len, move) => { call(id, 'roar', Math.max(0, hit - .4)); leaves(hit, .7, .2); chime(hit + .1, 784, .08); },
+  // Catmander (Fire)
+  'Claw Swipe': (id, hit) => { flap(hit - .2, .25); rake(hit - .05, .32); },
+  'Pounce': (id, hit) => { call(id, 'yelp', 0); flap(hit - .45, .4); air(hit - .3, .3, .3, 1800); smp('grass', {at: hit, vol: .45, rate: .9}); },
+  'Fire Breath': (id, hit, len) => { call(id, 'cry', Math.max(0, hit - .3)); whoomp(hit, .4); crackle(hit, Math.max(.4, len - hit), .2); nz(400, 1600, len - hit, {kind:'bandpass', q:.5, at: hit, vol: .18, attack: .05, hold: (len - hit) * .6}); },
+  'Fireball': (id, hit) => { whoomp(hit - .15, .3); crackle(hit - .1, .5, .16); air(hit, .4, .22, 1400); },
+  'Blaze Roar': (id, hit, len, move) => { call(id, 'roar', Math.max(0, hit - .4)); whoomp(hit, .3); crackle(hit, .7, .14); },
+  // Turtle Dove (Water)
+  'Peck': (id, hit) => { flap(hit - .18, .3); smp('wood', {at: hit - .02, vol: .22, rate: 1.9}); },
+  'Dive Bomb': (id, hit) => { call(id, 'cry', 0); [0, .14, .28].forEach(s => flap(s, .35)); air(hit * .4, hit * .6, .3, 2400); splash(hit, .4); },
+  'Tide Gust': (id, hit) => { [0, .12].forEach(s => flap(Math.max(0, hit - .35 + s), .35)); nz(500, 2000, .9, {kind:'bandpass', q:.5, at: hit - .1, vol: .3, attack: .25, hold: .3}); splash(hit + .05, .3); },
+  'Shell Spin': (id, hit, len) => { for (let t = .05; t < len - .3; t += .16) air(t, .15, .14, 1600); splash(hit, .3); },
+  'Shell Song': (id, hit, len, move) => { call(id, 'roar', Math.max(0, hit - .4)); [0, .1, .2].forEach((s, i) => smp('drip', {at: hit + s, vol: .25, rate: 1 + i * .25})); chime(hit + .1, 659, .08); },
+  // Tiger Beetle (Metal)
+  'Horn Charge': (id, hit) => { call(id, 'yelp', 0); for (let t = .2; t < hit - .05; t += .14) smp('grass', {at: t, vol: .3, rate: 1}); smp('blade', {at: hit - .4, vol: .3, rate: .9}); air(hit - .25, .3, .28, 1600); },
+  'Shell Slam': (id, hit) => { flap(.1, .35); air(hit * .5, hit * .5, .28, 1200); rumble(hit, .5, .45); smp('metalheavy', {at: hit, vol: .35, rate: .8}); },
+  'Horn Blade': (id, hit) => { smp('blade', {at: hit - .3, vol: .45}); air(hit - .05, .45, .28, 3000); },
+  'War Roar': (id, hit, len, move) => { call(id, 'roar', Math.max(0, hit - .4)); smp('blade', {at: hit, vol: .3, rate: 1.1}); chime(hit + .1, 698, .07); },
+};
+// older recipes by animation, kept for anything without its own sound above
 const MOVE_SOUNDS = {
   melee_headbutt(id, hit) { slide(hit - .28, 300, 800, .24); call(id, 'yelp', Math.max(0, hit - .4)); bonk(hit, 500, .45); },
   melee_backkick(id, hit) { zip(hit - .2, .2); boing(hit, 190, .3, .28); },
@@ -568,11 +611,11 @@ const MOVE_SOUNDS = {
 };
 // the sound a hit makes comes from the attacker's element, with stars for a big one
 const IMPACTS = {
-  Wood(heavy) { smp(heavy ? 'woodheavy' : 'wood', {vol:.75}); smp('punch', {vol:.5}); bonk(.06, 880, .18); if (heavy) { poof(0); sparkle(.1, 1568); } },
-  Fire(heavy) { smp(heavy ? 'heavy' : 'punch', {vol:.8}); nz(2600, 700, .32, {q:.9, vol:.3, attack:.01, trem:[38, .8]}); pop(.02, 300, .25); if (heavy) { poof(0, .45); sparkle(.1, 1319); } },
-  Earth(heavy) { smp('rock', {vol:.85, rate:.85}); smp('heavy', {vol:.55, rate:.85}); if (heavy) { poof(.03, .45); boing(.08, 120, .25, .3); sparkle(.15, 1047); } },
-  Metal(heavy) { smp(heavy ? 'metalheavy' : 'metal', {vol:.7}); smp('punch', {vol:.45}); if (heavy) { smp('bell', {at:.02, vol:.35, rate:1.5}); sparkle(.08, 2093); } },
-  Water(heavy) { smp('soft', {vol:.7, rate:1.1}); bubble(0, 380, .45); bubble(.06, 560, .3); if (heavy) { [.12, .18, .25].forEach((s, i) => bubble(s, 500 + i * 180)); sparkle(.2, 1175); } },
+  Wood(heavy) { smp(heavy ? 'woodheavy' : 'wood', {vol:.7}); smp('punch', {vol:.4}); if (heavy) leaves(.02, .4, .2); },
+  Fire(heavy) { smp(heavy ? 'heavy' : 'punch', {vol:.7}); crackle(0, heavy ? .5 : .3, .16); if (heavy) whoomp(0, .3); },
+  Earth(heavy) { smp('rock', {vol:.75, rate:.85}); smp('heavy', {vol:.5, rate:.85}); if (heavy) { rocks(.03, .35); rumble(0, .4, .3); } },
+  Metal(heavy) { smp(heavy ? 'metalheavy' : 'metal', {vol:.6}); smp('punch', {vol:.4}); if (heavy) smp('bell', {at:.02, vol:.25, rate:1.5}); },
+  Water(heavy) { smp('soft', {vol:.65, rate:1.1}); splash(0, heavy ? .4 : .25); },
 };
 const STEPS = {
   oxdillo: (at = 0) => osc(190, 110, .08, {at, vol:.28, attack:.004}),
@@ -583,24 +626,24 @@ const STEPS = {
 };
 const STEP_PITCH = {oxdillo:.75, squirreldeer:1.45, catmander:1.3, turtledove:1.2, tigerbeetle:1.1};
 // levels that even the sounds out, from measuring each one
-const LOUDER = {melee_claw_swipe:2.2, melee_backkick:2, melee_tail_slap:1.8, melee_peck:1.5, melee_horn_toss:1.4};
+const LOUDER = {'Claw Swipe':1.8, 'Peck':2.4, 'Antler Jab':1.6, 'Seed Shot':1.7, 'Spin Dash':1.7, 'Forest Cry':1.5, 'Fireball':1.5};
 const sfx = {
   move(f, move, len) {
-    const bus = f.moveBus = makeBus(f.pos, (f.side ? .75 : 1) * (LOUDER[move.anim] || 1));
-    if (bus) onBus(bus, () => MOVE_SOUNDS[move.anim](f.def.id, len * move.hit, len, move));
+    const bus = f.moveBus = makeBus(f.pos, (f.side ? .75 : 1) * (LOUDER[move.name] || 1));
+    if (bus) onBus(bus, () => (MOVE_FX[move.name] || MOVE_SOUNDS[move.anim])(f.def.id, len * move.hit, len, move));
   },
   impact(type, heavy, pos) { const bus = makeBus(pos, 1.2); if (bus) onBus(bus, () => IMPACTS[type](heavy)); },
   call(f, size, at = 0) { const bus = makeBus(f.pos, f.side ? .75 : 1); if (bus) onBus(bus, () => call(f.def.id, size, at)); },
-  dodge(f) { const bus = makeBus(f.pos, f.side ? .6 : 1); if (bus) onBus(bus, () => { zip(0, .2, .25); smp('step', {at:.18, vol:.4, rate:1.2}); boing(.02, 300, .12, .22); }); },
-  perfect() { smp('glint', {vol:.6}); sparkle(.05, 1760, 6, .2); },
-  down(last) { const bus = makeBus(null, last ? 1.3 : 1); if (bus) onBus(bus, () => { smp('bong', {vol:.35, rate:.8}); poof(0, .55); bonk(0, 260, .5); slide(.1, 1400, 500, .45, .2); if (last) sparkle(.5, 1047, 6, .18); }); },
-  step(f) { const bus = makeBus(f.pos, f.side ? .5 : 1); if (bus) onBus(bus, () => { const r = STEP_PITCH[f.def.id], real = smp('step', {vol: .55 / r, rate: r}); if (real) { const g = ac.createGain(); g.gain.value = .35; g.connect(dest); onBus(g, STEPS[f.def.id]); } else STEPS[f.def.id](); }); },
-  swap(f) { smp('swap', {vol:.5}); poof(0, .35); slide(0, 500, 1500, .18); sparkle(.12, 1047, 4); sfx.call(f, 'cry', .28); },
-  tag(type, combo) { poof(0, .5); boing(0, 130, .35, .3); IMPACTS[type](true); if (combo) sparkle(.1, 1760, 6); },
-  combo() { smp('confirm', {vol:.5}); [523, 659, 784, 1046, 1318, 1568].forEach((f, i) => blip(i * .055, f, .12, .26)); sparkle(.34, 1568, 5, .2); },
-  ko(f) { sfx.call(f, 'faint'); slide(.2, 900, 200, .8, .18); poof(1.05, .4); sparkle(1.15, 1319, 4, .08); },
-  win() { [[523, 0, .1], [523, .11, .1], [523, .22, .1], [659, .34, .24], [587, .6, .12], [659, .74, .12], [784, .88, .7]].forEach(([f, at, d]) => { blip(at, f, d, .17); osc(f * 2, f * 2, d, {type:'triangle', at, vol:.12}); osc(f / 4, f / 4, d, {type:'triangle', at, vol:.2}); }); sparkle(1.05, 1568, 6); },
-  lose() { [[370, 0, .3], [349, .34, .3], [330, .68, .3], [311, 1.02, .9]].forEach(([f, at, d], i) => osc(f * 1.06, f * (i === 3 ? .9 : .96), d, {type:'square', at, vol:.2, attack:.04, hold: d * .5, lowpass:900, vib:[6, i === 3 ? 12 : 3]})); },
+  dodge(f) { const bus = makeBus(f.pos, f.side ? .6 : 1); if (bus) onBus(bus, () => { flap(0, .35); air(0, .22, .25, 2200); smp('grass', {at:.2, vol:.45, rate:1.1}); }); },
+  perfect() { smp('glint', {vol:.5}); chime(.04, 1319, .07); },
+  down(last) { const bus = makeBus(null, last ? 1.3 : 1); if (bus) onBus(bus, () => { smp('heavy', {vol:.6, rate:.8}); poof(0, .45); rumble(0, .5, .3); if (last) chime(.45, 523, .09); }); },
+  step(f) { const bus = makeBus(f.pos, f.side ? .5 : 1); if (bus) onBus(bus, () => { const r = STEP_PITCH[f.def.id]; if (!smp('grass', {vol: .4 / r, rate: r})) STEPS[f.def.id](); }); },
+  swap(f) { smp('swap', {vol:.45}); air(0, .25, .2, 1800); sfx.call(f, 'cry', .28); },
+  tag(type, combo) { poof(0, .45); IMPACTS[type](true); if (combo) chime(.1, 1047, .08); },
+  combo() { smp('confirm', {vol:.45}); chime(0, 784, .1); chime(.18, 1047, .09); },
+  ko(f) { sfx.call(f, 'faint'); poof(1.05, .4); smp('grass', {at: 1.05, vol: .5, rate: .8}); },
+  win() { [[523, 0, .1], [523, .11, .1], [523, .22, .1], [659, .34, .24], [587, .6, .12], [659, .74, .12], [784, .88, .7]].forEach(([f, at, d]) => { osc(f, f, d, {type:'triangle', at, vol:.15, attack:.01}); osc(f * 2, f * 2, d, {type:'triangle', at, vol:.12}); osc(f / 4, f / 4, d, {type:'triangle', at, vol:.2}); }); sparkle(1.05, 1568, 6); },
+  lose() { [[370, 0, .3], [349, .34, .3], [330, .68, .3], [311, 1.02, .9]].forEach(([f, at, d], i) => osc(f * 1.06, f * (i === 3 ? .9 : .96), d, {type:'triangle', at, vol:.18, attack:.04, hold: d * .5, lowpass:900, vib:[6, i === 3 ? 12 : 3]})); },
 };
 
 // ---------------------------------------------------------------- scene
