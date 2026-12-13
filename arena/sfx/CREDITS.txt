@@ -1,2 +1,1 @@
-Creature voices (v_*.mp3): "80 CC0 creature SFX" by rubberduck, https://opengameart.org/content/80-cc0-creature-sfx, CC0.
 Hits, whooshes, steps and chimes: Kenney (kenney.nl), CC0, see License-Kenney.txt.

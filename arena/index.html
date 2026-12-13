@@ -284,12 +284,12 @@ function initAudio() {
 addEventListener('pointerdown', initAudio, true);
 addEventListener('keydown', initAudio, true);
 // recorded sounds, grouped by name: punch0..punch4 are all 'punch', and one is picked at random each time
-const SAMPLE_FILES = ['bell0', 'blade0', 'blade1', 'bong', 'confirm', 'drip1', 'drip2', 'drip3', 'drip4', 'glint', 'heavy0', 'heavy1', 'heavy2', 'heavy3', 'heavy4', 'metal0', 'metal1', 'metal2', 'metalheavy0', 'metalheavy1', 'pluck', 'punch0', 'punch1', 'punch2', 'punch3', 'punch4', 'rock0', 'rock1', 'rock2', 'select', 'slice0', 'slice1', 'soft0', 'soft1', 'soft2', 'step0', 'step1', 'step2', 'step3', 'step4', 'swap', 'v_bug01', 'v_bug03', 'v_cute01', 'v_cute02', 'v_cute03', 'v_cute04', 'v_cute05', 'v_cute06', 'v_cute07', 'v_cute08', 'v_cute09', 'v_cute10', 'v_grunt02', 'v_grunt05', 'v_howl', 'v_hurt02', 'v_hurt03', 'v_hurt04', 'v_weird01', 'v_weird02', 'whoosh1', 'whoosh2', 'whoosh3', 'whoosh4', 'wood0', 'wood1', 'wood2', 'woodheavy0'];
+const SAMPLE_FILES = ['bell0', 'blade0', 'blade1', 'bong', 'confirm', 'drip1', 'drip2', 'drip3', 'drip4', 'glint', 'heavy0', 'heavy1', 'heavy2', 'heavy3', 'heavy4', 'metal0', 'metal1', 'metal2', 'metalheavy0', 'metalheavy1', 'pluck', 'punch0', 'punch1', 'punch2', 'punch3', 'punch4', 'rock0', 'rock1', 'rock2', 'select', 'slice0', 'slice1', 'soft0', 'soft1', 'soft2', 'step0', 'step1', 'step2', 'step3', 'step4', 'swap', 'whoosh1', 'whoosh2', 'whoosh3', 'whoosh4', 'wood0', 'wood1', 'wood2', 'woodheavy0'];
 const samples = {}, sampleData = Promise.all(SAMPLE_FILES.map(n => fetch(`sfx/${n}.mp3`).then(r => r.ok ? r.arrayBuffer() : null).then(b => [n, b]).catch(() => [n, null])));
 async function decodeSamples(ctx) {
   for (const [n, b] of await sampleData) {
     if (!b) continue;
-    const group = n.startsWith('v_') ? n : n.replace(/\d+$/, '');
+    const group = n.replace(/\d+$/, '');
     if ((samples[group] ||= []).some(x => x.name === n)) continue;
     try { const buffer = await ctx.decodeAudioData(b.slice(0)); buffer.name = n; samples[group].push(Object.assign(buffer, {name: n})); } catch {}
   }
@@ -431,27 +431,7 @@ const CALLS = {
     say(at + d, .18, [560, 900], AH, EE); chirps(d + .2, size === 'roar' ? 8 : 4);
   },
 };
-// recorded creature voices (rubberduck, CC0), sped up or slowed down to suit each pet: [clip, pitch, start, volume]
-// small, light pets get higher and quicker; Oxdillo gets lower and rounder, never cow-like
-const CRIES = {
-  oxdillo: {cry: [['v_cute02', .78], ['v_cute08', .74, .3]], yelp: [['v_hurt04', 1.2]], roar: [['v_grunt02', 1.35, 0, .8], ['v_cute09', .76, .32]], faint: [['v_cute09', .6]]},
-  squirreldeer: {cry: [['v_cute05', 1.35], ['v_cute01', 1.4, .2]], yelp: [['v_hurt02', 1.15]], roar: [['v_cute05', 1.25], ['v_cute09', 1.3, .26]], faint: [['v_cute03', 1.05]]},
-  catmander: {cry: [['v_cute06', 1.15]], yelp: [['v_cute07', 1.35]], roar: [['v_cute06', 1.1], ['v_howl', 1.2, .3, .8]], faint: [['v_cute03', .85]]},
-  turtledove: {cry: [['v_cute04', 1.05], ['v_cute10', 1.15, .26]], yelp: [['v_hurt03', 1.25]], roar: [['v_cute09', 1.1], ['v_cute04', 1.2, .4]], faint: [['v_cute10', .7]]},
-  tigerbeetle: {cry: [['v_weird02', 1.1], ['v_bug03', 1.2, .28, .45]], yelp: [['v_hurt04', 1.45]], roar: [['v_grunt05', 1.2, 0, .8], ['v_bug01', 1.1, .3, .5]], faint: [['v_weird01', .9]]},
-};
-function cry(id, size, at) {
-  const parts = CRIES[id]?.[size];
-  if (!parts || !parts.every(([clip]) => samples[clip]?.length)) return false;
-  for (const [clip, rate, start = 0, vol = 1] of parts) smp(clip, {at: at + start, rate, vol: .62 * vol, vary:.04});
-  return true;
-}
-// the recorded voice when it has loaded, the synthesised one until then; boosts keep their sparkle
-const call = (id, size = 'cry', at = 0) => {
-  if (!audible()) return;
-  if (!cry(id, size, at)) return CALLS[id](size, at);
-  if (size === 'roar') sparkle(at + .55, 1175, 5, .1);
-};
+const call = (id, size = 'cry', at = 0) => CALLS[id](size, at);
 
 // what each animation sounds like; hit = seconds until it lands, len = length of the animation
 const MOVE_SOUNDS = {
