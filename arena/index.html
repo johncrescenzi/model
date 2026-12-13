@@ -547,24 +547,151 @@ function floating(pos, height, text, color, big) {
   floats.push({el, pos: pos.clone().setY(height), age:0});
 }
 
-// a flat ground shape, used for warnings and for the aim guide
-function flat(shape, color, opacity, y) {
-  const geometry = () => shape.type === 'circle' ? new THREE.CircleGeometry(shape.r, 48)
+// ---------------------------------------------------------------- element effects
+// Where an attack will land is painted in the attacker's element: vines, flames, cracking earth, rushing steel or water.
+const ELEMENT = {Wood:0, Fire:1, Earth:2, Metal:3, Water:4};
+const ZONE_VERT = `varying vec2 p; void main() { p = position.xy; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`;
+const ZONE_FRAG = `
+uniform float shape, reach, width, halfAngle, k, time, element, hostile, aim;
+varying vec2 p;
+float hash(vec2 q) { return fract(sin(dot(q, vec2(127.1, 311.7))) * 43758.5453); }
+vec2 hash2(vec2 q) { return vec2(hash(q), hash(q + 19.7)); }
+float noise(vec2 q) { vec2 i = floor(q), f = fract(q); f = f * f * (3.0 - 2.0 * f);
+  return mix(mix(hash(i), hash(i + vec2(1,0)), f.x), mix(hash(i + vec2(0,1)), hash(i + vec2(1,1)), f.x), f.y); }
+float fbm(vec2 q) { return noise(q) * .55 + noise(q * 2.1) * .3 + noise(q * 4.3) * .15; }
+float cracks(vec2 q) { vec2 i = floor(q), f = fract(q); float a = 8.0, b = 8.0;
+  for (int y = -1; y <= 1; y++) for (int x = -1; x <= 1; x++) { vec2 g = vec2(x, y); float d = length(g + hash2(i + g) - f);
+    if (d < a) { b = a; a = d; } else if (d < b) b = d; }
+  return b - a; }
+void main() {
+  float dist = length(p), angle = atan(p.y, p.x), t = time;
+  bool lane = shape > 1.5;
+  float u = lane ? p.x : dist;                        // distance from the attacker
+  float s = lane ? p.y : angle / 6.28318 * 48.0;      // distance across (48 units around a circle, so patterns meet up)
+  float edge = lane ? min(min(p.x, reach - p.x), width * .5 - abs(p.y))
+             : shape > .5 ? min(reach - dist, (halfAngle - abs(angle)) * dist) : reach - dist;
+  vec2 around = lane ? vec2(0.0, p.y * .4) : p / max(dist, .01) * 6.0;
+  vec3 col, key; float a;
+  if (element < .5) {          // wood: creeping vines and blown leaves
+    float vine = abs(mod(s + sin(u * .45 - t * 2.5) * 1.5 + 48.0, 4.0) - 2.0);
+    float line = smoothstep(.6, .2, vine);
+    vec2 cell = vec2((u - t * 7.0) / 3.2, s / 4.0), id = floor(cell), f = fract(cell) - .5;
+    float spin = hash(id) * 6.28 + t * 2.0; f = mat2(cos(spin), -sin(spin), sin(spin), cos(spin)) * f;
+    float leaf = smoothstep(.36, .28, length(f * vec2(1.0, 2.3))) * step(.35, hash(id + 3.1));
+    col = mix(vec3(.08, .36, .1), vec3(.45, .85, .22), line); col = mix(col, vec3(.75, 1.0, .35), leaf);
+    a = .24 + line * .6 + leaf * .75; key = vec3(.55, 1.0, .4);
+  } else if (element < 1.5) {  // fire: licking flames
+    vec2 q = around + vec2(u * .3 - t * 3.4, (u * .3 - t * 3.4) * (lane ? 0.0 : .7));
+    q *= 1.7;
+    float n = fbm(q + vec2(0.0, noise(q * 1.7 + t * 2.0) * 1.6));
+    float flame = smoothstep(.42, .62, n);
+    col = mix(vec3(.2, .02, .0), vec3(1.0, .3, .0), flame); col = mix(col, vec3(1.0, .95, .5), smoothstep(.58, .74, n));
+    a = .5 + flame * .45; key = vec3(1.0, .6, .15);
+  } else if (element < 2.5) {  // earth: the ground splits and glows
+    float c = cracks(p * .27 + 11.0);
+    float crack = smoothstep(.2, .05, c);
+    col = mix(vec3(.2, .11, .05) + noise(p * 1.4) * .18, vec3(1.0, .74, .26) * (.85 + .25 * sin(t * 8.0 - u * .6)), crack);
+    a = .68 + crack * .3; key = vec3(.9, .7, .4);
+  } else if (element < 3.5) {  // metal: steel wedges and speed lines rushing forward
+    float wing = lane ? abs(p.y) : abs(mod(s + 48.0, 8.0) - 4.0);
+    float c = mod(u + wing * 1.1 - t * 20.0, 6.0);
+    float chevron = smoothstep(0.0, .25, c) * smoothstep(2.1, 1.6, c);
+    float streak = smoothstep(.7, .85, noise(vec2((u - t * 42.0) * .11, s * 1.6)));
+    float glint = pow(max(0.0, sin(u * .45 + s * .35 - t * 10.0)), 22.0);
+    col = mix(vec3(.16, .2, .3), vec3(.72, .8, .92), chevron); col = mix(col, vec3(1.0), max(streak, glint));
+    a = .3 + chevron * .55 + streak * .5 + glint * .6; key = vec3(.85, .92, 1.0);
+  } else {                     // water: rolling waves and ripples of light
+    float wave = sin(u * 1.25 - t * 9.0 + noise(around + u * .2) * 4.0);
+    float crest = smoothstep(.55, 1.0, wave);
+    float glimmer = smoothstep(.12, .01, cracks(p * .33 + vec2(sin(t), cos(t * .8)) * .7 + 5.0));
+    col = mix(vec3(.02, .3, .66), vec3(.2, .65, .92), .5 + .5 * wave); col = mix(col, vec3(.85, .98, 1.0), max(crest * .8, glimmer));
+    a = .34 + crest * .4 + glimmer * .35; key = vec3(.45, .85, 1.0);
+  }
+  float front = k * reach;
+  a *= aim > .5 ? .6 : mix(.3, 1.0, smoothstep(front + 1.5, front - .5, u));   // the element floods out to where it will hit
+  float band = aim > .5 ? 0.0 : smoothstep(1.8, 0.0, abs(u - front));
+  col = mix(col, mix(key, vec3(1.0), .5), band); a = max(a, band * .85);
+  float rimWidth = hostile > .5 ? .8 : .4;                                      // the rival's edge is bright and beats
+  float rim = smoothstep(rimWidth, rimWidth * .45, edge);
+  col = mix(col, hostile > .5 ? mix(key, vec3(1.0), .65) : key, rim);
+  a = max(a, rim * (hostile > .5 ? .7 + .3 * sin(t * 15.0) : .75));
+  a *= smoothstep(0.0, .12, edge);
+  gl_FragColor = vec4(col, clamp(a, 0.0, .94));
+}`;
+const zonePool = []; // materials are reused, so the shader is built only once
+function zone(shape, element, y, {hostile = false, aim = false} = {}) {
+  const geometry = shape.type === 'circle' ? new THREE.CircleGeometry(shape.r, 48)
     : shape.type === 'sector' ? new THREE.CircleGeometry(shape.r, 32, -shape.half, shape.half * 2)
     : new THREE.PlaneGeometry(shape.r, shape.width).translate(shape.r / 2, 0, 0);
-  const m = new THREE.Mesh(geometry(), new THREE.MeshBasicMaterial({color, transparent:true, opacity, depthWrite:false, side:THREE.DoubleSide}));
+  const material = zonePool.pop() || new THREE.ShaderMaterial({vertexShader: ZONE_VERT, fragmentShader: ZONE_FRAG, transparent:true, depthWrite:false, side:THREE.DoubleSide,
+    uniforms: Object.fromEntries(['shape','reach','width','halfAngle','k','time','element','hostile','aim'].map(n => [n, {value:0}]))});
+  const u = material.uniforms;
+  u.shape.value = {circle:0, sector:1, lane:2}[shape.type]; u.reach.value = shape.r; u.width.value = shape.width || 0; u.halfAngle.value = shape.half || 0;
+  u.element.value = ELEMENT[element]; u.hostile.value = +hostile; u.aim.value = +aim; u.k.value = 0;
+  const m = new THREE.Mesh(geometry, material);
+  m.onBeforeRender = () => { u.time.value = performance.now() / 1000 % 600; };
   m.rotation.x = -Math.PI / 2;
   if (shape.dir) m.rotation.z = Math.atan2(-shape.dir.z, shape.dir.x);
   m.position.set(shape.at.x, y, shape.at.z);
   scene.add(m);
   return m;
 }
-// ground warnings: they fill up and land when full
-function warn(f, shape, duration, token) {
-  const color = f.side ? '#ff2a20' : '#ffe680';
-  markers.push({f, shape, token, age:0, duration, base: flat(shape, color, .22, 1.3), fill: flat(shape, color, .42, 1.4), seen:false});
+const dropZone = m => { scene.remove(m); m.geometry.dispose(); zonePool.push(m.material); };
+
+// the bits each element throws around
+const BITS = {
+  Wood:  {geo: new THREE.SphereGeometry(.55, 8, 6).scale(1, .16, .5), colors:['#7ed957', '#b6f26a', '#3f9e3a']},
+  Fire:  {geo: new THREE.ConeGeometry(.45, 1.4, 6), colors:['#ff5a1f', '#ff9d2e', '#ffe066'], glow:true},
+  Earth: {geo: new THREE.DodecahedronGeometry(.6), colors:['#8a6238', '#b98a4e', '#5f4226']},
+  Metal: {geo: new THREE.OctahedronGeometry(.5).scale(.3, .3, 2.2), colors:['#f4f7ff', '#b9c4da', '#8794b0'], point:true},
+  Water: {geo: new THREE.SphereGeometry(.4, 8, 6).scale(1, 1.35, 1), colors:['#52c8ff', '#a8e8ff', '#2a86e0']},
+};
+const pick = list => list[Math.random() * list.length | 0];
+function mote(element, pos, vel, {life = .5, size = 1, grav = 0} = {}) {
+  const b = BITS[element];
+  const m = new THREE.Mesh(b.geo, new THREE.MeshBasicMaterial({color: pick(b.colors), transparent:true, depthWrite:false, blending: b.glow ? THREE.AdditiveBlending : THREE.NormalBlending}));
+  m.position.copy(pos); m.scale.setScalar(size); scene.add(m);
+  if (b.point) m.lookAt(pos.clone().add(vel));
+  else if (!b.glow) m.rotation.set(rand(0, 6.28), rand(0, 6.28), rand(0, 6.28));
+  effects.push({m, age:0, life, size, vel, grav, spin: b.point || b.glow ? 0 : rand(-12, 12)});
 }
-const drop = m => { scene.remove(m); m.geometry.dispose(); m.material.dispose(); };
+// a point on the ground inside a shape, and which way "forward" is there
+function spot(shape, far) {
+  const at = shape.at.clone().setY(groundAt(shape.at.x, shape.at.z) + .6);
+  if (shape.type === 'lane') {
+    const x = rand(0, shape.r * far), y = rand(-.45, .45) * shape.width;
+    return {pos: at.addScaledVector(shape.dir, x).add(new THREE.Vector3(shape.dir.z * y, 0, -shape.dir.x * y)), dir: shape.dir.clone()};
+  }
+  const a = shape.type === 'sector' ? Math.atan2(shape.dir.z, shape.dir.x) + rand(-shape.half, shape.half) : rand(0, 6.28);
+  const d = shape.r * far * Math.sqrt(Math.random()), dir = new THREE.Vector3(Math.cos(a), 0, Math.sin(a));
+  return {pos: at.addScaledVector(dir, d), dir};
+}
+function fling(element, {pos, dir}, power = 1) {
+  const side = () => rand(-2, 2);
+  if (element === 'Fire') mote(element, pos, new THREE.Vector3(side(), rand(7, 13) * power, side()), {life: rand(.3, .55), size: rand(.7, 1.4) * power});
+  else if (element === 'Wood') mote(element, pos, new THREE.Vector3(dir.x * 4 + side(), rand(3, 8) * power, dir.z * 4 + side()), {life: rand(.5, .8), size: rand(.8, 1.4), grav: 6});
+  else if (element === 'Earth') mote(element, pos, new THREE.Vector3(side(), rand(9, 16) * power, side()), {life: rand(.4, .7), size: rand(.6, 1.3) * power, grav: 42});
+  else if (element === 'Metal') mote(element, pos, dir.clone().multiplyScalar(rand(24, 40) * power).setY(rand(0, 4)), {life: rand(.18, .34), size: rand(.8, 1.4)});
+  else mote(element, pos, new THREE.Vector3(dir.x * 5 + side(), rand(6, 13) * power, dir.z * 5 + side()), {life: rand(.35, .65), size: rand(.6, 1.2), grav: 34});
+}
+const erupt = (element, shape) => { const n = Math.min(60, Math.round(shape.r * (shape.type === 'lane' ? 1 : 2.4))); for (let i = 0; i < n; i++) fling(element, spot(shape, 1), 1.35); };
+// what a shot looks like in flight
+function projectile(element) {
+  const look = (geo, color, size, opacity = 1) => { const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({color, transparent: opacity < 1, opacity, depthWrite: opacity === 1})); m.scale.setScalar(size); return m; };
+  const g = new THREE.Group();
+  if (element === 'Fire') g.add(look(ball, '#fff1a8', 1.7), look(ball, '#ff8a1f', 2.7, .65), look(ball, '#e8340c', 3.6, .3));
+  else if (element === 'Water') g.add(look(ball, '#eafaff', 1.5), look(ball, '#52c8ff', 3, .55), look(new THREE.TorusGeometry(1.8, .22, 8, 24), '#a8e8ff', 1));
+  else if (element === 'Earth') g.add(look(BITS.Earth.geo, '#8a6238', 2.6), look(BITS.Earth.geo, '#b98a4e', 1.5));
+  else if (element === 'Metal') { // a spinning steel crescent
+    const blade = look(new THREE.TorusGeometry(1.7, .38, 4, 24, Math.PI * 1.25), '#eef2ff', 1); blade.rotation.x = -Math.PI / 2; g.add(blade, look(ball, '#8794b0', 1.1)); }
+  else for (let i = 0; i < 3; i++) { const leaf = look(BITS.Wood.geo, BITS.Wood.colors[i], 2.4); leaf.rotation.y = i * 2.1; leaf.position.set(Math.cos(i * 2.1) * .9, 0, -Math.sin(i * 2.1) * .9); g.add(leaf); }
+  return g;
+}
+
+// ground warnings: the element floods the area and the attack lands when it reaches the far end
+function warn(f, shape, duration, token) {
+  markers.push({f, shape, token, age:0, duration, base: zone(shape, f.def.type, 1.35, {hostile: !!f.side}), spray:0, seen:false});
+}
 // where an attack will land
 function shapeFor(move, at, dir, travel) {
   if (move.kind === 'aoe') return {type:'circle', at, r:move.range};
@@ -575,7 +702,7 @@ function shapeFor(move, at, dir, travel) {
   return null; // a roar needs no aim
 }
 function removeMarker(i) {
-  drop(markers[i].base); drop(markers[i].fill);
+  dropZone(markers[i].base);
   markers.splice(i, 1);
 }
 function inDanger(s, pos) {
@@ -850,23 +977,18 @@ function resolve(f, move, from) {
     if (from.clone().addScaledVector(path, along).distanceTo(t.pos) <= 7) damage(f, t, move); else floating(f.pos, 7, 'Missed', '#ffffff'); // hits anything along the way
   } else if (move.kind === 'aoe') {
     ring(f.pos, color, move.range); shake = Math.max(shake, .6);
-    for (let i = 0; i < 14; i++) {
-      const a = rand(0, 6.28), r = rand(2, move.range);
-      puff(new THREE.Vector3(f.pos.x + Math.cos(a)*r, 1, f.pos.z + Math.sin(a)*r), '#967850', 1.5, 3, .5);
-    }
     if (gap <= move.range) damage(f, t, move); else floating(f.pos, 7, 'Out of range', '#ffffff');
   } else if (move.kind === 'shot') {
-    const mesh = new THREE.Mesh(ball, new THREE.MeshBasicMaterial({color}));
-    mesh.scale.setScalar(2.4);
+    const mesh = projectile(f.def.type);
+    mesh.rotation.y = Math.atan2(f.dir.x, f.dir.z);
     mesh.position.copy(f.pos).addScaledVector(f.dir, 4).setY(3.5);
     scene.add(mesh);
     shots.push({mesh, from:f, move, vel: f.dir.clone().multiplyScalar(105), left: move.range});
   } else if (move.kind === 'cone') {
     const dir = f.dir.clone(), from = f.pos.clone();
-    for (let i = 0; i < 28; i++) later(i * .012, () => {
-      const d = dir.clone().applyAxisAngle(THREE.Object3D.DEFAULT_UP, rand(-.4, .4));
-      puff(from.clone().addScaledVector(dir, 3).setY(3), new THREE.Color().setHSL(rand(.02,.12), 1, .55), 1.2, 4, .45,
-        from.clone().addScaledVector(d, move.range).setY(rand(1, 4)));
+    for (let i = 0; i < 40; i++) later(i * .009, () => {
+      const d = dir.clone().applyAxisAngle(THREE.Object3D.DEFAULT_UP, rand(-.5, .5));
+      mote(f.def.type, from.clone().addScaledVector(dir, 3).setY(groundAt(from.x, from.z) + 3), d.multiplyScalar(move.range * 2.4).setY(rand(-3, 3)), {life:.4, size: rand(1.2, 2.6)});
     });
     if (gap <= move.range && f.dir.dot(to) > .82) damage(f, t, move); else floating(f.pos, 7, 'Missed', '#ffffff');
   } else {
@@ -1070,9 +1192,9 @@ function mouseAim(move) {
   const v = hit.sub(me.pos).setY(0), d = v.length();
   return d > .5 ? v.multiplyScalar(Math.min(1, d / (move.range || d)) / d) : null;
 }
-function endAim() { aiming = null; if (guide) { drop(guide); guide = null; } }
+function endAim() { aiming = null; if (guide) { dropZone(guide); guide = null; } }
 function drawGuide() {
-  if (guide) { drop(guide); guide = null; }
+  if (guide) { dropZone(guide); guide = null; }
   if (!aiming || !me || over) return;
   const move = me.def.moves[aiming.i];
   if (aiming.key) aiming.vec = mouseAim(move);
@@ -1080,7 +1202,7 @@ function drawGuide() {
   if (me.pp[aiming.i] <= 0 || now() < me.cd[aiming.i]) return;
   const dir = aiming.vec ? aiming.vec.clone().normalize() : gapVec(me, foe).setY(0).normalize();
   const shape = shapeFor(move, me.pos.clone(), dir, move.kind === 'dash' ? dashLength(me, move, aiming.vec) : 0);
-  if (shape) guide = flat(shape, '#ffffff', .3, 1.5);
+  if (shape) guide = zone(shape, me.def.type, 1.5, {aim:true});
 }
 addEventListener('pointermove', e => { if (e.pointerType === 'mouse') mouse = new THREE.Vector2(e.clientX / innerWidth * 2 - 1, 1 - e.clientY / innerHeight * 2); });
 const down = new Set();
@@ -1306,7 +1428,9 @@ function step(dt) {
     if (f.hp > 0 && !over && f.def.passive.key === 'song' && now() - f.hitAt > 4) f.hp = Math.min(f.def.hp, f.hp + f.def.hp * .02 * dt);
     if (now() < f.stunUntil && Math.random() < dt * 20)
       puff(f.pos.clone().add(new THREE.Vector3(Math.cos(clock*7)*2.5, 8, Math.sin(clock*7)*2.5)), '#fff05a', .8, .3, .35);
-    if ((f.dash && now() >= f.dash.start) || f.dodge)
+    if (f.dash && now() >= f.dash.start) // a charge tears along wrapped in its element
+      for (let n = 0; n < 4; n++) fling(f.def.type, {pos: f.pos.clone().add(new THREE.Vector3(rand(-2.5, 2.5), rand(.8, 5), rand(-2.5, 2.5))), dir: f.dir.clone().negate()}, .7);
+    if (f.dodge)
       puff(f.pos.clone().add(new THREE.Vector3(rand(-1, 1), rand(1.5, 4.5), rand(-1, 1))), f.def.color, 2.6, .4, .22);
     f.mixer.update(dt);
     if (f.hp > 0 && (f.anim === 'walk' || f.anim === 'run')) { // two footfalls each stride
@@ -1325,14 +1449,18 @@ function step(dt) {
   for (let i = markers.length - 1; i >= 0; i--) {
     const m = markers[i];
     m.age += dt;
-    const k = Math.min(1, m.age / m.duration);
-    if (m.shape.type === 'lane') m.fill.scale.set(k, 1, 1); else m.fill.scale.setScalar(Math.max(.01, k));
-    if (k >= 1 || m.f.pending !== m.token) removeMarker(i);
+    const k = Math.min(1, m.age / m.duration), live = m.f.pending === m.token;
+    m.base.material.uniforms.k.value = k;
+    for (m.spray += dt * 45; m.spray >= 1; m.spray--) if (live) fling(m.f.def.type, spot(m.shape, k), .6);
+    if (k >= 1 && live) erupt(m.f.def.type, m.shape);
+    if (k >= 1 || !live) removeMarker(i);
   }
   for (let i = shots.length - 1; i >= 0; i--) {
     const s = shots[i];
     s.mesh.position.addScaledVector(s.vel, dt);
     s.left -= s.vel.length() * dt;
+    s.mesh.rotation.y += dt * 16;
+    for (let n = 0; n < 2; n++) fling(s.from.def.type, {pos: s.mesh.position.clone().add(new THREE.Vector3(rand(-1, 1), rand(-.8, .8), rand(-1, 1))), dir: s.vel.clone().normalize().negate()}, .35);
     const t = other(s.from);
     if (t.hp > 0 && Math.hypot(t.pos.x - s.mesh.position.x, t.pos.z - s.mesh.position.z) < 4.5) {
       if (now() < t.dodgeUntil) dodged(t); else { damage(s.from, t, s.move); s.left = -1; } // shots fly past a roll
@@ -1343,9 +1471,16 @@ function step(dt) {
     const e = effects[i];
     e.age += dt;
     const k = Math.min(1, e.age / e.life);
-    e.m.scale.setScalar(e.size + (e.goal - e.size) * k);
-    if (e.to) e.m.position.lerpVectors(e.from, e.to, k);
-    e.m.material.opacity = 1 - k;
+    if (e.vel) {
+      e.vel.y -= e.grav * dt; e.m.position.addScaledVector(e.vel, dt);
+      e.m.rotation.x += e.spin * dt; e.m.rotation.y += e.spin * .7 * dt;
+      e.m.scale.setScalar(e.size * (1 - k * .45));
+      e.m.material.opacity = 1 - k * k;
+    } else {
+      e.m.scale.setScalar(e.size + (e.goal - e.size) * k);
+      if (e.to) e.m.position.lerpVectors(e.from, e.to, k);
+      e.m.material.opacity = 1 - k;
+    }
     if (k >= 1) { scene.remove(e.m); e.m.material.dispose(); effects.splice(i, 1); }
   }
 }
