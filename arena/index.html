@@ -571,7 +571,7 @@ const MOVE_FX = {
   'Spin Dash': (id, hit) => { for (let t = 0, gap = .18; t < hit; t += gap, gap = Math.max(.08, gap * .85)) air(t, gap * .9, .16, 1800); leaves(0, hit + .2, .18); },
   'Forest Cry': (id, hit, len, move) => { call(id, 'roar', Math.max(0, hit - .4)); leaves(hit, .7, .2); chime(hit + .1, 784, .08); },
   // Catmander (Fire)
-  'Claw Swipe': (id, hit) => { flap(hit - .2, .25); rake(hit - .05, .32); },
+  'Claw Swipe': (id, hit) => { flap(hit - .22, .4); air(hit - .12, .16, .3, 1300); smp('soft', {at: hit - .02, vol: .35, rate: 1.3}); },   // a quick paw swish, no scraping
   'Pounce': (id, hit) => { call(id, 'yelp', 0); flap(hit - .45, .4); air(hit - .3, .3, .3, 1800); smp('grass', {at: hit, vol: .45, rate: .9}); },
   'Fire Breath': (id, hit, len) => { call(id, 'cry', Math.max(0, hit - .3)); whoomp(hit, .4); crackle(hit, Math.max(.4, len - hit), .2); nz(400, 1600, len - hit, {kind:'bandpass', q:.5, at: hit, vol: .18, attack: .05, hold: (len - hit) * .6}); },
   'Fireball': (id, hit) => { whoomp(hit - .15, .3); crackle(hit - .1, .5, .16); air(hit, .4, .22, 1400); },
@@ -583,10 +583,10 @@ const MOVE_FX = {
   'Shell Spin': (id, hit, len) => { for (let t = .05; t < len - .3; t += .16) air(t, .15, .14, 1600); splash(hit, .3); },
   'Shell Song': (id, hit, len, move) => { call(id, 'roar', Math.max(0, hit - .4)); [0, .1, .2].forEach((s, i) => smp('drip', {at: hit + s, vol: .25, rate: 1 + i * .25})); chime(hit + .1, 659, .08); },
   // Tiger Beetle (Metal)
-  'Horn Charge': (id, hit) => { call(id, 'yelp', 0); for (let t = .2; t < hit - .05; t += .14) smp('grass', {at: t, vol: .3, rate: 1}); smp('blade', {at: hit - .4, vol: .3, rate: .9}); air(hit - .25, .3, .28, 1600); },
+  'Horn Charge': (id, hit) => { call(id, 'yelp', 0); for (let t = .2; t < hit - .05; t += .14) smp('grass', {at: t, vol: .3, rate: 1}); air(hit - .25, .3, .3, 1600); },
   'Shell Slam': (id, hit) => { flap(.1, .35); air(hit * .5, hit * .5, .28, 1200); rumble(hit, .5, .45); smp('metalheavy', {at: hit, vol: .35, rate: .8}); },
-  'Horn Blade': (id, hit) => { smp('blade', {at: hit - .3, vol: .45}); air(hit - .05, .45, .28, 3000); },
-  'War Roar': (id, hit, len, move) => { call(id, 'roar', Math.max(0, hit - .4)); smp('blade', {at: hit, vol: .3, rate: 1.1}); chime(hit + .1, 698, .07); },
+  'Horn Blade': (id, hit) => { flap(hit - .3, .3); smp('metal', {at: hit - .08, vol: .3, rate: 1.4}); air(hit - .05, .45, .3, 2200); },
+  'War Roar': (id, hit, len, move) => { call(id, 'roar', Math.max(0, hit - .4)); smp('metal', {at: hit, vol: .25, rate: 1.2}); chime(hit + .1, 698, .07); },
 };
 // older recipes by animation, kept for anything without its own sound above
 const MOVE_SOUNDS = {
@@ -626,7 +626,7 @@ const STEPS = {
 };
 const STEP_PITCH = {oxdillo:.75, squirreldeer:1.45, catmander:1.3, turtledove:1.2, tigerbeetle:1.1};
 // levels that even the sounds out, from measuring each one
-const LOUDER = {'Claw Swipe':1.8, 'Peck':2.4, 'Antler Jab':1.6, 'Seed Shot':1.7, 'Spin Dash':1.7, 'Forest Cry':1.5, 'Fireball':1.5};
+const LOUDER = {'Claw Swipe':1.15, 'Peck':2.4, 'Antler Jab':1.6, 'Seed Shot':1.7, 'Spin Dash':1.7, 'Forest Cry':1.5, 'Fireball':1.5};
 const sfx = {
   move(f, move, len) {
     const bus = f.moveBus = makeBus(f.pos, (f.side ? .75 : 1) * (LOUDER[move.name] || 1));
