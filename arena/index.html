@@ -37,7 +37,7 @@
   #pickFoe button img{width:48px;height:48px}
   .pets button em{position:absolute;top:6px;right:6px;width:20px;height:20px;border-radius:50%;background:#fff;color:#0d1626;font:800 11px/20px inherit;font-style:normal}
   #pickFoe button em{background:#ff5d7a;color:#fff}
-  .seg{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:4px;border-radius:14px;background:rgba(0,0,0,.3)}
+  .seg{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding:4px;border-radius:14px;background:rgba(0,0,0,.3)}
   .seg button{display:flex;flex-direction:column;align-items:center;gap:1px;border:0;border-radius:10px;background:transparent;padding:8px 4px;font-size:14px;font-weight:700;color:#cfe0ef}
   .seg button small{font-size:11px;font-weight:500;opacity:.7;text-align:center}
   .seg button.on{background:linear-gradient(180deg,color-mix(in srgb,var(--c) 85%,white 15%),var(--c));color:#fff;box-shadow:0 3px 10px rgba(0,0,0,.3)}
@@ -52,6 +52,31 @@
   #start:active{transform:scale(.98)}
   #start:disabled{background:#323a4c;box-shadow:none;color:#aab6c6;letter-spacing:1px}
   #error{color:#ff9a9a;font-size:12px}
+  .pets .seemoves{margin-top:3px;padding:3px 7px;border-radius:999px;font-size:10px;font-weight:700;letter-spacing:.3px;white-space:nowrap;
+    color:#fff;background:color-mix(in srgb,var(--c) 45%,rgba(10,16,30,.6));border:1px solid color-mix(in srgb,var(--c) 60%,transparent)}
+  .pets .seemoves:active{transform:scale(.94)}
+  #movesbox{position:fixed;inset:0;z-index:6;display:flex;align-items:flex-end;justify-content:center;background:rgba(4,8,16,.6);backdrop-filter:blur(4px)}
+  #movesbox > div{width:100%;max-width:560px;max-height:92%;overflow:auto;padding:14px 14px calc(14px + env(safe-area-inset-bottom));border-radius:22px 22px 0 0;
+    background:linear-gradient(180deg,rgba(28,38,60,.96),rgba(16,22,36,.97));border:1px solid rgba(255,255,255,.12);display:flex;flex-direction:column;gap:10px}
+  #movesbox header{display:flex;align-items:center;gap:10px}
+  #movesbox header img{width:46px;height:46px;border-radius:50%;box-shadow:0 0 0 2px var(--c)}
+  #movesbox header b{font-size:18px;display:block}
+  #movesbox header small{font-size:12px;color:color-mix(in srgb,var(--c) 70%,white)}
+  #movesbox header button{margin-left:auto;width:36px;height:36px;border-radius:50%;padding:0;font-size:18px}
+  #movesPreview{position:relative;flex:none;width:100%;aspect-ratio:16/8;border-radius:16px;overflow:hidden;
+    background:linear-gradient(180deg,#7cc4f5 0%,#bfe6ff 55%,#7cc95a 56%,#5aa83e 100%);box-shadow:inset 0 0 0 1px rgba(255,255,255,.15)}
+  #movesPreview canvas{width:100%;height:100%;display:block}
+  #movesPreview span{position:absolute;left:10px;bottom:8px;padding:3px 9px;border-radius:999px;background:rgba(10,16,30,.7);font-size:12px;font-weight:700}
+  #movesList{display:flex;flex-direction:column;gap:6px}
+  #movesList button{display:flex;align-items:center;gap:10px;text-align:left;padding:8px;border-radius:14px;background:rgba(255,255,255,.05);border:1.5px solid transparent;font-weight:500}
+  #movesList button.on{border-color:var(--c);background:color-mix(in srgb,var(--c) 16%,rgba(255,255,255,.04))}
+  #movesList i{flex:none;width:44px;height:44px;border-radius:50%;background-size:cover;background-position:center;box-shadow:0 0 0 2px color-mix(in srgb,var(--c) 70%,transparent)}
+  #movesList i.basic{display:grid;place-items:center;font-style:normal;font-size:22px;background:color-mix(in srgb,var(--c) 35%,#1a2236)}
+  #movesList b{font-size:14px}
+  #movesList em{font-style:normal;font-size:10px;font-weight:700;letter-spacing:.4px;text-transform:uppercase;padding:1px 6px;border-radius:6px;margin-left:6px;
+    background:color-mix(in srgb,var(--c) 40%,transparent)}
+  #movesList p{margin:2px 0 0;font-size:12px;line-height:1.35;color:#c4d3e2}
+  #movesList p.mstats{color:#9fb6cc;font-size:11px}
   #guide{position:fixed;inset:0;z-index:5;display:flex;align-items:flex-end;justify-content:center;background:rgba(4,8,16,.6)}
   #guide > div{width:100%;max-width:560px;max-height:85%;overflow:auto;padding:18px 18px calc(18px + env(safe-area-inset-bottom));border-radius:22px 22px 0 0;
     background:#141c2e;border:1px solid rgba(255,255,255,.1);display:flex;flex-direction:column;gap:10px}
@@ -69,6 +94,8 @@
     .pets button small{font-size:10px}
     .pets button em{top:3px;right:3px;width:17px;height:17px;font-size:10px;line-height:17px}
     #pickFoe button span{min-height:0}
+    .pets button{min-width:0}
+    .pets .seemoves{align-self:stretch;margin:3px 2px 0;padding:3px 0;font-size:9px;letter-spacing:0;text-align:center;min-height:0}
     #teaminfo{font-size:12px}
   }
 
@@ -295,6 +322,11 @@
     <div id="teaminfo"></div>
   </div>
   <div class="startbar"><button id="start" disabled>Loading pets...</button><div id="error"></div></div>
+  <div id="movesbox" hidden><div>
+    <header><img alt=""><div><b></b><small></small></div><button id="movesClose" aria-label="Close">✕</button></header>
+    <div id="movesPreview"><canvas></canvas><span></span></div>
+    <div id="movesList"></div>
+  </div></div>
   <div id="guide" hidden><div>
     <h3>Elements</h3>
     <p>木 Wood beats 土 Earth beats 水 Water beats 火 Fire beats 金 Metal beats 木 Wood</p>
@@ -369,8 +401,9 @@ const PETS = [
     M('Horn Blade','melee_horn_toss','shot',{power:54,range:38,pp:12,cd:4.5,hit:.5,knock:12}),
     M('War Roar','boost_roar','atkbuff',{pp:5,cd:6,hit:.5})]},
 ];
-// how sharp the Hard rival is: 0 plays like Easy, 1 is the old Hard that almost never lost
-let HARD_SKILL = .46; // wins about 3 in 4 against a bot pressing random attacks
+// how sharp the rival is: 0 plays like Easy, 1 is a rival that almost never loses
+const SKILL = {Medium: .46, Hard: .67}; // against a test bot that presses random attacks and dodges most warnings: Medium wins about 86%, Hard about 90%
+let testBot = null; // test hook: steers your pet in simulated matches
 const BY_ID = Object.fromEntries(PETS.map(p => [p.id, p]));
 
 // ---------------------------------------------------------------- sound: recorded hits, whooshes and steps (Kenney, CC0) under synthesised cartoon voices
@@ -1759,6 +1792,7 @@ renderer.domElement.addEventListener('pointerdown', e => {
   if (hit) clickTarget = clampField(hit);
 });
 function inputDirection() {
+  if (testBot) return testBot(me);
   const look = camera.getWorldDirection(new THREE.Vector3()).setY(0).normalize();
   const right = new THREE.Vector3(-look.z, 0, look.x);
   const d = new THREE.Vector3();
@@ -1841,7 +1875,7 @@ function pollController() {
 function think(f) {
   const still = new THREE.Vector3();
   if (mode === 'Practice') return still;
-  const t = other(f), to = gapVec(f, t), gap = to.length(), hard = mode === 'Hard', skill = (easy, sharp) => hard ? easy + (sharp - easy) * HARD_SKILL : easy;
+  const t = other(f), to = gapVec(f, t), gap = to.length(), lvl = SKILL[mode] || 0, skill = (easy, sharp) => easy + (sharp - easy) * lvl;
   for (const mk of markers) { // get out of warned areas
     if (mk.f.side === f.side || mk.seen) continue;
     mk.seen = true;
@@ -2163,9 +2197,10 @@ function teamRow(el, picks, onChange) {
   };
   for (const p of PETS) {
     const b = document.createElement('button');
-    b.innerHTML = `<img alt=""><span>${p.name}</span><small>${HANZI[p.type]} ${p.type}</small>`;
+    b.innerHTML = `<img alt=""><span>${p.name}</span><small>${HANZI[p.type]} ${p.type}</small>` + (el.id === 'pickMine' ? '<span class="seemoves" role="button">See Moves</span>' : '');
     b.style.setProperty('--c', p.color);
-    b.onclick = () => {
+    b.onclick = e => {
+      if (e.target.classList.contains('seemoves')) { if (models[p.id]) showMoves(p); return; }
       const n = picks.indexOf(p.id);
       if (n >= 0) picks.splice(n, 1);
       else { if (picks.length >= 3) picks.shift(); picks.push(p.id); }
@@ -2175,6 +2210,105 @@ function teamRow(el, picks, onChange) {
   }
   show();
 }
+// the See Moves card: every move with its numbers, and a little stage that plays the selected one
+const KIND_LABEL = {melee:'Melee', shot:'Shot', aoe:'Area', cone:'Cone', dash:'Charge', atkbuff:'Attack buff', defbuff:'Defence buff'};
+function moveText(p, m, i) {
+  const pct = Math.round(BUFF_STEP * 100);
+  const what = {
+    melee: 'Strikes the rival right in front of it.',
+    shot: 'Fires a shot that flies straight at where you aim.',
+    aoe: 'Hits everything in a circle around your pet.',
+    cone: 'Sprays a wide cone in front of your pet.',
+    dash: 'Charges forward along a line and hits whatever it runs into.',
+    atkbuff: `Your pet deals ${pct}% more damage per stack, up to ${BUFF_MAX} stacks, for 8 s. The timer pauses while it is on the bench.`,
+    defbuff: `Your pet takes ${pct}% less damage per stack, up to ${BUFF_MAX} stacks, for 8 s. The timer pauses while it is on the bench.`}[m.kind];
+  const extra = [m.stun && `stuns for ${m.stun} s`, m.knock && (m.knock >= 18 ? 'big knockback' : 'knockback')].filter(Boolean);
+  const cd = m.cd * (!i ? AUTO_CD : /buff$/.test(m.kind) ? 1 : SKILL_CD);
+  const stats = [m.power && `Power ${m.power}`, !/buff$/.test(m.kind) && `Range ${m.range}`, `Recharge ${(+cd.toFixed(1))} s`].filter(Boolean);
+  return {what: (!i ? 'Basic attack, used by itself when close. ' : '') + what + (extra.length ? ' ' + extra.join(', ').replace(/^./, c => c.toUpperCase()) + '.' : ''), stats: stats.join(' · ')};
+}
+let preview = null;
+function previewStage() {
+  if (preview) return preview;
+  const canvas = $('#movesPreview canvas');
+  const r = new THREE.WebGLRenderer({canvas, antialias: true, alpha: true});
+  r.setPixelRatio(Math.min(2, devicePixelRatio)); r.outputColorSpace = THREE.SRGBColorSpace;
+  const sc = new THREE.Scene(), cam = new THREE.PerspectiveCamera(32, 2, .5, 400);
+  cam.position.set(14, 11, 30); cam.lookAt(8, 3.5, 0);
+  sc.add(new THREE.HemisphereLight('#dff1ff', '#5a8a3a', 1.6));
+  const sun = new THREE.DirectionalLight('#fff4dc', 2.2); sun.position.set(20, 40, 25); sc.add(sun);
+  const ground = new THREE.Mesh(new THREE.CircleGeometry(40, 48).rotateX(-Math.PI / 2), new THREE.MeshToonMaterial({color: '#7cc95a', gradientMap: PET_RAMP}));
+  const blob = new THREE.Mesh(BLOB, BLOB_MAT);
+  sc.add(ground, blob);
+  preview = {r, sc, cam, blob, pet: null, fx: [], clock: new THREE.Clock(), raf: 0};
+  return preview;
+}
+function previewPet(p) {
+  const st = previewStage();
+  if (st.pet) { st.sc.remove(st.pet.body); st.pet.body.traverse(o => o.isMesh && o.material.dispose()); }
+  const model = models[p.id], body = clone(model.scene);
+  body.scale.multiplyScalar(SCALE); body.position.y -= model.floor * SCALE; body.rotation.y = Math.PI / 2;
+  body.traverse(o => { if (o.isMesh) o.material = toonify(o.material); });
+  st.sc.add(body);
+  st.pet = {p, body, model, mixer: new THREE.AnimationMixer(body), move: null, start: 0};
+}
+function previewMove(m) {
+  const st = preview, pet = st.pet;
+  for (const e of st.fx) st.sc.remove(e.m);
+  st.fx = [];
+  pet.mixer.stopAllAction();
+  const clip = pet.model.clips[m.anim] || pet.model.clips.idle;
+  const a = pet.mixer.clipAction(clip); a.reset(); a.setLoop(THREE.LoopOnce); a.clampWhenFinished = true; a.play();
+  pet.move = m; pet.start = st.clock.elapsedTime; pet.len = Math.max(1.2, clip.duration) + 1;
+  pet.body.position.x = st.blob.position.x = 0;
+  const [deep, light] = SLASH_COLORS[pet.p.type], hit = (m.hit || .5) * clip.duration;
+  const add = (geo, color, tick, opacity = .9) => {
+    const mat = new THREE.MeshBasicMaterial({color, transparent: true, opacity: 0, side: THREE.DoubleSide, depthWrite: false});
+    const mesh = new THREE.Mesh(geo, mat); st.sc.add(mesh); st.fx.push({m: mesh, mat, tick, opacity});
+  };
+  // each kind of move gets its own little effect in the pet's element colours, timed to land when the move hits
+  if (m.kind === 'shot') add(new THREE.SphereGeometry(1.4, 16, 12), deep, (e, t) => { const k = (t - hit) / .6; e.m.position.set(5 + k * 30, 4, 0); e.mat.opacity = k >= 0 && k < 1 ? .95 : 0; });
+  if (m.kind === 'aoe') add(new THREE.RingGeometry(.8, 1.6, 48).rotateX(-Math.PI / 2), deep, (e, t) => { const k = (t - hit) / .7; e.m.position.y = .3; e.m.scale.setScalar(1 + Math.max(0, k) * (m.range || 12) / 1.6); e.mat.opacity = k >= 0 && k < 1 ? .9 * (1 - k) : 0; });
+  if (m.kind === 'cone') add(new THREE.CircleGeometry(1, 32, -Math.PI / 5, Math.PI * 2 / 5).rotateX(-Math.PI / 2), deep, (e, t) => { const k = (t - hit + .3) / .9; e.m.position.set(3, .3, 0); e.m.scale.setScalar(Math.max(.01, Math.min(1, k * 1.5)) * (m.range || 18)); e.mat.opacity = k >= 0 && k < 1 ? .75 * (1 - k * .6) : 0; });
+  if (m.kind === 'melee' || m.kind === 'dash') add(new THREE.RingGeometry(3, 4.2, 32, 1, -Math.PI / 2.4, Math.PI / 1.2), light, (e, t) => { const k = (t - hit) / .35; e.m.position.set((m.kind === 'dash' ? 14 : 5), 4, 0); e.m.rotation.set(0, Math.PI / 2, .3); e.m.scale.setScalar(.8 + Math.max(0, k) * .6); e.mat.opacity = k >= 0 && k < 1 ? 1 - k : 0; });
+  if (/buff$/.test(m.kind)) add(AURA_RING, m.kind === 'atkbuff' ? '#ff7a3a' : '#4aa8ff', (e, t) => { const k = (t - hit) / 1.2; e.m.position.y = .25; e.m.scale.setScalar(1 + Math.max(0, Math.min(k, 1)) * .25); e.mat.opacity = k >= 0 ? .8 * Math.max(.35, 1 - Math.max(0, k - .6)) : 0; });
+  $('#movesPreview span').textContent = m.name;
+}
+function previewLoop() {
+  const st = preview;
+  if ($('#movesbox').hidden) { st.raf = 0; return; }
+  st.raf = requestAnimationFrame(previewLoop);
+  const dt = Math.min(.05, st.clock.getDelta()), pet = st.pet;
+  const c = st.r.domElement, w = c.clientWidth, h = c.clientHeight;
+  if (c.width !== Math.round(w * st.r.getPixelRatio())) { st.r.setSize(w, h, false); st.cam.aspect = w / h; st.cam.updateProjectionMatrix(); }
+  if (pet) {
+    pet.mixer.update(dt);
+    const t = st.clock.elapsedTime - pet.start;
+    if (pet.move.kind === 'dash') { const hit = (pet.move.hit || .5) * (pet.model.clips[pet.move.anim]?.duration || 1); pet.body.position.x = st.blob.position.x = THREE.MathUtils.clamp((t - hit + .3) / .4, 0, 1) * 10; }
+    for (const e of st.fx) e.tick(e, t);
+    if (t > pet.len) previewMove(pet.move); // loop it
+  }
+  st.r.render(st.sc, st.cam);
+}
+function showMoves(p) {
+  const box = $('#movesbox');
+  box.style.setProperty('--c', p.color);
+  box.querySelector('header img').src = portraits[p.id] || '';
+  box.querySelector('header b').textContent = p.name;
+  box.querySelector('header small').textContent = `${HANZI[p.type]} ${p.type} · ${p.hp} HP · ${p.passive.name}: ${p.passive.text}`;
+  const list = $('#movesList'); list.replaceChildren();
+  p.moves.forEach((m, i) => {
+    const b = document.createElement('button'), t = moveText(p, m, i);
+    b.innerHTML = `<i class="${i ? '' : 'basic'}"${i ? ` style='background-image:${iconOf(m.name)}'` : ''}>${i ? '' : HANZI[p.type]}</i><div><b>${m.name}</b><em>${!i ? 'Basic' : KIND_LABEL[m.kind]}</em><p>${t.what}</p><p class="mstats">${t.stats}</p></div>`;
+    b.onclick = () => { for (const x of list.children) x.classList.toggle('on', x === b); previewMove(m); };
+    list.append(b);
+  });
+  box.hidden = false;
+  previewPet(p);
+  list.children[1].click();
+  if (!preview.raf) { preview.clock.getDelta(); preview.raf = requestAnimationFrame(previewLoop); }
+}
+$('#movesClose').onclick = $('#movesbox').onclick = e => { if (e.target === e.currentTarget || e.target.id === 'movesClose') $('#movesbox').hidden = true; };
 let loaded = false;
 function teamInfo() {
   const team = chosen.map(id => BY_ID[id]);
@@ -2193,7 +2327,8 @@ teamRow($('#pickFoe'), chosenFoe);
 for (const o of [
   {text:'Practice', sub:'still target', value:'Practice', color:'#3c6eaa'},
   {text:'Easy', sub:'slow to react', value:'Easy', color:'#3c8c50'},
-  {text:'Hard', sub:'dodges, quick', value:'Hard', color:'#aa3c3c'}]) {
+  {text:'Medium', sub:'dodges, quick', value:'Medium', color:'#c08a2a'},
+  {text:'Hard', sub:'relentless', value:'Hard', color:'#aa3c3c'}]) {
   const b = document.createElement('button');
   b.innerHTML = `${o.text}<small>${o.sub}</small>`;
   b.style.setProperty('--c', o.color);
@@ -2262,7 +2397,7 @@ if (new URLSearchParams(location.search).has('sounds')) {
   document.body.appendChild(board);
 }
 window.arena = {dodge, sidestep, audition, pollController, PETS, startBattle, step, useMove, useSwitch, setMode: m => mode = m,
-  setHardSkill: v => { HARD_SKILL = v; }, state: () => ({me, foe, over, clock, sides, markers, mode}), setPaused, draw};
+  setSkill: (m, v) => { SKILL[m] = v; }, setBot: b => { testBot = b; }, state: () => ({me, foe, over, clock, sides, markers, mode}), setPaused, draw};
 </script>
 </body>
 </html>
