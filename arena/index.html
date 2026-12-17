@@ -24,7 +24,7 @@
   #menu section{background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.09);border-radius:18px;padding:12px}
   h2{margin:0 0 10px;display:flex;align-items:baseline;justify-content:space-between;gap:8px;font-size:15px;font-weight:700;letter-spacing:.3px;color:#fff}
   h2 span{font-size:12px;font-weight:500;color:#9fb6cc}
-  .pets{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
+  .pets{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
   .pets button{position:relative;display:flex;flex-direction:column;align-items:center;gap:3px;padding:10px 2px 8px;border-radius:14px;
     background:rgba(10,16,30,.55);border:1.5px solid rgba(255,255,255,.08);font-size:13px;font-weight:600;line-height:1.15;transition:transform .12s,border-color .12s,background .12s}
   .pets button:active{transform:scale(.96)}
@@ -88,7 +88,7 @@
     h1{font-size:24px;letter-spacing:4px}
     #menu section{padding:10px 8px;border-radius:16px}
     h2{font-size:14px;margin-bottom:8px;padding:0 4px}
-    .pets{gap:5px;grid-template-columns:repeat(3,1fr)}
+    .pets{gap:5px}
     .pets button{font-size:11px;padding:8px 1px 6px;border-radius:12px}
     .pets button span{white-space:normal;text-align:center;min-height:2.3em;display:flex;align-items:center}
     .pets button small{font-size:10px}
@@ -388,6 +388,12 @@ const PETS = [
     M('Tail Whirl','special_close_heavy','aoe',{power:54,range:13,pp:10,cd:6,hit:.55,knock:12}),
     M('Leaf Dart','ranged_medium','shot',{power:48,range:55,pp:12,cd:4.5,hit:.55}),
     M('Wild Growth','boost_attack','atkbuff',{pp:5,cd:6,hit:.5})]},
+  {id:'mothhound', passive:{key:'dust', name:'Moth Dust', text:'its hits slow the rival for 2s'}, name:'Mothhound', short:'Hound', type:'Wood', hp:830, speed:18, color:'#c98a45', moves:[
+    M('Puppy Bite','melee_light','melee',{power:35,range:10,pp:25,cd:1.1,hit:.45}),
+    M('Flutter Dive','melee_heavy','dash',{power:50,range:28,pp:10,cd:6,hit:.55}),
+    M('Wing Gust','special_ranged_medium','cone',{power:56,range:24,pp:10,cd:6,hit:.6,knock:12}),
+    M('Pollen Puff','ranged_heavy','shot',{power:52,range:45,pp:12,cd:5,hit:.6}),
+    M('Moon Howl','boost_defense','defbuff',{pp:5,cd:6,hit:.5})]},
   {id:'catmander', passive:{key:'rage', name:'Burning Rage', text:'25% more damage below 40% health'}, name:'Catmander', short:'Cat', type:'Fire', hp:765, speed:20, color:'#f06e28', moves:[
     M('Claw Swipe','melee_claw_swipe','melee',{power:34,range:10,pp:25,cd:1,hit:.42}),
     M('Pounce','melee_pounce','dash',{power:46,range:24,pp:12,cd:5,hit:.68}),
@@ -566,6 +572,12 @@ const CALLS = {
     say(at + .25, size === 'roar' ? .6 : .2, [990, 1480, 1180], EE, AH, {vib: size === 'roar' ? [22, 65] : [9, 12]});
     if (size === 'roar') sparkle(at + .55, 1480);
   },
+  mothhound(size, at) { // "arf, arf, awoo!"
+    if (size === 'yelp') return say(at, .16, [620, 900, 560], EE, AH, {vol:.42});
+    if (size === 'faint') return say(at, .95, [560, 470, 230], AH, OO, {vib:[7, 24]});
+    [0, .14].forEach(s => say(at + s, .09, [340, 500], AH, OO, {vol:.38}));
+    if (size === 'roar') { say(at + .3, .85, [360, 640, 610], OO, OO, {vib:[6, 18]}); sparkle(at + .6, 1047); }
+  },
   catmander(size, at) { // "mya-ow!"
     if (size === 'yelp') return say(at, .16, [700, 1200, 800], EE, AH);
     if (size === 'faint') return say(at, .9, [760, 640, 300], EE, OO, {vib:[8, 34]});
@@ -622,6 +634,12 @@ const MOVE_FX = {
   'Tail Whirl': (id, hit) => { [0, .12, .24].forEach(s => air(Math.max(0, hit - .3) + s, .18, .2, 1700)); leaves(hit, .45, .22); },
   'Leaf Dart': (id, hit) => { leaves(hit - .2, .25, .18); air(hit, .3, .25, 3200); smp('wood', {at: hit, vol: .25, rate: 1.8}); },
   'Wild Growth': (id, hit) => { call(id, 'roar', Math.max(0, hit - .4)); leaves(hit, .7, .2); chime(hit + .1, 880, .08); },
+  // Mothhound (Wood)
+  'Puppy Bite': (id, hit) => { flap(hit - .18, .3); smp('soft', {at: hit - .02, vol: .35, rate: 1.1}); smp('wood', {at: hit, vol: .2, rate: 1.4}); },
+  'Flutter Dive': (id, hit) => { call(id, 'yelp', 0); [0, .1, .2].forEach(s => flap(Math.max(0, hit - .4) + s, .35)); air(hit - .25, .28, .28, 2000); leaves(hit, .3, .18); },
+  'Wing Gust': (id, hit) => { [0, .12, .24].forEach(s => flap(Math.max(0, hit - .35) + s, .4)); air(hit, .7, .28, 2400); leaves(hit, .6, .18); },
+  'Pollen Puff': (id, hit) => { flap(hit - .2, .3); smp('soft', {at: hit, vol: .4, rate: .9}); air(hit, .35, .2, 1400); chime(hit, 1175, .04); },
+  'Moon Howl': (id, hit, len, move) => { call(id, 'roar', Math.max(0, hit - .4)); chime(hit + .1, 587, .08); leaves(hit, .5, .14); },
   // Catmander (Fire)
   'Claw Swipe': (id, hit) => { flap(hit - .22, .4); air(hit - .12, .16, .3, 1300); smp('soft', {at: hit - .02, vol: .35, rate: 1.3}); },   // a quick paw swish, no scraping
   'Pounce': (id, hit) => { call(id, 'yelp', 0); flap(hit - .45, .4); air(hit - .3, .3, .3, 1800); smp('grass', {at: hit, vol: .45, rate: .9}); },
@@ -673,11 +691,12 @@ const STEPS = {
   oxdillo: (at = 0) => osc(190, 110, .08, {at, vol:.28, attack:.004}),
   squirreldeer: (at = 0) => osc(720, 980, .045, {type:'triangle', at, vol:.16, attack:.003}),
   foxunny: (at = 0) => osc(620, 900, .04, {type:'triangle', at, vol:.15, attack:.003}),
+  mothhound: (at = 0) => osc(300, 220, .06, {at, vol:.2, attack:.004}),
   catmander: (at = 0) => osc(430, 620, .05, {at, vol:.17, attack:.008}),
   turtledove: (at = 0) => { osc(520, 380, .06, {at, vol:.15, attack:.01}); nz(1300, 700, .07, {q:1.5, at, vol:.08, attack:.02}); },
   tigerbeetle: (at = 0) => [0, .05].forEach((d, i) => osc(1250 + i * 250, 1150 + i * 250, .025, {type:'triangle', at: at + d, vol:.13, attack:.002})),
 };
-const STEP_PITCH = {oxdillo:.75, squirreldeer:1.45, foxunny:1.55, catmander:1.3, turtledove:1.2, tigerbeetle:1.1};
+const STEP_PITCH = {oxdillo:.75, squirreldeer:1.45, foxunny:1.55, mothhound:1, catmander:1.3, turtledove:1.2, tigerbeetle:1.1};
 // levels that even the sounds out, from measuring each one
 const LOUDER = {'Claw Swipe':1.15, 'Peck':2.4, 'Antler Jab':1.6, 'Seed Shot':1.7, 'Spin Dash':1.7, 'Forest Cry':1.5, 'Fireball':1.5};
 const sfx = {
@@ -1325,6 +1344,7 @@ function damage(att, def, move) {
   burst(def.pos.clone().setY(3.5), att.def.color, heavy ? 14 : 6, heavy ? 7 : 4);
   puff(def.pos.clone().setY(3), '#ffffff', 2, heavy ? 8 : 5, .18);
   const firm = def.def.passive.key === 'firm';
+  if (att.def.passive.key === 'dust' && !firm) def.slowUntil = now() + 2;
   if (!firm) def.push = gapVec(att, def).normalize().multiplyScalar((move.knock || (heavy ? 7 : 2.5)) * 4);
 
   if (def.hp <= 0) return knockOut(att, def);
@@ -1621,7 +1641,7 @@ function newFighter(id, side) {
   root.visible = false;
   const f = {def, model, root, skins, side, auras, mixer: new THREE.AnimationMixer(body), pos: new THREE.Vector3(0, 0, (side ? -1 : 1) * START_GAP), dir: new THREE.Vector3(0, 0, side ? 1 : -1),
     hp: def.hp, pp: def.moves.map(m => m.pp * PP_SCALE), cd: def.moves.map(() => 0), busyUntil:0, stunUntil:0, atkUntil:0, defUntil:0, atkStacks:0, defStacks:0,
-    invulnUntil:0, dodge:null, dodgeUntil:0, dodgeCd:0, flee:null, flash:0, comboUntil:0, fleetUntil:0, hitAt:0, nextThink: now() + 1.5, strafe: 0};
+    invulnUntil:0, dodge:null, dodgeUntil:0, dodgeCd:0, flee:null, flash:0, comboUntil:0, fleetUntil:0, slowUntil:0, hitAt:0, nextThink: now() + 1.5, strafe: 0};
   play(f, 'idle', null);
   return f;
 }
@@ -1979,7 +1999,7 @@ function step(dt) {
         if (f.push.length() < 1) f.push = null;
       }
       if (move.lengthSq() > 0) {
-        clampField(f.pos.addScaledVector(move, f.def.speed * RUN_SPEED * (now() < f.fleetUntil ? 1.35 : 1) * dt));
+        clampField(f.pos.addScaledVector(move, f.def.speed * RUN_SPEED * (now() < f.fleetUntil ? 1.35 : 1) * (now() < f.slowUntil ? .7 : 1) * dt));
         if (swingingOnTheMove) face(f, other(f));                                   // keep facing the rival through the swing
         else {
           f.dir.copy(move);
@@ -2401,7 +2421,7 @@ function soundList() {
   for (const def of PETS) {
     const f = {def, side:0, pos:new THREE.Vector3()};
     for (const move of def.moves) {
-      const lengths = {boost_roar:2, boost_attack:1.3, melee_light:.55, melee_heavy:1.1, ranged_medium:.9, special_close_heavy:1.6, melee_headbutt:1, melee_backkick:1.2, melee_claw_swipe:1, melee_peck:1, melee_tail_slap:1.2, melee_pounce:1.5, melee_horn_toss:1.13, special_roll_stun:2.6, special_quake_stomp:1.6, special_charge_blast:1.6, special_spin_dash:1.8, special_fire_breath:2, special_dive_bomb:1.8, special_gust:2.2, special_shell_spin:1.8, special_horn_charge:2.2, special_shell_slam:1.9};
+      const lengths = {boost_roar:2, boost_attack:1.3, boost_defense:1.3, ranged_heavy:1.5, special_ranged_medium:1.1, melee_light:.55, melee_heavy:1.1, ranged_medium:.9, special_close_heavy:1.6, melee_headbutt:1, melee_backkick:1.2, melee_claw_swipe:1, melee_peck:1, melee_tail_slap:1.2, melee_pounce:1.5, melee_horn_toss:1.13, special_roll_stun:2.6, special_quake_stomp:1.6, special_charge_blast:1.6, special_spin_dash:1.8, special_fire_breath:2, special_dive_bomb:1.8, special_gust:2.2, special_shell_spin:1.8, special_horn_charge:2.2, special_shell_slam:1.9};
       list.push([`${def.short}: ${move.name}`, () => sfx.move(f, move, lengths[move.anim])]);
     }
     for (const size of ['cry', 'yelp', 'faint']) list.push([`${def.short}: ${size}`, () => sfx.call(f, size)]);
