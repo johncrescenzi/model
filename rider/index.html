@@ -65,9 +65,9 @@ import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
 
 const $ = id => document.getElementById(id);
-const GIRL_SCALE = 1.3, MOTH_SCALE = 0.65, GIRL_YAW = 0, MOTH_YAW = 0;       // yaw fixes so both face +Z
-const SEAT = new THREE.Vector3(0, 0.17 * MOTH_SCALE - 0.40 * GIRL_SCALE, -0.02);   // her feet sit this far from the mid-back bone, in Mothhound space
-const WALK = 1.6, RUN = 3.8, MOTH_WALK = 1.9, MOTH_RUN = 4.4, FLY = 5.2, GLIDE = 8.5, CEIL = 9;
+const GIRL_SCALE = 1.3, PET_SCALE = 0.4, MOUNT_SCALE = 1.0, GIRL_YAW = 25.5 * Math.PI / 180, MOTH_YAW = 0;   // GIRL_YAW turns her rig so it walks straight ahead       // yaw fixes so both face +Z
+const seatOffset = k => new THREE.Vector3(0, 0.17 * k - 0.40 * GIRL_SCALE, -0.02);   // her feet sit this far from the mid-back bone, in Mothhound space
+const WALK = 1.1, RUN = 2.5, WALK_TS = 1.4, RUN_TS = 1.3, MOTH_WALK = 1.9, MOTH_RUN = 4.4, FLY = 5.2, GLIDE = 8.5, CEIL = 9;
 
 const renderer = new THREE.WebGLRenderer({antialias:true});
 renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
@@ -110,7 +110,7 @@ class Char {
     this.model = gltf.scene; this.model.rotation.y = yaw;
     const box = new THREE.Box3().setFromObject(this.model);
     this.model.scale.multiplyScalar(scale);
-    this.model.position.y = -box.min.y * scale;
+    this.model.position.y = -box.min.y * scale; this.size = scale;
     this.pivot.add(this.model);
     this.model.traverse(o => { if (o.isMesh) o.frustumCulled = false; });
     this.mixer = new THREE.AnimationMixer(this.model);
@@ -123,9 +123,10 @@ class Char {
     const a = this.actions[name] || this.actions.idle; if (!a) return null;
     if (this.curName === name && a.isRunning()) return a;
     a.reset(); a.setLoop(loop ? THREE.LoopRepeat : THREE.LoopOnce, Infinity); a.clampWhenFinished = !loop;
-    a.play(); if (this.cur && this.cur !== a) this.cur.crossFadeTo(a, fade, false);
+    a.setEffectiveTimeScale(this.ts && this.ts[name] || 1); a.play(); if (this.cur && this.cur !== a) this.cur.crossFadeTo(a, fade, false);
     this.cur = a; this.curName = name; return a;
   }
+  setSize(k){ this.size = k; this.model.scale.setScalar(k); this.model.position.y = -this.base * k; }
   get done(){ return this.cur && !this.cur.isRunning(); }
   set yaw(v){ this.pivot.rotation.y = v; }
   get yaw(){ return this.pivot.rotation.y; }
@@ -135,10 +136,10 @@ const load = u => new Promise((ok, no) => loader.load(u, ok, undefined, no));
 let girl, moth, mothBone;
 Promise.all([load('./girl.glb'), load('../mothhound/mothhound.glb')]).then(([g, m]) => {
   girl = new Char(g, GIRL_SCALE, GIRL_YAW);
-  moth = new Char(m, MOTH_SCALE, MOTH_YAW);
+  moth = new Char(m, PET_SCALE, MOTH_YAW); moth.base = -new THREE.Box3().setFromObject(moth.model).min.y / PET_SCALE;
   moth.model.traverse(o => { if (o.isBone && o.name === 'bone_2') mothBone = o; });
   girl.root.position.set(0, 0, 0); moth.root.position.set(2.2, 0, 1.2); moth.yaw = -2.2;
-  girl.play('idle'); moth.play('idle');
+  girl.ts = {walk: WALK_TS, run: RUN_TS}; moth.setSize(PET_SCALE); girl.play('idle'); moth.play('idle');
   buildClipButtons();
   $('status').innerHTML = '<b>Girl + Mothhound.</b> Walk over to Mothhound and press <kbd>E</kbd>.';
 }).catch(e => { console.error(e); $('status').textContent = 'A model failed to load.'; });
@@ -197,7 +198,7 @@ function saddle(out){
   mothBone.getWorldPosition(out);
   const up = new THREE.Vector3(0, 1, 0).applyQuaternion(moth.root.quaternion.clone().multiply(moth.pivot.quaternion));
   const q = moth.pivot.getWorldQuaternion(new THREE.Quaternion());
-  return out.add(SEAT.clone().applyQuaternion(q));
+  return out.add(seatOffset(moth.size).applyQuaternion(q));
 }
 
 const clock = new THREE.Clock(); const look = new THREE.Vector3(); let paused = false;
@@ -238,7 +239,7 @@ function step(dt){
   else if (mode === 'mounting'){
     mountT += dt / .7; const t = Math.min(1, mountT), s = saddle(tmp);
     girl.root.position.lerpVectors(mountFrom, s, t * t * (3 - 2 * t)); girl.root.position.y += Math.sin(Math.PI * t) * .5;
-    girl.yaw = moth.yaw;
+    moth.setSize(THREE.MathUtils.lerp(PET_SCALE, MOUNT_SCALE, t)); girl.yaw = moth.yaw;
     if (t >= 1){ mode = 'ride'; girl.curName = ''; moth.curName = ''; }
     stateLabel = 'Climbing on…';
   }
@@ -271,7 +272,7 @@ function step(dt){
     const side = new THREE.Vector3(Math.cos(moth.yaw), 0, -Math.sin(moth.yaw)).multiplyScalar(1.4);
     const from = saddle(tmp.clone()), to = moth.root.position.clone().add(side);
     girl.root.position.lerpVectors(from, to, t * t * (3 - 2 * t)); girl.root.position.y = THREE.MathUtils.lerp(from.y, 0, t) + Math.sin(Math.PI * t) * .4;
-    girl.pivot.rotation.x = 0;
+    girl.pivot.rotation.x = 0; moth.setSize(THREE.MathUtils.lerp(MOUNT_SCALE, PET_SCALE, t));
     if (t >= 1){ mode = 'foot'; girl.root.position.y = 0; gy = 0; vy = 0; girl.curName = ''; }
     stateLabel = 'Hopping off…';
   }
@@ -296,7 +297,7 @@ $('toViewer').onclick = () => {
   girl.root.position.set(-1, 0, 0); moth.root.position.set(1.4, 0, 0); girl.yaw = moth.yaw = 0.6; girl.pivot.rotation.x = 0; moth.root.position.y = 0;
   camera.position.set(0.4, 1.6, 5); controls.target.set(0, .5, 0); buildClipButtons();
 };
-$('toPlay').onclick = () => { mode = 'foot'; $('bar').style.display = 'flex'; $('viewer').style.display = 'none'; $('stick').style.display = ''; girl.curName = ''; moth.curName = ''; moth.root.position.y = 0; my = 0; flying = air = false; };
+$('toPlay').onclick = () => { mode = 'foot'; $('bar').style.display = 'flex'; $('viewer').style.display = 'none'; $('stick').style.display = ''; girl.curName = ''; moth.curName = ''; moth.root.position.y = 0; moth.setSize(PET_SCALE); my = 0; flying = air = false; };
 $('pause').onclick = () => { paused = !paused; $('pause').setAttribute('aria-pressed', paused); };
 window.__dbg = {get girl(){return girl}, get moth(){return moth}, get mode(){return mode}, keys, setMode:m=>mode=m, THREE, camera, controls};
 </script>
