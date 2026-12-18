@@ -126,18 +126,19 @@ class Char {
     a.setEffectiveTimeScale(this.ts && this.ts[name] || 1); a.play(); if (this.cur && this.cur !== a) this.cur.crossFadeTo(a, fade, false);
     this.cur = a; this.curName = name; return a;
   }
-  setSize(k){ this.size = k; this.model.scale.setScalar(k); this.model.position.y = -this.base * k; }
+  setSize(k){ this.size = k; this.model.scale.setScalar(k); this.model.position.y = this.base * k; }
   get done(){ return this.cur && !this.cur.isRunning(); }
   set yaw(v){ this.pivot.rotation.y = v; }
   get yaw(){ return this.pivot.rotation.y; }
 }
 const loader = new GLTFLoader();
 const load = u => new Promise((ok, no) => loader.load(u, ok, undefined, no));
-let girl, moth, mothBone;
+let girl, moth, mothBone, wingBones = [], flapAmp = 0, flapT = 0;
+const FLAP = {takeoff:[1.3,7], fly:[1.2,6], glide:[0.3,2], walk:[0.7,8], run:[0.8,10], follow_run:[0.8,10], ride_move:[0.7,9], land_from_fly:[0.8,6]};   // [amplitude (rad), flaps per second] added on top of the clip
 Promise.all([load('./girl.glb'), load('../mothhound/mothhound.glb')]).then(([g, m]) => {
   girl = new Char(g, GIRL_SCALE, GIRL_YAW);
   moth = new Char(m, PET_SCALE, MOTH_YAW);
-  moth.model.traverse(o => { if (o.isBone && o.name === 'bone_2') mothBone = o; });
+  moth.model.traverse(o => { if (o.isBone && o.name === 'bone_2') mothBone = o; if (o.isBone && (o.name === 'bone_25' || o.name === 'bone_27')) wingBones.push(o); });
   girl.root.position.set(0, 0, 0); moth.root.position.set(2.2, 0, 1.2); moth.yaw = -2.2;
   girl.ts = {walk: WALK_TS, run: RUN_TS}; moth.setSize(PET_SCALE); girl.play('idle'); moth.play('idle');
   buildClipButtons();
@@ -278,7 +279,16 @@ function step(dt){
   }
   jumpPressed = false;
   moth.mixer.update(dt); girl.mixer.update(dt);
+  flapWings(dt);
   $('state').innerHTML = stateLabel;
+}
+
+function flapWings(dt){
+  const f = FLAP[moth.curName] || [0, 6];
+  flapAmp += (f[0] - flapAmp) * Math.min(1, 8 * dt); flapT += dt * f[1] * Math.PI * 2;
+  if (flapAmp < .01) return;
+  const q = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), -flapAmp * Math.sin(flapT));
+  for (const b of wingBones) b.quaternion.multiply(q);
 }
 
 // ---- clip viewer (look at every animation) ----
